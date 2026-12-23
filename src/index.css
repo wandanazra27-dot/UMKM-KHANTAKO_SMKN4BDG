@@ -1,0 +1,203 @@
+@import "tailwindcss";
+
+@theme {
+  --font-display: "Anton", Impact, sans-serif;
+  --font-sans: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+  --font-serif: "Playfair Display", Georgia, serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+
+  --color-ink: #161412;
+  --color-ink-soft: #241F1B;
+  --color-mustard: #EAA221;
+  --color-mustard-bright: #F7BE38;
+  --color-crimson: #C92A2A;
+  --color-crimson-deep: #9E1B1F;
+  --color-parchment: #E9DEC9;
+  --color-parchment-light: #F6EFE2;
+  --color-paper: #FFFDF9;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    background-color: #FFFDF9;
+    color: #161412;
+    overflow-x: clip;
+  }
+
+  body {
+    overflow-x: clip;
+  }
+}
+
+.font-display {
+  font-family: var(--font-display);
+  letter-spacing: 0.02em;
+}
+
+.font-serif-italic {
+  font-family: var(--font-serif);
+  font-style: italic;
+}
+
+.font-mono-receipt {
+  font-family: var(--font-mono);
+}
+
+/* Marquee keyframes */
+@keyframes marquee-left {
+  0% {
+    transform: translateX(0%);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
+}
+
+@keyframes marquee-right {
+  0% {
+    transform: translateX(-50%);
+  }
+  100% {
+    transform: translateX(0%);
+  }
+}
+
+.animate-marquee-left {
+  display: flex;
+  width: max-content;
+  animation: marquee-left 28s linear infinite;
+}
+
+.animate-marquee-left:hover {
+  animation-play-state: paused;
+}
+
+.animate-marquee-slow {
+  display: flex;
+  width: max-content;
+  animation: marquee-left 36s linear infinite;
+}
+
+.animate-marquee-cards {
+  display: flex;
+  width: max-content;
+  animation: marquee-left 32s linear infinite;
+}
+
+.animate-marquee-cards:hover {
+  animation-play-state: paused;
+}
+
+/* Outlined kinetic display text */
+.text-stroke-ink {
+  -webkit-text-stroke: 2px #161412;
+  color: transparent;
+}
+
+.text-stroke-crimson {
+  -webkit-text-stroke: 2px #C92A2A;
+  color: transparent;
+}
+
+.text-stroke-mustard {
+  -webkit-text-stroke: 2px #EAA221;
+  color: transparent;
+}
+
+/* Tactile Receipt Zigzag / Serrated Edge */
+.receipt-edge-top {
+  background-image: linear-gradient(135deg, #FFFDF9 50%, transparent 50%),
+    linear-gradient(225deg, #FFFDF9 50%, transparent 50%);
+  background-position: top left;
+  background-size: 14px 14px;
+  background-repeat: repeat-x;
+}
+
+.receipt-edge-bottom {
+  background-image: linear-gradient(45deg, transparent 50%, #FFFDF9 50%),
+    linear-gradient(-45deg, transparent 50%, #FFFDF9 50%);
+  background-position: bottom left;
+  background-size: 14px 14px;
+  background-repeat: repeat-x;
+}
+
+/* Subtle linen grain overlay */
+.parchment-texture {
+  background-color: #E9DEC9;
+  background-image: radial-gradient(rgba(22, 20, 18, 0.06) 1px, transparent 0);
+  background-size: 18px 18px;
+}
+
+/* Sleek subtle scrollbar for scrollable menu panel */
+.menu-scroll::-webkit-scrollbar {
+  width: 6px;
+}
+.menu-scroll::-webkit-scrollbar-track {
+  background: rgba(22, 20, 18, 0.05);
+  border-radius: 999px;
+}
+.menu-scroll::-webkit-scrollbar-thumb {
+  background: rgba(234, 162, 33, 0.55);
+  border-radius: 999px;
+}
+.menu-scroll::-webkit-scrollbar-thumb:hover {
+  background: rgba(201, 42, 42, 0.7);
+}
+
+/* Hide scrollbars cleanly for horizontal carousels */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* Metallic warm shimmer sweep for Hero KHANTAKO title */
+@keyframes text-shimmer {
+  0% {
+    background-position: -200% center;
+  }
+  100% {
+    background-position: 200% center;
+  }
+}
+
+.khantako-hero-title {
+  background: linear-gradient(
+    110deg,
+    #fffdf9 20%,
+    #fde6a8 42%,
+    #ffffff 50%,
+    #f7be38 60%,
+    #fffdf9 80%
+  );
+  background-size: 220% auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: text-shimmer 5.5s linear infinite;
+  filter: drop-shadow(0 6px 0 rgba(74, 20, 16, 0.85))
+    drop-shadow(0 16px 32px rgba(0, 0, 0, 0.65))
+    drop-shadow(0 0 28px rgba(247, 190, 56, 0.35));
+}
+
+/* Floating ember spark */
+@keyframes float-up {
+  0% {
+    transform: translateY(0) scale(1);
+    opacity: 0;
+  }
+  25% {
+    opacity: 0.9;
+  }
+  100% {
+    transform: translateY(-70px) scale(0.3);
+    opacity: 0;
+  }
+}
+
+.animate-spark {
+  animation: float-up 2.2s ease-out infinite;
+}
