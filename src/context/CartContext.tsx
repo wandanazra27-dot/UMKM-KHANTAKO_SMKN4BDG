@@ -1,6 +1,14 @@
 import React, { createContext, useContext, useEffect, useMemo, useState } from 'react';
 import { MENU_ITEMS, PROMO_CODES, type ComboPackage, type PromoCode } from '../data/menuData';
 
+export interface BoxOrderDetails {
+  orderLabel: string;
+  boxSizeLabel: string;
+  slots: string[];
+  sauces: string[];
+  toppings: string[];
+}
+
 export interface CartItem {
   key: string;
   menuId: string;
@@ -13,6 +21,7 @@ export interface CartItem {
   prepMinutes: number;
   note?: string;
   isCombo?: boolean;
+  boxDetails?: BoxOrderDetails;
 }
 
 export interface OrderHistoryEntry {
@@ -57,6 +66,13 @@ interface CartContextValue {
   saveOrderToHistory: (orderCode: string) => void;
   reorderFromHistory: (entry: OrderHistoryEntry) => void;
   addItem: (menuId: string, variantId: string, qty?: number, note?: string) => void;
+  upsertBoxOrder: (payload: {
+    key: string;
+    menuId: string;
+    variantId: string;
+    boxDetails: BoxOrderDetails;
+    note?: string;
+  }) => void;
   addCombo: (combo: ComboPackage) => void;
   updateQty: (key: string, delta: number) => void;
   removeItem: (key: string) => void;
@@ -213,6 +229,43 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
     showToast(`${menu.name} (${variant.label}) masuk ke Nampan!`);
   };
 
+  const upsertBoxOrder = (payload: {
+    key: string;
+    menuId: string;
+    variantId: string;
+    boxDetails: BoxOrderDetails;
+    note?: string;
+  }) => {
+    const menu = MENU_ITEMS.find((m) => m.id === payload.menuId);
+    if (!menu) return;
+    const variant = menu.variants.find((v) => v.id === payload.variantId) ?? menu.variants[0];
+    const cleanNote = payload.note?.trim() || undefined;
+
+    setItems((prev) => {
+      const idx = prev.findIndex((i) => i.key === payload.key);
+      const nextItem: CartItem = {
+        key: payload.key,
+        menuId: menu.id,
+        name: menu.name,
+        variantId: variant.id,
+        variantLabel: variant.label,
+        price: variant.price,
+        qty: 1,
+        image: menu.image,
+        prepMinutes: menu.prepMinutes,
+        note: cleanNote,
+        boxDetails: payload.boxDetails,
+      };
+      if (idx >= 0) {
+        const updated = [...prev];
+        updated[idx] = { ...nextItem, qty: updated[idx].qty };
+        return updated;
+      }
+      return [...prev, nextItem];
+    });
+    showToast(`${payload.boxDetails.orderLabel}: ${menu.name} (${variant.label}) tersimpan!`);
+  };
+
   const addCombo = (combo: ComboPackage) => {
     const key = `combo__${combo.id}`;
     setItems((prev) => {
@@ -331,6 +384,7 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
         saveOrderToHistory,
         reorderFromHistory,
         addItem,
+        upsertBoxOrder,
         addCombo,
         updateQty,
         removeItem,

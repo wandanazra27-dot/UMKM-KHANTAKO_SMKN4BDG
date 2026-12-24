@@ -1,116 +1,333 @@
 import React, { useMemo, useState } from 'react';
-import { AnimatePresence, motion } from 'framer-motion';
 import {
-  ArrowRight,
+  CheckCircle2,
   Clock,
-  Minus,
+  Layers,
   Plus,
-  RotateCcw,
-  Search,
-  Store,
-  Tag,
-  Trash2,
-  Truck,
-  Users,
   UtensilsCrossed,
-  X,
 } from 'lucide-react';
-import { MENU_ITEMS, PROMO_CODES, formatRupiah } from '../data/menuData';
-import { useCart } from '../context/CartContext';
-import { KhantakoLogo } from './KhantakoLogo';
+import { formatK, formatRupiah } from '../data/menuData';
+import { useCart, type CartItem } from '../context/CartContext';
+import {
+  ALL_MENU_BOX_CONFIGS,
+  SAUCE_CATALOG,
+  TOPPING_CATALOG,
+  getMenuBoxConfig,
+  getSlotCountForVariant,
+  summarizeSlots,
+  type BuilderToken,
+} from './builder/builderConfig';
+import { BoxCanvas, type DragPayload } from './builder/BoxCanvas';
+import { DraggablePalette } from './builder/DraggablePalette';
+import { OrderReceiptPanel } from './builder/OrderReceiptPanel';
 
-const FILTER_TABS = [
-  { id: 'semua', label: 'Semua Menu' },
-  { id: 'jepang', label: 'Jepang' },
-  { id: 'korea', label: 'Korea' },
-  { id: 'dimsum', label: 'Dimsum' },
-  { id: 'moza', label: 'Serba Moza' },
-  { id: 'manis', label: 'Manis' },
-];
+interface BoxOrderDraft {
+  id: string;
+  orderNumber: number;
+  menuId: string;
+  variantId: string;
+  slots: (BuilderToken | null)[];
+  sauceIds: string[];
+  toppingIds: string[];
+  isSaved: boolean;
+}
 
-// Coordinates around the circular wooden tray for up to 7 visual bowls
-const TRAY_SLOTS = [
-  { x: '50%', y: '50%', size: 'h-24 w-24 sm:h-28 sm:w-28' },
-  { x: '24%', y: '28%', size: 'h-20 w-20 sm:h-24 sm:w-24' },
-  { x: '76%', y: '28%', size: 'h-20 w-20 sm:h-24 sm:w-24' },
-  { x: '22%', y: '70%', size: 'h-20 w-20 sm:h-24 sm:w-24' },
-  { x: '78%', y: '70%', size: 'h-20 w-20 sm:h-24 sm:w-24' },
-  { x: '50%', y: '18%', size: 'h-18 w-18 sm:h-22 sm:w-22' },
-  { x: '50%', y: '82%', size: 'h-18 w-18 sm:h-22 sm:w-22' },
-];
+function createEmptyDraft(orderNumber: number, menuId = 'takoyaki'): BoxOrderDraft {
+  const config = getMenuBoxConfig(menuId);
+  const defaultVariant = config.menu.variants[0];
+  const slotCount = getSlotCountForVariant(menuId, defaultVariant);
+  return {
+    id: `box_order_${orderNumber}_${Date.now()}`,
+    orderNumber,
+    menuId: config.menu.id,
+    variantId: defaultVariant.id,
+    slots: Array<BuilderToken | null>(slotCount).fill(null),
+    sauceIds: [],
+    toppingIds: [],
+    isSaved: false,
+  };
+}
 
 export const TableBuilderSection: React.FC = () => {
-  const {
-    items,
-    totalItems,
-    subtotal,
-    discount,
-    total,
-    estimatedPrepMinutes,
-    orderMode,
-    setOrderMode,
-    appliedPromo,
-    promoError,
-    applyPromoCode,
-    removePromoCode,
-    splitCount,
-    setSplitCount,
-    addItem,
-    updateQty,
-    removeItem,
-    clearCart,
-    setIsCheckoutOpen,
-    activeCategoryFilter,
-    setActiveCategoryFilter,
-  } = useCart();
+  const { items, totalItems, estimatedPrepMinutes, upsertBoxOrder, showToast } = useCart();
 
-  // Track selected variant, filling, sauce note & search query
-  const [selectedVariants, setSelectedVariants] = useState<Record<string, string>>({});
-  const [selectedFillings, setSelectedFillings] = useState<Record<string, string>>({});
-  const [selectedNotes, setSelectedNotes] = useState<Record<string, string>>({});
-  const [promoInput, setPromoInput] = useState('');
-  const [searchQuery, setSearchQuery] = useState('');
+  // Multi-order draft state inside the mini-game builder
+  const [drafts, setDrafts] = useState<BoxOrderDraft[]>(() => [createEmptyDraft(1, 'takoyaki')]);
+  const [activeDraftId, setActiveDraftId] = useState<string>(() => drafts[0].id);
+  const [nextOrderNumber, setNextOrderNumber] = useState<number>(2);
+  const [selectedBrush, setSelectedBrush] = useState<DragPayload | null>(null);
 
-  const filteredMenu = useMemo(() => {
-    const q = searchQuery.trim().toLowerCase();
-    return MENU_ITEMS.filter((m) => {
-      const matchCat =
-        activeCategoryFilter === 'semua' ||
-        m.categories.includes(
-          activeCategoryFilter as 'jepang' | 'korea' | 'moza' | 'manis' | 'sharing' | 'dimsum'
-        );
-      if (!matchCat) return false;
-      if (!q) return true;
-      const haystack = [
-        m.name,
-        m.description,
-        m.filling,
-        m.sauce,
-        ...(m.fillingOptions ?? []),
-        ...m.variants.map((v) => `${v.label} ${v.price}`),
-      ]
-        .join(' ')
-        .toLowerCase();
-      return haystack.includes(q);
-    });
-  }, [activeCategoryFilter, searchQuery]);
+  const activeDraft = useMemo(
+    () => drafts.find((d) => d.id === activeDraftId) ?? drafts[0],
+    [drafts, activeDraftId]
+  );
 
-  const handlePromoSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!promoInput.trim()) return;
-    if (applyPromoCode(promoInput)) {
-      setPromoInput('');
-    }
+  const config = useMemo(() => getMenuBoxConfig(activeDraft.menuId), [activeDraft.menuId]);
+  const activeVariant = useMemo(
+    () =>
+      config.menu.variants.find((v) => v.id === activeDraft.variantId) ?? config.menu.variants[0],
+    [config, activeDraft.variantId]
+  );
+
+  const updateActiveDraft = (updater: (draft: BoxOrderDraft) => BoxOrderDraft) => {
+    setDrafts((prev) =>
+      prev.map((d) => (d.id === activeDraft.id ? { ...updater(d), isSaved: false } : d))
+    );
   };
 
-  const perPerson = splitCount > 1 ? Math.ceil(total / splitCount) : total;
+  // Switch Menu Tab (all menus start strictly plain: ZERO pre-applied sauce/topping!)
+  const handleSelectMenuTab = (menuId: string) => {
+    if (menuId === activeDraft.menuId) return;
+    const nextCfg = getMenuBoxConfig(menuId);
+    const nextVariant = nextCfg.menu.variants[0];
+    const nextSlotCount = getSlotCountForVariant(menuId, nextVariant);
+    const nextSlots = Array<BuilderToken | null>(nextSlotCount).fill(null);
+
+    if (menuId === 'dimsum') {
+      const mixIds = ['siomay-ayam', 'kulit-tahu', 'siomay-seafood', 'siomay-nori'];
+      for (let i = 0; i < nextSlotCount; i++) {
+        const match = nextCfg.fillings.find((f) => f.id === mixIds[i % mixIds.length]);
+        nextSlots[i] = match ?? nextCfg.fillings[i % nextCfg.fillings.length] ?? null;
+      }
+    } else if (menuId === 'bungeoppang') {
+      nextSlots[0] = nextCfg.fillings.find((f) => f.id === 'coklat') ?? nextCfg.fillings[0] ?? null;
+      if (nextSlotCount > 1) {
+        nextSlots[1] = nextCfg.fillings.find((f) => f.id === 'redbean') ?? nextCfg.fillings[1] ?? null;
+      }
+    }
+
+    setSelectedBrush(null);
+    updateActiveDraft((d) => ({
+      ...d,
+      menuId: nextCfg.menu.id,
+      variantId: nextVariant.id,
+      slots: nextSlots,
+      sauceIds: [],
+      toppingIds: [],
+    }));
+  };
+
+  // Switch Box Size / Variant — SINGLE SOURCE OF TRUTH for main variant & price!
+  const handleSelectVariant = (variantId: string) => {
+    const variant = config.menu.variants.find((v) => v.id === variantId);
+    if (!variant) return;
+    const nextSlotCount = getSlotCountForVariant(config.menu.id, variant);
+    updateActiveDraft((d) => {
+      const resized = Array<BuilderToken | null>(nextSlotCount).fill(null);
+
+      if (config.menu.id === 'dimsum') {
+        if (variant.id === 'dim-kulit-tahu') {
+          const kt = config.fillings.find((f) => f.id === 'kulit-tahu') ?? config.fillings[0];
+          resized.fill(kt);
+        } else if (variant.id === 'dim-seafood') {
+          const sf = config.fillings.find((f) => f.id === 'siomay-seafood') ?? config.fillings[0];
+          resized.fill(sf);
+        } else {
+          const mixIds = ['siomay-ayam', 'kulit-tahu', 'siomay-seafood', 'siomay-nori'];
+          for (let i = 0; i < nextSlotCount; i++) {
+            const match = config.fillings.find((f) => f.id === mixIds[i % mixIds.length]);
+            resized[i] = match ?? config.fillings[i % config.fillings.length] ?? null;
+          }
+        }
+      } else {
+        for (let i = 0; i < Math.min(d.slots.length, nextSlotCount); i++) {
+          resized[i] = d.slots[i];
+        }
+      }
+
+      return {
+        ...d,
+        variantId: variant.id,
+        slots: resized,
+      };
+    });
+  };
+
+  // Drag-and-drop filling onto specific slot
+  const handleDropFillingOnSlot = (slotIndex: number, tokenId: string) => {
+    const token = config.fillings.find((f) => f.id === tokenId);
+    if (!token) return;
+    updateActiveDraft((d) => {
+      const nextSlots = [...d.slots];
+      nextSlots[slotIndex] = token;
+      return { ...d, slots: nextSlots };
+    });
+  };
+
+  // Tap/click fallback: place filling in next empty slot (or cycle from slot 0)
+  const handleQuickPlaceFilling = (tokenId: string) => {
+    const token = config.fillings.find((f) => f.id === tokenId);
+    if (!token) return;
+    updateActiveDraft((d) => {
+      const nextSlots = [...d.slots];
+      const emptyIdx = nextSlots.findIndex((s) => s === null);
+      if (emptyIdx >= 0) {
+        nextSlots[emptyIdx] = token;
+      } else {
+        // When all slots are full, keep brush selected and let user tap any slot to swap
+        showToast('Semua slot penuh! Klik slot di box untuk mengganti isian.');
+      }
+      return { ...d, slots: nextSlots };
+    });
+  };
+
+  const handleClearSlot = (slotIndex: number) => {
+    updateActiveDraft((d) => {
+      const nextSlots = [...d.slots];
+      nextSlots[slotIndex] = null;
+      return { ...d, slots: nextSlots };
+    });
+  };
+
+  const handleToggleSauce = (sauceId: string, forceAdd = false) => {
+    if (!config.sauces.some((s) => s.id === sauceId)) return;
+    updateActiveDraft((d) => {
+      const exists = d.sauceIds.includes(sauceId);
+      if (forceAdd && exists) return d;
+      const sauceIds = exists
+        ? d.sauceIds.filter((id) => id !== sauceId)
+        : [...d.sauceIds, sauceId];
+      return { ...d, sauceIds };
+    });
+  };
+
+  const handleToggleTopping = (toppingId: string, forceAdd = false) => {
+    if (!config.toppings.some((t) => t.id === toppingId)) return;
+    updateActiveDraft((d) => {
+      const exists = d.toppingIds.includes(toppingId);
+      if (forceAdd && exists) return d;
+      const toppingIds = exists
+        ? d.toppingIds.filter((id) => id !== toppingId)
+        : [...d.toppingIds, toppingId];
+      return { ...d, toppingIds };
+    });
+  };
+
+  const handleAutoFillMix = () => {
+    if (!config.supportsSlotFillings || config.fillings.length === 0) return;
+    updateActiveDraft((d) => ({
+      ...d,
+      slots: d.slots.map((_, i) => config.fillings[i % config.fillings.length]),
+      // Zero pre-applied sauce/topping even on Auto-Fill Mix — user drags sauces/toppings deliberately!
+    }));
+    showToast(`${config.menu.name} terisi mix polos! Tambahkan saus/topping sesuai selera.`);
+  };
+
+  const handleClearBox = () => {
+    updateActiveDraft((d) => ({
+      ...d,
+      slots: Array<BuilderToken | null>(d.slots.length).fill(null),
+      sauceIds: [],
+      toppingIds: [],
+    }));
+  };
+
+  // Save current box draft snapshot into CartContext (Struk Jajan Live)
+  const handleSaveOrder = () => {
+    const filledSlots = activeDraft.slots.filter((s): s is BuilderToken => s !== null);
+    if (config.supportsSlotFillings && filledSlots.length === 0) {
+      showToast('Isi minimal 1 slot dulu (drag badge atau klik "Isi Mix")!');
+      return;
+    }
+
+    const slotLabels = config.supportsSlotFillings
+      ? filledSlots.map((s) => s.label)
+      : [activeVariant.label];
+    const sauceLabels = activeDraft.sauceIds
+      .map((id) => SAUCE_CATALOG[id]?.label ?? id)
+      .filter(Boolean);
+    const toppingLabels = activeDraft.toppingIds
+      .map((id) => TOPPING_CATALOG[id]?.label ?? id)
+      .filter(Boolean);
+    const orderLabel = `Pesanan #${activeDraft.orderNumber}`;
+
+    const summaryNoteParts = [`Isian: ${summarizeSlots(slotLabels)}`];
+    if (sauceLabels.length > 0) summaryNoteParts.push(`Saus: ${sauceLabels.join(', ')}`);
+    if (toppingLabels.length > 0) summaryNoteParts.push(`Topping: ${toppingLabels.join(', ')}`);
+
+    upsertBoxOrder({
+      key: activeDraft.id,
+      menuId: config.menu.id,
+      variantId: activeVariant.id,
+      boxDetails: {
+        orderLabel,
+        boxSizeLabel: activeVariant.label,
+        slots: slotLabels,
+        sauces: sauceLabels,
+        toppings: toppingLabels,
+      },
+      note: summaryNoteParts.join(' | '),
+    });
+
+    setDrafts((prev) =>
+      prev.map((d) => (d.id === activeDraft.id ? { ...d, isSaved: true } : d))
+    );
+  };
+
+  // Create a brand new order draft (Pesanan #2, #3, ...)
+  const handleAddNewOrder = () => {
+    const fresh = createEmptyDraft(nextOrderNumber, activeDraft.menuId);
+    setDrafts((prev) => [...prev, fresh]);
+    setActiveDraftId(fresh.id);
+    setNextOrderNumber((n) => n + 1);
+    setSelectedBrush(null);
+    showToast(`Membuka Pesanan #${fresh.orderNumber} baru!`);
+  };
+
+  // Reload a saved box order from Struk Jajan Live back into the builder for editing
+  const handleEditBoxOrder = (item: CartItem) => {
+    if (!item.boxDetails) return;
+    const existingDraft = drafts.find((d) => d.id === item.key);
+    if (existingDraft) {
+      setActiveDraftId(existingDraft.id);
+      showToast(`Mengedit ${item.boxDetails.orderLabel}`);
+      return;
+    }
+
+    // Reconstruct draft from persisted CartItem snapshot (e.g. after page reload)
+    const cfg = getMenuBoxConfig(item.menuId);
+    const variant = cfg.menu.variants.find((v) => v.id === item.variantId) ?? cfg.menu.variants[0];
+    const slotCount = getSlotCountForVariant(cfg.menu.id, variant);
+    const slots = Array<BuilderToken | null>(slotCount).fill(null);
+    item.boxDetails.slots.forEach((label, idx) => {
+      if (idx < slotCount) {
+        slots[idx] = cfg.fillings.find((f) => f.label === label) ?? cfg.fillings[0] ?? null;
+      }
+    });
+    const sauceIds = cfg.sauces
+      .filter((s) => item.boxDetails?.sauces.includes(s.label))
+      .map((s) => s.id);
+    const toppingIds = cfg.toppings
+      .filter((t) => item.boxDetails?.toppings.includes(t.label))
+      .map((t) => t.id);
+    const numMatch = item.boxDetails.orderLabel.match(/#(\d+)/);
+    const orderNumber = numMatch ? parseInt(numMatch[1], 10) : nextOrderNumber;
+
+    const restored: BoxOrderDraft = {
+      id: item.key,
+      orderNumber,
+      menuId: cfg.menu.id,
+      variantId: variant.id,
+      slots,
+      sauceIds,
+      toppingIds,
+      isSaved: true,
+    };
+    setDrafts((prev) => [...prev, restored]);
+    setActiveDraftId(restored.id);
+    setNextOrderNumber((n) => Math.max(n, orderNumber + 1));
+    showToast(`Mengedit ${item.boxDetails.orderLabel}`);
+  };
+
+  const filledCount = activeDraft.slots.filter(Boolean).length;
+  const savedOrderCount = items.filter((i) => Boolean(i.boxDetails)).length;
 
   return (
     <section
       id="rakit-jajan"
       className="relative overflow-hidden bg-gradient-to-b from-[#F6EFE2] via-[#F6EFE2] to-[#FFFDF9] pt-16 pb-14 sm:pt-22 sm:pb-18"
     >
-      {/* Subtle Feathered Japanese Wave Pattern (Seigaiha) so wide flanks are never plain */}
+      {/* Subtle Feathered Japanese Wave Pattern (Seigaiha) */}
       <svg
         aria-hidden="true"
         style={{
@@ -135,7 +352,7 @@ export const TableBuilderSection: React.FC = () => {
         <rect width="100%" height="100%" fill="url(#traySeigaiha)" />
       </svg>
 
-      {/* Warm Ambient Flank Glows */}
+      {/* Warm Ambient Glows */}
       <div
         aria-hidden="true"
         className="pointer-events-none absolute top-24 -left-24 h-80 w-80 rounded-full bg-[#EAA221]/20 blur-3xl"
@@ -145,632 +362,190 @@ export const TableBuilderSection: React.FC = () => {
         className="pointer-events-none absolute -right-24 bottom-20 h-80 w-80 rounded-full bg-[#C92A2A]/12 blur-3xl"
       />
 
-      {/* Editorial Vertical Japanese/Korean Street-Food Watermark Stamps on Outer Flanks */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute top-1/2 left-4 hidden -translate-y-1/2 flex-col items-center gap-4 opacity-[0.14] 2xl:flex"
-      >
-        <span className="h-16 w-[1px] bg-[#C92A2A]" />
-        <span className="font-mono-receipt text-xs font-extrabold tracking-[0.4em] text-[#5A3921] [writing-mode:vertical-rl]">
-          いらっしゃいませ • RAKIT JAJAN
-        </span>
-        <span className="h-2.5 w-2.5 rotate-45 border border-[#C92A2A]" />
-        <span className="h-16 w-[1px] bg-[#EAA221]" />
-      </div>
-
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute top-1/2 right-4 hidden -translate-y-1/2 flex-col items-center gap-4 opacity-[0.14] 2xl:flex"
-      >
-        <span className="h-16 w-[1px] bg-[#EAA221]" />
-        <span className="h-2.5 w-2.5 rotate-45 bg-[#C92A2A]" />
-        <span className="font-mono-receipt text-xs font-extrabold tracking-[0.4em] text-[#5A3921] [writing-mode:vertical-rl]">
-          たこ焼 • 떡볶이 • KHANTAKO
-        </span>
-        <span className="h-16 w-[1px] bg-[#C92A2A]" />
-      </div>
-
-      {/* Subtle Decorative Chopsticks & Stamp Accent Top-Right */}
-      <svg
-        aria-hidden="true"
-        viewBox="0 0 180 120"
-        className="pointer-events-none absolute top-8 right-10 hidden h-24 w-36 text-[#5A3921]/[0.08] lg:block"
-      >
-        <line x1="20" y1="95" x2="165" y2="20" stroke="currentColor" strokeWidth="5" strokeLinecap="round" />
-        <line x1="30" y1="108" x2="170" y2="42" stroke="currentColor" strokeWidth="5" strokeLinecap="round" />
-        <circle cx="52" cy="42" r="24" fill="none" stroke="#C92A2A" strokeWidth="2.5" strokeDasharray="5 4" />
-      </svg>
-
       <div className="relative z-10 mx-auto max-w-[1400px] px-4 sm:px-6 lg:px-8">
         {/* Section Heading */}
-        <div className="mb-10 flex flex-col items-start justify-between gap-4 md:flex-row md:items-end">
+        <div className="mb-6 flex flex-col items-start justify-between gap-4 md:flex-row md:items-end">
           <div>
             <span className="inline-flex items-center gap-2 rounded-full bg-[#161412] px-3.5 py-1 text-[11px] font-bold tracking-[0.2em] text-[#F7BE38] uppercase">
               <UtensilsCrossed className="h-3.5 w-3.5" />
-              FITUR INTERAKTIF • ANTI ANTRE
+              MINI-GAME BOX • DRAG &amp; DROP
             </span>
             <h2 className="font-display mt-3 text-4xl leading-none text-[#161412] uppercase sm:text-6xl">
               RAKIT <span className="text-[#C92A2A]">NAMPAN</span> JAJANMU
             </h2>
-            <p className="mt-2 max-w-xl text-sm text-[#161412]/70 sm:text-base">
-              Pilih menu &amp; varian di tengah, lihat visual nampan terisi otomatis, lalu kirim
-              struk pesanan rapi langsung ke WhatsApp Khantako — tanpa salah catat, tanpa antre lama.
+            <p className="mt-2 max-w-2xl text-sm text-[#161412]/70 sm:text-base">
+              Pilih tab menu, atur ukuran box, lalu drag badge isian, saus, &amp; topping ke dalam
+              box. Simpan beberapa box sekaligus dan kirim struk rapi langsung ke WhatsApp!
             </p>
           </div>
 
-          {/* Quick Category Pills */}
-          <div className="no-scrollbar flex max-w-full gap-1.5 overflow-x-auto pb-1">
-            {FILTER_TABS.map((tab) => (
-              <button
-                key={tab.id}
-                onClick={() => setActiveCategoryFilter(tab.id)}
-                className={`shrink-0 rounded-full px-4 py-2 text-xs font-bold transition ${
-                  activeCategoryFilter === tab.id
-                    ? 'bg-[#161412] text-[#F7BE38] shadow-md'
-                    : 'bg-[#FFFDF9] text-[#161412]/75 ring-1 ring-[#161412]/10 hover:ring-[#EAA221]'
-                }`}
-              >
-                {tab.label}
-              </button>
-            ))}
+          <div className="flex items-center gap-2 rounded-2xl bg-[#FFFDF9] px-4 py-2 text-xs shadow-sm ring-1 ring-[#161412]/10">
+            <Clock className="h-4 w-4 text-[#C92A2A]" />
+            <span className="font-semibold text-[#161412]/75">
+              {totalItems} item di struk
+              {estimatedPrepMinutes > 0 ? ` • ~${estimatedPrepMinutes} mnt` : ''}
+            </span>
           </div>
         </div>
 
-        {/* 3-Column Interactive Studio: Tray (Left) | Menu (Center) | Receipt (Right) — Balanced Height */}
-        <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-12">
-          {/* COLUMN 1: OVERHEAD INTERACTIVE WOODEN TRAY */}
-          <div className="flex flex-col justify-between rounded-3xl bg-[#161412] p-6 text-[#FFFDF9] shadow-2xl lg:sticky lg:top-24 lg:col-span-4 lg:h-[650px]">
-            <div className="flex w-full items-center justify-between">
-              <div>
-                <p className="font-mono-receipt text-[10px] tracking-[0.22em] text-[#EAA221] uppercase">
-                  LIVE VISUAL NAMPAN
-                </p>
-                <h3 className="font-display text-2xl tracking-wide">MEJA KHANTAKO</h3>
-              </div>
-              {items.length > 0 && (
-                <button
-                  onClick={clearCart}
-                  className="flex items-center gap-1 rounded-full bg-white/10 px-3 py-1.5 text-[11px] font-semibold text-[#E9DEC9] transition hover:bg-[#C92A2A] hover:text-white"
-                >
-                  <RotateCcw className="h-3 w-3" />
-                  Reset
-                </button>
-              )}
-            </div>
-
-            {/* Circular Overhead Wooden Platter */}
-            <div className="relative mx-auto my-5 flex aspect-square w-full max-w-[300px] items-center justify-center">
-              {/* Outer wooden rim */}
-              <div
-                className="relative h-full w-full rounded-full border-[10px] border-[#5C3D24] shadow-[inset_0_12px_30px_rgba(0,0,0,0.55),0_20px_40px_rgba(0,0,0,0.45)]"
-                style={{
-                  background:
-                    'radial-gradient(circle at 35% 30%, #A97B4F 0%, #7C5532 58%, #4F341D 100%)',
-                }}
-              >
-                {/* Decorative inner wood groove */}
-                <div className="pointer-events-none absolute inset-4 rounded-full border border-[#F7BE38]/20" />
-                <div className="pointer-events-none absolute inset-12 rounded-full border border-dashed border-[#FFFDF9]/15" />
-
-                {/* Empty state */}
-                {items.length === 0 && (
-                  <div className="absolute inset-0 flex flex-col items-center justify-center px-8 text-center">
-                    <span className="font-display text-xl tracking-wider text-[#F6EFE2]/80">
-                      NAMPAN MASIH KOSONG
-                    </span>
-                    <p className="mt-1 text-xs text-[#F6EFE2]/60">
-                      Klik tombol <strong>+ Tambah</strong> di daftar menu untuk mulai merakit
-                      jajanmu!
-                    </p>
-                  </div>
-                )}
-
-                {/* Dynamic food plates on the wooden tray */}
-                <AnimatePresence>
-                  {items.slice(0, TRAY_SLOTS.length).map((item, idx) => {
-                    const slot = TRAY_SLOTS[idx];
-                    return (
-                      <motion.button
-                        key={item.key}
-                        type="button"
-                        onClick={() => updateQty(item.key, -1)}
-                        title={`Klik untuk kurangi ${item.name}`}
-                        initial={{ scale: 0, rotate: -30, opacity: 0 }}
-                        animate={{ scale: 1, rotate: 0, opacity: 1 }}
-                        exit={{ scale: 0, rotate: 20, opacity: 0 }}
-                        transition={{ type: 'spring', stiffness: 320, damping: 20 }}
-                        style={{
-                          left: slot.x,
-                          top: slot.y,
-                          transform: 'translate(-50%, -50%)',
-                        }}
-                        className={`group absolute -translate-x-1/2 -translate-y-1/2 ${slot.size}`}
-                      >
-                        <div className="relative h-full w-full overflow-hidden rounded-full border-4 border-[#FFFDF9] bg-[#E9DEC9] shadow-xl transition-transform group-hover:scale-105">
-                          <img
-                            src={item.image}
-                            alt={item.name}
-                            className="h-full w-full object-cover"
-                          />
-                          {/* Hover remove overlay */}
-                          <div className="absolute inset-0 flex items-center justify-center bg-[#C92A2A]/80 opacity-0 transition-opacity group-hover:opacity-100">
-                            <Minus className="h-6 w-6 text-white" />
-                          </div>
-                        </div>
-
-                        {/* Qty Badge */}
-                        <span className="font-mono-receipt absolute -top-1 -right-1 flex h-6 min-w-[24px] items-center justify-center rounded-full bg-[#EAA221] px-1.5 text-[11px] font-extrabold text-[#161412] shadow-md ring-2 ring-[#161412]">
-                          ×{item.qty}
-                        </span>
-                      </motion.button>
-                    );
-                  })}
-                </AnimatePresence>
-              </div>
-            </div>
-
-            {/* Bottom tray status metrics */}
-            <div className="grid w-full grid-cols-2 gap-3 border-t border-white/10 pt-4">
-              <div className="rounded-2xl bg-white/5 p-3">
-                <span className="text-[10px] font-bold tracking-wider text-[#E9DEC9]/60 uppercase">
-                  Total Porsi
-                </span>
-                <p className="font-display mt-0.5 text-2xl text-[#F7BE38]">{totalItems} ITEM</p>
-              </div>
-              <div className="rounded-2xl bg-white/5 p-3">
-                <span className="flex items-center gap-1 text-[10px] font-bold tracking-wider text-[#E9DEC9]/60 uppercase">
-                  <Clock className="h-3 w-3 text-[#EAA221]" />
-                  Estimasi Siap
-                </span>
-                <p className="font-display mt-0.5 text-2xl text-[#FFFDF9]">
-                  {estimatedPrepMinutes > 0 ? `~${estimatedPrepMinutes} MNT` : '—'}
-                </p>
-              </div>
-            </div>
-          </div>
-
-          {/* COLUMN 2: INTERACTIVE MENU PICKER (Bounded height so it aligns neatly with Tray & Receipt!) */}
-          <div className="flex flex-col rounded-3xl bg-[#FFFDF9]/75 p-4 shadow-sm ring-1 ring-[#161412]/10 lg:col-span-4 lg:h-[650px]">
-            <div className="mb-3 space-y-2 border-b border-[#161412]/10 px-1 pb-2.5">
-              <div className="flex items-center justify-between">
-                <span className="font-mono-receipt text-[11px] font-bold tracking-widest text-[#161412]/70 uppercase">
-                  DAFTAR MENU ({filteredMenu.length})
-                </span>
-                <span className="text-[11px] font-semibold text-[#C92A2A]">
-                  Scroll untuk lihat semua ↓
-                </span>
-              </div>
-
-              {/* Instant Menu Search Bar */}
-              <div className="relative">
-                <Search className="pointer-events-none absolute top-1/2 left-3 h-3.5 w-3.5 -translate-y-1/2 text-[#161412]/45" />
-                <input
-                  id="menu-search-input"
-                  name="menuSearch"
-                  type="text"
-                  value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
-                  placeholder="Cari menu / isian (mis. moza, gurita, dimsum)..."
-                  className="w-full rounded-xl border border-[#161412]/12 bg-[#F6EFE2]/70 py-1.5 pr-8 pl-8 text-xs text-[#161412] placeholder:text-[#161412]/45 focus:border-[#EAA221] focus:bg-white focus:outline-none"
-                />
-                {searchQuery && (
-                  <button
-                    type="button"
-                    onClick={() => setSearchQuery('')}
-                    aria-label="Hapus pencarian"
-                    className="absolute top-1/2 right-2.5 -translate-y-1/2 text-[#161412]/45 hover:text-[#C92A2A]"
-                  >
-                    <X className="h-3.5 w-3.5" />
-                  </button>
-                )}
-              </div>
-            </div>
-
-            <div className="menu-scroll flex-1 space-y-3 overflow-y-auto pr-1.5">
-            {filteredMenu.length === 0 && (
-              <div className="py-10 text-center text-xs text-[#161412]/60">
-                Menu &ldquo;{searchQuery}&rdquo; tidak ditemukan. Coba kata kunci lain!
-              </div>
-            )}
-            {filteredMenu.map((menu) => {
-              const activeVarId = selectedVariants[menu.id] ?? menu.variants[0].id;
-              const activeVariant =
-                menu.variants.find((v) => v.id === activeVarId) ?? menu.variants[0];
-              const activeFilling =
-                selectedFillings[menu.id] ?? menu.fillingOptions?.[0] ?? '';
-              const activeNote = selectedNotes[menu.id] ?? '';
-              const combinedNote = [
-                activeFilling ? `Rasa: ${activeFilling}` : '',
-                activeNote,
-              ]
-                .filter(Boolean)
-                .join(' • ');
-
+        {/* MENU TABS (All menus from src/data/menuData.ts) */}
+        <div className="mb-4 flex flex-col gap-3 rounded-2xl bg-[#FFFDF9]/80 p-3 shadow-sm ring-1 ring-[#161412]/10">
+          <div className="no-scrollbar flex items-center gap-1.5 overflow-x-auto pb-0.5">
+            {ALL_MENU_BOX_CONFIGS.map((cfg) => {
+              const isActive = cfg.menu.id === config.menu.id;
               return (
-                <motion.div
-                  layout
-                  key={menu.id}
-                  className="group rounded-2xl bg-[#FFFDF9] p-4 shadow-sm ring-1 ring-[#161412]/10 transition hover:shadow-md hover:ring-[#EAA221]"
+                <button
+                  key={cfg.menu.id}
+                  type="button"
+                  onClick={() => handleSelectMenuTab(cfg.menu.id)}
+                  className={`flex shrink-0 items-center gap-1.5 rounded-full px-4 py-2 text-xs font-extrabold transition ${
+                    isActive
+                      ? 'bg-[#161412] text-[#F7BE38] shadow-md'
+                      : 'bg-[#F6EFE2] text-[#161412]/75 hover:bg-[#EAA221]/30 hover:text-[#161412]'
+                  }`}
                 >
-                  <div className="flex items-start gap-3.5">
-                    {/* Circular Dish Thumbnail */}
-                    <div className="relative h-16 w-16 shrink-0 overflow-hidden rounded-full border-2 border-[#E9DEC9] bg-[#E9DEC9] shadow-sm">
-                      <img
-                        src={menu.image}
-                        alt={menu.name}
-                        className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-110"
-                      />
-                    </div>
-
-                    <div className="min-w-0 flex-1">
-                      <div className="flex items-start justify-between gap-2">
-                        <div>
-                          <div className="flex items-center gap-1.5">
-                            <h4 className="font-display text-xl tracking-wide text-[#161412]">
-                              {menu.name}
-                            </h4>
-                            {menu.isBestSeller && (
-                              <span className="rounded-full bg-[#EAA221]/20 px-2 py-0.5 text-[9px] font-extrabold tracking-wider text-[#9A6300] uppercase">
-                                FAVORIT
-                              </span>
-                            )}
-                          </div>
-                          <p className="line-clamp-1 text-xs text-[#161412]/60">
-                            {menu.tastingNote}
-                          </p>
-                        </div>
-
-                        <span className="font-mono-receipt shrink-0 text-sm font-extrabold text-[#C92A2A]">
-                          {formatRupiah(activeVariant.price)}
-                        </span>
-                      </div>
-
-                      {/* Variant Chips */}
-                      <div className="mt-2.5 flex flex-wrap gap-1.5">
-                        {menu.variants.map((v) => {
-                          const isSelected = v.id === activeVariant.id;
-                          return (
-                            <button
-                              key={v.id}
-                              type="button"
-                              onClick={() =>
-                                setSelectedVariants((prev) => ({ ...prev, [menu.id]: v.id }))
-                              }
-                              className={`rounded-lg px-2.5 py-1 text-[11px] font-bold transition ${
-                                isSelected
-                                  ? 'bg-[#161412] text-[#F7BE38]'
-                                  : 'bg-[#F6EFE2] text-[#161412]/75 hover:bg-[#E9DEC9]'
-                              }`}
-                            >
-                              {v.label} • {v.price / 1000}K
-                            </button>
-                          );
-                        })}
-                      </div>
-
-                      {/* Filling / Flavor Pills (Takoyaki & Bungeoppang) */}
-                      {menu.fillingOptions && menu.fillingOptions.length > 0 && (
-                        <div className="mt-2 flex flex-wrap items-center gap-1">
-                          <span className="text-[10px] font-bold text-[#161412]/55 uppercase">
-                            Rasa:
-                          </span>
-                          {menu.fillingOptions.map((fl) => {
-                            const isPicked = fl === activeFilling;
-                            return (
-                              <button
-                                key={fl}
-                                type="button"
-                                onClick={() =>
-                                  setSelectedFillings((prev) => ({ ...prev, [menu.id]: fl }))
-                                }
-                                className={`rounded-md px-2 py-0.5 text-[10px] font-bold transition ${
-                                  isPicked
-                                    ? 'bg-[#C92A2A] text-white'
-                                    : 'bg-[#F6EFE2]/80 text-[#161412]/70 hover:bg-[#EAA221]/30'
-                                }`}
-                              >
-                                {fl}
-                              </button>
-                            );
-                          })}
-                        </div>
-                      )}
-
-                      {/* Optional Quick Note & Add Button Row */}
-                      <div className="mt-3 flex items-center justify-between gap-2">
-                        {menu.defaultNoteOptions ? (
-                          <select
-                            id={`note-${menu.id}`}
-                            name={`note-${menu.id}`}
-                            aria-label={`Catatan saus untuk ${menu.name}`}
-                            value={activeNote}
-                            onChange={(e) =>
-                              setSelectedNotes((prev) => ({ ...prev, [menu.id]: e.target.value }))
-                            }
-                            className="max-w-[185px] truncate rounded-lg border border-[#161412]/15 bg-[#F6EFE2]/60 px-2 py-1.5 text-[11px] font-medium text-[#161412] focus:border-[#EAA221] focus:outline-none"
-                          >
-                            <option value="">Saus: Tomat + Mayo + Pedas</option>
-                            {menu.defaultNoteOptions.map((opt) => (
-                              <option key={opt} value={opt}>
-                                {opt}
-                              </option>
-                            ))}
-                          </select>
-                        ) : (
-                          <span />
-                        )}
-
-                        <button
-                          type="button"
-                          onClick={() =>
-                            addItem(menu.id, activeVariant.id, 1, combinedNote || undefined)
-                          }
-                          className="flex shrink-0 items-center gap-1 rounded-full bg-[#EAA221] px-3.5 py-1.5 text-xs font-extrabold text-[#161412] shadow-sm transition hover:bg-[#161412] hover:text-[#F7BE38] active:scale-95"
-                        >
-                          <Plus className="h-3.5 w-3.5" />
-                          Tambah
-                        </button>
-                      </div>
-                    </div>
-                  </div>
-                </motion.div>
+                  <img
+                    src={cfg.menu.image}
+                    alt=""
+                    className="h-4 w-4 rounded-full object-cover ring-1 ring-white/50"
+                  />
+                  {cfg.tabLabel}
+                </button>
               );
             })}
+          </div>
+
+          {/* Box Size / Portion Selector + Multi-Order Draft Tabs */}
+          <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[#161412]/10 pt-2.5">
+            {/* Variant / Box Size */}
+            <div className="flex flex-wrap items-center gap-1.5">
+              <span className="font-mono-receipt mr-1 text-[10px] font-bold tracking-wider text-[#161412]/60 uppercase">
+                Ukuran Box / Porsi:
+              </span>
+              {config.menu.variants.map((v) => {
+                const isSel = v.id === activeVariant.id;
+                const slotsCount = getSlotCountForVariant(config.menu.id, v);
+                return (
+                  <button
+                    key={v.id}
+                    type="button"
+                    onClick={() => handleSelectVariant(v.id)}
+                    className={`rounded-xl px-3 py-1.5 text-[11px] font-bold transition ${
+                      isSel
+                        ? 'bg-[#C92A2A] text-white shadow-sm'
+                        : 'bg-[#F6EFE2] text-[#161412]/80 hover:bg-[#EAA221]/40'
+                    }`}
+                  >
+                    {v.label}
+                    {config.menu.id === 'takoyaki' ? ` (${slotsCount} slot)` : ''} •{' '}
+                    {formatK(v.price)}
+                  </button>
+                );
+              })}
+            </div>
+
+            {/* Active Draft Switcher (Pesanan #1, #2, ...) */}
+            <div className="flex flex-wrap items-center gap-1.5">
+              <span className="flex items-center gap-1 font-mono-receipt text-[10px] font-bold text-[#161412]/60 uppercase">
+                <Layers className="h-3 w-3 text-[#C92A2A]" />
+                Box:
+              </span>
+              {drafts.map((d) => {
+                const isCur = d.id === activeDraft.id;
+                return (
+                  <button
+                    key={d.id}
+                    type="button"
+                    onClick={() => {
+                      setActiveDraftId(d.id);
+                      setSelectedBrush(null);
+                    }}
+                    className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 font-mono-receipt text-[10px] font-bold transition ${
+                      isCur
+                        ? 'bg-[#EAA221] text-[#161412] ring-2 ring-[#161412]'
+                        : 'bg-[#F6EFE2] text-[#161412]/70 hover:bg-[#E9DEC9]'
+                    }`}
+                  >
+                    #{d.orderNumber}
+                    {d.isSaved && <CheckCircle2 className="h-3 w-3 text-emerald-700" />}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        </div>
+
+        {/* 3-Column Interactive Studio */}
+        <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-12">
+          {/* LEFT: Open Kraft Box Drag-and-Drop Canvas + Save/New Order Bar */}
+          <div className="space-y-3 lg:col-span-4">
+            <BoxCanvas
+              config={config}
+              variantId={activeVariant.id}
+              orderLabel={`Pesanan #${activeDraft.orderNumber}`}
+              variantLabel={activeVariant.label}
+              slots={activeDraft.slots}
+              sauceIds={activeDraft.sauceIds}
+              toppingIds={activeDraft.toppingIds}
+              selectedBrush={selectedBrush}
+              onDropFillingOnSlot={handleDropFillingOnSlot}
+              onClearSlot={handleClearSlot}
+              onToggleSauce={handleToggleSauce}
+              onToggleTopping={handleToggleTopping}
+              onAutoFillMix={handleAutoFillMix}
+              onClearBox={handleClearBox}
+            />
+
+            {/* Multi-Order Action Bar */}
+            <div className="grid grid-cols-1 gap-2 rounded-2xl bg-[#FFFDF9] p-3 shadow-sm ring-1 ring-[#161412]/10 sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2">
+              <button
+                type="button"
+                onClick={handleSaveOrder}
+                className="flex items-center justify-center gap-1.5 rounded-full bg-[#161412] px-4 py-2.5 text-xs font-extrabold text-[#F7BE38] shadow-md transition hover:bg-[#C92A2A] hover:text-white active:scale-95"
+              >
+                <CheckCircle2 className="h-4 w-4 shrink-0" />
+                <span>
+                  {activeDraft.isSaved ? 'Perbarui' : 'Selesai / Simpan'} #{activeDraft.orderNumber}
+                </span>
+              </button>
+
+              <button
+                type="button"
+                onClick={handleAddNewOrder}
+                className="flex items-center justify-center gap-1.5 rounded-full bg-[#EAA221] px-4 py-2.5 text-xs font-extrabold text-[#161412] shadow-sm transition hover:bg-[#161412] hover:text-[#F7BE38] active:scale-95"
+              >
+                <Plus className="h-4 w-4 shrink-0" />
+                Tambah Pesanan Baru
+              </button>
+
+              <div className="flex items-center justify-between px-1 text-[10px] font-semibold text-[#161412]/65 sm:col-span-2 lg:col-span-1 xl:col-span-2">
+                <span>
+                  Harga box: <strong className="text-[#C92A2A]">{formatRupiah(activeVariant.price)}</strong>{' '}
+                  ({filledCount}/{activeDraft.slots.length} slot)
+                </span>
+                <span>{savedOrderCount} box tersimpan di struk</span>
+              </div>
             </div>
           </div>
 
-          {/* COLUMN 3: TACTILE LIVE PAPER RECEIPT (STRUK JAJAN) */}
-          <div className="lg:sticky lg:top-24 lg:col-span-4">
-            <div className="relative drop-shadow-[0_18px_35px_rgba(22,20,18,0.14)]">
-              {/* Top zigzag paper edge */}
-              <div className="receipt-edge-top h-3.5 w-full" />
+          {/* CENTER: Draggable Items, Sauces & Toppings Palette */}
+          <div className="lg:col-span-4">
+            <DraggablePalette
+              config={config}
+              variantLabel={activeVariant.label}
+              sauceIds={activeDraft.sauceIds}
+              toppingIds={activeDraft.toppingIds}
+              selectedBrush={selectedBrush}
+              onSelectBrush={setSelectedBrush}
+              onQuickPlaceFilling={handleQuickPlaceFilling}
+              onToggleSauce={handleToggleSauce}
+              onToggleTopping={handleToggleTopping}
+            />
+          </div>
 
-              <div className="bg-[#FFFDF9] px-5 py-5 text-[#161412] sm:px-6">
-                {/* Receipt Header */}
-                <div className="border-b-2 border-dashed border-[#161412]/20 pb-4 text-center">
-                  <div className="mx-auto mb-1 flex justify-center">
-                    <KhantakoLogo className="h-14 w-auto" />
-                  </div>
-                  <p className="font-mono-receipt text-[10px] font-bold tracking-[0.26em] text-[#C92A2A] uppercase">
-                    STRUK JAJAN LIVE
-                  </p>
-                  <p className="font-mono-receipt text-[11px] text-[#161412]/60">
-                    @khantako_takoyaki • 0878-2105-3997
-                  </p>
-
-                  {/* Order Mode Toggle: Pick-up vs Delivery */}
-                  <div className="mt-3 grid grid-cols-2 gap-1.5 rounded-xl bg-[#F6EFE2] p-1">
-                    <button
-                      type="button"
-                      onClick={() => setOrderMode('pickup')}
-                      className={`flex items-center justify-center gap-1.5 rounded-lg py-1.5 text-[11px] font-bold transition ${
-                        orderMode === 'pickup'
-                          ? 'bg-[#161412] text-[#F7BE38] shadow-sm'
-                          : 'text-[#161412]/70 hover:text-[#161412]'
-                      }`}
-                    >
-                      <Store className="h-3.5 w-3.5" />
-                      Ambil di Lapak
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setOrderMode('delivery')}
-                      className={`flex items-center justify-center gap-1.5 rounded-lg py-1.5 text-[11px] font-bold transition ${
-                        orderMode === 'delivery'
-                          ? 'bg-[#161412] text-[#F7BE38] shadow-sm'
-                          : 'text-[#161412]/70 hover:text-[#161412]'
-                      }`}
-                    >
-                      <Truck className="h-3.5 w-3.5" />
-                      Antar / Delivery
-                    </button>
-                  </div>
-                </div>
-
-                {/* Itemized List */}
-                <div className="my-4 max-h-[240px] space-y-3 overflow-y-auto pr-1">
-                  {items.length === 0 ? (
-                    <p className="font-mono-receipt py-6 text-center text-xs text-[#161412]/50">
-                      — Belum ada item di struk —
-                    </p>
-                  ) : (
-                    items.map((item) => (
-                      <div
-                        key={item.key}
-                        className="flex items-start justify-between gap-2 border-b border-dotted border-[#161412]/15 pb-2.5 text-xs"
-                      >
-                        <div className="min-w-0 flex-1">
-                          <p className="font-bold text-[#161412]">
-                            {item.name}{' '}
-                            <span className="font-normal text-[#161412]/65">
-                              ({item.variantLabel})
-                            </span>
-                          </p>
-                          {item.note && (
-                            <p className="font-mono-receipt mt-0.5 text-[10px] text-[#C92A2A]">
-                              * {item.note}
-                            </p>
-                          )}
-                          <div className="mt-1.5 flex items-center gap-1.5">
-                            <button
-                              type="button"
-                              onClick={() => updateQty(item.key, -1)}
-                              aria-label="Kurangi"
-                              className="flex h-5 w-5 items-center justify-center rounded bg-[#F6EFE2] text-[#161412] hover:bg-[#EAA221]"
-                            >
-                              <Minus className="h-3 w-3" />
-                            </button>
-                            <span className="font-mono-receipt w-5 text-center font-bold">
-                              {item.qty}
-                            </span>
-                            <button
-                              type="button"
-                              onClick={() => updateQty(item.key, 1)}
-                              aria-label="Tambah"
-                              className="flex h-5 w-5 items-center justify-center rounded bg-[#F6EFE2] text-[#161412] hover:bg-[#EAA221]"
-                            >
-                              <Plus className="h-3 w-3" />
-                            </button>
-                            <button
-                              type="button"
-                              onClick={() => removeItem(item.key)}
-                              aria-label="Hapus item"
-                              className="ml-1 text-[#161412]/40 hover:text-[#C92A2A]"
-                            >
-                              <Trash2 className="h-3.5 w-3.5" />
-                            </button>
-                          </div>
-                        </div>
-
-                        <span className="font-mono-receipt shrink-0 font-bold">
-                          {formatRupiah(item.price * item.qty)}
-                        </span>
-                      </div>
-                    ))
-                  )}
-                </div>
-
-                {/* Promo Code Box */}
-                <div className="border-t border-dashed border-[#161412]/20 pt-3">
-                  {appliedPromo ? (
-                    <div className="flex items-center justify-between rounded-xl bg-emerald-50 px-3 py-2 text-xs text-emerald-800 ring-1 ring-emerald-200">
-                      <span className="flex items-center gap-1.5 font-bold">
-                        <Tag className="h-3.5 w-3.5" />
-                        {appliedPromo.code} (-{formatRupiah(discount)})
-                      </span>
-                      <button
-                        type="button"
-                        onClick={removePromoCode}
-                        aria-label="Hapus promo"
-                        className="rounded-full p-0.5 hover:bg-emerald-200"
-                      >
-                        <X className="h-3.5 w-3.5" />
-                      </button>
-                    </div>
-                  ) : (
-                    <>
-                      <form onSubmit={handlePromoSubmit} className="flex gap-1.5">
-                        <input
-                          id="promo-code-input"
-                          name="promoCode"
-                          type="text"
-                          value={promoInput}
-                          onChange={(e) => setPromoInput(e.target.value)}
-                          placeholder="Kode promo (mis. KHAN10)"
-                          className="font-mono-receipt w-full rounded-lg border border-[#161412]/15 bg-[#F6EFE2]/50 px-3 py-1.5 text-xs uppercase placeholder:normal-case focus:border-[#EAA221] focus:outline-none"
-                        />
-                        <button
-                          type="submit"
-                          className="shrink-0 rounded-lg bg-[#161412] px-3 py-1.5 text-[11px] font-bold text-[#F7BE38] hover:bg-[#C92A2A] hover:text-white"
-                        >
-                          Pakai
-                        </button>
-                      </form>
-                      <div className="mt-1.5 flex flex-wrap gap-1">
-                        {PROMO_CODES.map((p) => (
-                          <button
-                            key={p.code}
-                            type="button"
-                            onClick={() => applyPromoCode(p.code)}
-                            className="font-mono-receipt rounded bg-[#F6EFE2] px-1.5 py-0.5 text-[10px] font-semibold text-[#161412]/70 hover:bg-[#EAA221] hover:text-[#161412]"
-                          >
-                            {p.code}
-                          </button>
-                        ))}
-                      </div>
-                      {promoError && (
-                        <p className="mt-1 text-[11px] font-medium text-[#C92A2A]">{promoError}</p>
-                      )}
-                    </>
-                  )}
-                </div>
-
-                {/* Split Bill / Patungan Calculator (Inovasi UMKM!) */}
-                {total > 0 && (
-                  <div className="mt-3 rounded-xl bg-[#F6EFE2]/80 p-3">
-                    <div className="flex items-center justify-between text-[11px] font-bold text-[#161412]">
-                      <span className="flex items-center gap-1.5">
-                        <Users className="h-3.5 w-3.5 text-[#C92A2A]" />
-                        Patungan / Split Bill
-                      </span>
-                      <div className="flex items-center gap-1">
-                        {[1, 2, 3, 4, 5].map((n) => (
-                          <button
-                            key={n}
-                            type="button"
-                            onClick={() => setSplitCount(n)}
-                            className={`font-mono-receipt h-6 w-6 rounded-md text-[11px] font-bold transition ${
-                              splitCount === n
-                                ? 'bg-[#161412] text-[#F7BE38]'
-                                : 'bg-white text-[#161412]/70 hover:bg-[#EAA221]/40'
-                            }`}
-                          >
-                            {n}
-                          </button>
-                        ))}
-                      </div>
-                    </div>
-                    {splitCount > 1 && (
-                      <p className="font-mono-receipt mt-1.5 text-right text-xs font-bold text-[#C92A2A]">
-                        {formatRupiah(perPerson)} / orang
-                      </p>
-                    )}
-                  </div>
-                )}
-
-                {/* Totals */}
-                <div className="mt-4 space-y-1.5 border-t-2 border-dashed border-[#161412]/25 pt-3 text-xs">
-                  <div className="flex justify-between text-[#161412]/70">
-                    <span>Subtotal</span>
-                    <span className="font-mono-receipt">{formatRupiah(subtotal)}</span>
-                  </div>
-                  {discount > 0 && (
-                    <div className="flex justify-between font-semibold text-emerald-700">
-                      <span>Diskon Promo</span>
-                      <span className="font-mono-receipt">-{formatRupiah(discount)}</span>
-                    </div>
-                  )}
-                  <div className="flex items-baseline justify-between pt-1">
-                    <span className="font-display text-xl tracking-wide">TOTAL BAYAR</span>
-                    <span className="font-mono-receipt text-xl font-extrabold text-[#C92A2A]">
-                      {formatRupiah(total)}
-                    </span>
-                  </div>
-                </div>
-
-                {/* Primary Checkout CTA */}
-                <button
-                  type="button"
-                  disabled={items.length === 0}
-                  onClick={() => setIsCheckoutOpen(true)}
-                  className="mt-4 flex w-full items-center justify-center gap-2 rounded-full bg-[#EAA221] py-3.5 text-xs font-extrabold tracking-wider text-[#161412] uppercase shadow-lg transition hover:bg-[#161412] hover:text-[#F7BE38] disabled:cursor-not-allowed disabled:opacity-40"
-                >
-                  LANJUT PESAN VIA WHATSAPP
-                  <ArrowRight className="h-4 w-4" />
-                </button>
-
-                {/* Decorative Barcode Strip */}
-                <div className="mt-5 flex flex-col items-center opacity-70">
-                  <div className="flex h-8 w-full max-w-[220px] items-stretch justify-between gap-[2px]">
-                    {[3, 1, 2, 4, 1, 2, 1, 3, 2, 1, 4, 2, 1, 3, 1, 2, 3, 1, 2, 4, 1, 2, 3].map(
-                      (w, idx) => (
-                        <span
-                          key={idx}
-                          className="bg-[#161412]"
-                          style={{ width: `${w * 2}px` }}
-                        />
-                      )
-                    )}
-                  </div>
-                  <span className="font-mono-receipt mt-1 text-[9px] tracking-[0.35em] text-[#161412]/60">
-                    KHANTAKO-2026-ORDER
-                  </span>
-                </div>
-              </div>
-
-              {/* Bottom zigzag paper edge */}
-              <div className="receipt-edge-bottom h-3.5 w-full" />
-            </div>
+          {/* RIGHT: Live Paper Receipt (Struk Jajan Live) */}
+          <div className="lg:col-span-4">
+            <OrderReceiptPanel onEditBoxOrder={handleEditBoxOrder} />
           </div>
         </div>
       </div>
