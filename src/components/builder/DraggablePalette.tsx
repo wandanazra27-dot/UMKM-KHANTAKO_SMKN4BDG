@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useRef, useState } from 'react';
 import { Check, GripHorizontal, Hand, Info, Plus } from 'lucide-react';
 import type { BuilderToken, MenuBoxConfig } from './builderConfig';
 import { BuilderTokenBadge } from './BuilderAssets';
@@ -9,11 +9,15 @@ interface DraggablePaletteProps {
   variantLabel: string;
   sauceIds: string[];
   toppingIds: string[];
+  selectedSlotIndex?: number | null;
+  slotCount?: number;
   selectedBrush: DragPayload | null;
   onSelectBrush: (brush: DragPayload | null) => void;
   onQuickPlaceFilling: (tokenId: string) => void;
-  onToggleSauce: (sauceId: string) => void;
-  onToggleTopping: (toppingId: string) => void;
+  onToggleSauce: (sauceId: string, forceAdd?: boolean) => void;
+  onToggleTopping: (toppingId: string, forceAdd?: boolean) => void;
+  onDropFillingOnSlot?: (slotIndex: number, tokenId: string) => void;
+  onAddPlacedTopping?: (toppingId: string, x?: number, y?: number) => void;
 }
 
 function setDragData(e: React.DragEvent, payload: DragPayload) {
@@ -30,6 +34,7 @@ interface TokenCardProps {
   helperText: string;
   onClick: () => void;
   onDragStart: (e: React.DragEvent) => void;
+  onPointerDown?: (e: React.PointerEvent) => void;
 }
 
 const DraggableTokenCard: React.FC<TokenCardProps> = ({
@@ -39,10 +44,12 @@ const DraggableTokenCard: React.FC<TokenCardProps> = ({
   helperText,
   onClick,
   onDragStart,
+  onPointerDown,
 }) => (
   <div
     draggable
     onDragStart={onDragStart}
+    onPointerDown={onPointerDown}
     onClick={onClick}
     role="button"
     tabIndex={0}
@@ -52,7 +59,8 @@ const DraggableTokenCard: React.FC<TokenCardProps> = ({
         onClick();
       }
     }}
-    className={`group relative flex cursor-grab flex-col items-center rounded-2xl border-2 p-2.5 text-center transition select-none active:cursor-grabbing active:scale-95 ${
+    style={{ touchAction: 'none' }}
+    className={`group relative flex min-w-[92px] shrink-0 cursor-grab flex-col items-center rounded-2xl border-2 p-2.5 text-center transition select-none active:cursor-grabbing active:scale-95 sm:min-w-0 sm:shrink ${
       brushSelected
         ? 'border-[#C92A2A] bg-[#FFF2F2] shadow-md ring-2 ring-[#C92A2A]/25'
         : active
@@ -88,14 +96,98 @@ export const DraggablePalette: React.FC<DraggablePaletteProps> = ({
   variantLabel,
   sauceIds,
   toppingIds,
+  selectedSlotIndex = null,
+  slotCount = 0,
   selectedBrush,
   onSelectBrush,
   onQuickPlaceFilling,
   onToggleSauce,
   onToggleTopping,
+  onDropFillingOnSlot,
+  onAddPlacedTopping,
 }) => {
   const showFillings = config.supportsSlotFillings && config.fillings.length > 0;
   let stepNum = 1;
+
+  const [pointerDrag, setPointerDrag] = useState<{
+    payload: DragPayload;
+    token: BuilderToken;
+    x: number;
+    y: number;
+  } | null>(null);
+  const suppressClickRef = useRef(false);
+
+  const handleTokenPointerDown = (
+    e: React.PointerEvent,
+    payload: DragPayload,
+    token: BuilderToken
+  ) => {
+    if (e.button !== 0 && e.pointerType === 'mouse') return;
+    const startX = e.clientX;
+    const startY = e.clientY;
+    let isDragging = false;
+
+    const handleMove = (moveEv: PointerEvent) => {
+      const dx = moveEv.clientX - startX;
+      const dy = moveEv.clientY - startY;
+      if (!isDragging && Math.hypot(dx, dy) > 6) {
+        isDragging = true;
+        suppressClickRef.current = true;
+      }
+      if (isDragging) {
+        setPointerDrag({
+          payload,
+          token,
+          x: moveEv.clientX,
+          y: moveEv.clientY,
+        });
+      }
+    };
+
+    const handleUp = (upEv: PointerEvent) => {
+      window.removeEventListener('pointermove', handleMove);
+      window.removeEventListener('pointerup', handleUp);
+      window.removeEventListener('pointercancel', handleUp);
+
+      if (isDragging) {
+        setPointerDrag(null);
+        const target = document.elementFromPoint(upEv.clientX, upEv.clientY);
+        const slotEl = target?.closest('[data-slot-index]') as HTMLElement | null;
+        const stageEl = target?.closest('[data-builder-stage="true"]') as HTMLElement | null;
+
+        if (payload.kind === 'filling' && slotEl && onDropFillingOnSlot) {
+          const idx = Number(slotEl.dataset.slotIndex);
+          if (!Number.isNaN(idx)) {
+            onDropFillingOnSlot(idx, payload.tokenId);
+          }
+        } else if (stageEl) {
+          const rect = stageEl.getBoundingClientRect();
+          const xPct = ((upEv.clientX - rect.left) / rect.width) * 100;
+          const yPct = ((upEv.clientY - rect.top) / rect.height) * 100;
+
+          if (payload.kind === 'sauce') {
+            onToggleSauce(payload.tokenId, true);
+          } else if (payload.kind === 'topping') {
+            if (config.menu.id === 'takoyaki' && onAddPlacedTopping) {
+              onAddPlacedTopping(payload.tokenId, xPct, yPct);
+            } else {
+              onToggleTopping(payload.tokenId, true);
+            }
+          } else if (payload.kind === 'filling' && onQuickPlaceFilling) {
+            onQuickPlaceFilling(payload.tokenId);
+          }
+        }
+
+        setTimeout(() => {
+          suppressClickRef.current = false;
+        }, 50);
+      }
+    };
+
+    window.addEventListener('pointermove', handleMove);
+    window.addEventListener('pointerup', handleUp);
+    window.addEventListener('pointercancel', handleUp);
+  };
 
   return (
     <div className="flex flex-col rounded-3xl bg-[#FFFDF9]/85 p-4 shadow-sm ring-1 ring-[#161412]/10 lg:h-[670px]">
@@ -140,19 +232,28 @@ export const DraggablePalette: React.FC<DraggablePaletteProps> = ({
         {/* 1. FILLINGS / SLOT FLAVORS (ONLY for multi-slot customizable menus!) */}
         {showFillings && (
           <div>
-            <div className="mb-2 flex items-center justify-between">
+            <div className="mb-2 flex items-center justify-between gap-2">
               <h4 className="flex items-center gap-1.5 text-xs font-extrabold tracking-wide text-[#161412] uppercase">
                 <span className="flex h-5 w-5 items-center justify-center rounded-full bg-[#C92A2A] text-[10px] text-white">
                   {stepNum++}
                 </span>
-                Pilih / Drag Isian Slot
+                Isian {config.menu.id === 'takoyaki' ? 'Takoyaki' : 'Slot'}
               </h4>
-              <span className="text-[10px] font-semibold text-[#161412]/50">Ke slot box</span>
+              {config.menu.id === 'takoyaki' && selectedSlotIndex !== null ? (
+                <span className="rounded-full bg-[#161412] px-2.5 py-0.5 font-mono-receipt text-[10px] font-bold text-[#F7BE38]">
+                  Bola #{selectedSlotIndex + 1}/{slotCount || 6} dipilih
+                </span>
+              ) : (
+                <span className="text-[10px] font-semibold text-[#161412]/50">
+                  Pilih bola / drag
+                </span>
+              )}
             </div>
-            <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-2">
+            <div className="flex gap-2 overflow-x-auto pb-2 sm:grid sm:grid-cols-3 sm:overflow-visible sm:pb-0 lg:grid-cols-2">
               {config.fillings.map((token) => {
                 const isSelected =
                   selectedBrush?.kind === 'filling' && selectedBrush.tokenId === token.id;
+                const payload: DragPayload = { kind: 'filling', tokenId: token.id };
                 return (
                   <DraggableTokenCard
                     key={token.id}
@@ -160,12 +261,13 @@ export const DraggablePalette: React.FC<DraggablePaletteProps> = ({
                     brushSelected={isSelected}
                     helperText="Drag / Tap isi"
                     onDragStart={(e) => {
-                      const payload: DragPayload = { kind: 'filling', tokenId: token.id };
                       setDragData(e, payload);
                       onSelectBrush(payload);
                     }}
+                    onPointerDown={(e) => handleTokenPointerDown(e, payload, token)}
                     onClick={() => {
-                      onSelectBrush({ kind: 'filling', tokenId: token.id });
+                      if (suppressClickRef.current) return;
+                      onSelectBrush(payload);
                       onQuickPlaceFilling(token.id);
                     }}
                   />
@@ -187,17 +289,22 @@ export const DraggablePalette: React.FC<DraggablePaletteProps> = ({
               </h4>
               <span className="text-[10px] font-semibold text-[#161412]/50">Opsional • Gratis</span>
             </div>
-            <div className="grid grid-cols-2 gap-2">
+            <div className="flex gap-2 overflow-x-auto pb-2 sm:grid sm:grid-cols-2 sm:overflow-visible sm:pb-0">
               {config.sauces.map((token) => {
                 const isActive = sauceIds.includes(token.id);
+                const payload: DragPayload = { kind: 'sauce', tokenId: token.id };
                 return (
                   <DraggableTokenCard
                     key={token.id}
                     token={token}
                     active={isActive}
                     helperText={isActive ? 'Terpasang ✓' : 'Drag / Tap saus'}
-                    onDragStart={(e) => setDragData(e, { kind: 'sauce', tokenId: token.id })}
-                    onClick={() => onToggleSauce(token.id)}
+                    onDragStart={(e) => setDragData(e, payload)}
+                    onPointerDown={(e) => handleTokenPointerDown(e, payload, token)}
+                    onClick={() => {
+                      if (suppressClickRef.current) return;
+                      onToggleSauce(token.id);
+                    }}
                   />
                 );
               })}
@@ -217,17 +324,22 @@ export const DraggablePalette: React.FC<DraggablePaletteProps> = ({
               </h4>
               <span className="text-[10px] font-semibold text-[#161412]/50">Opsional • Gratis</span>
             </div>
-            <div className="grid grid-cols-2 gap-2">
+            <div className="flex gap-2 overflow-x-auto pb-2 sm:grid sm:grid-cols-2 sm:overflow-visible sm:pb-0">
               {config.toppings.map((token) => {
                 const isActive = toppingIds.includes(token.id);
+                const payload: DragPayload = { kind: 'topping', tokenId: token.id };
                 return (
                   <DraggableTokenCard
                     key={token.id}
                     token={token}
                     active={isActive}
                     helperText={isActive ? 'Terpasang ✓' : 'Drag / Tap tabur'}
-                    onDragStart={(e) => setDragData(e, { kind: 'topping', tokenId: token.id })}
-                    onClick={() => onToggleTopping(token.id)}
+                    onDragStart={(e) => setDragData(e, payload)}
+                    onPointerDown={(e) => handleTokenPointerDown(e, payload, token)}
+                    onClick={() => {
+                      if (suppressClickRef.current) return;
+                      onToggleTopping(token.id);
+                    }}
                   />
                 );
               })}
@@ -251,6 +363,23 @@ export const DraggablePalette: React.FC<DraggablePaletteProps> = ({
           </p>
         </div>
       </div>
+
+      {/* Floating Pointer Drag Preview */}
+      {pointerDrag && (
+        <div
+          style={{
+            left: pointerDrag.x,
+            top: pointerDrag.y,
+            transform: 'translate(-50%, -50%) scale(1.08)',
+          }}
+          className="pointer-events-none fixed z-50 flex flex-col items-center rounded-2xl border-2 border-[#C92A2A] bg-[#FFFDF9]/95 p-2 shadow-2xl"
+        >
+          <BuilderTokenBadge token={pointerDrag.token} size={50} />
+          <span className="mt-1 text-[10px] font-extrabold text-[#161412]">
+            {pointerDrag.token.shortLabel}
+          </span>
+        </div>
+      )}
     </div>
   );
 };

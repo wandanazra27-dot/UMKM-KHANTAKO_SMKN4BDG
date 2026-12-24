@@ -21,6 +21,13 @@ import { BoxCanvas, type DragPayload } from './builder/BoxCanvas';
 import { DraggablePalette } from './builder/DraggablePalette';
 import { OrderReceiptPanel } from './builder/OrderReceiptPanel';
 
+export interface PlacedTopping {
+  instanceId: string;
+  toppingId: string;
+  x: number; // % (0-100) relative to stage
+  y: number; // % (0-100) relative to stage
+}
+
 interface BoxOrderDraft {
   id: string;
   orderNumber: number;
@@ -29,6 +36,7 @@ interface BoxOrderDraft {
   slots: (BuilderToken | null)[];
   sauceIds: string[];
   toppingIds: string[];
+  placedToppings: PlacedTopping[];
   isSaved: boolean;
 }
 
@@ -44,6 +52,7 @@ function createEmptyDraft(orderNumber: number, menuId = 'takoyaki'): BoxOrderDra
     slots: Array<BuilderToken | null>(slotCount).fill(null),
     sauceIds: [],
     toppingIds: [],
+    placedToppings: [],
     isSaved: false,
   };
 }
@@ -56,6 +65,8 @@ export const TableBuilderSection: React.FC = () => {
   const [activeDraftId, setActiveDraftId] = useState<string>(() => drafts[0].id);
   const [nextOrderNumber, setNextOrderNumber] = useState<number>(2);
   const [selectedBrush, setSelectedBrush] = useState<DragPayload | null>(null);
+  const [selectedSlotIndex, setSelectedSlotIndex] = useState<number | null>(0);
+  const [resetVersion, setResetVersion] = useState<number>(0);
 
   const activeDraft = useMemo(
     () => drafts.find((d) => d.id === activeDraftId) ?? drafts[0],
@@ -97,6 +108,7 @@ export const TableBuilderSection: React.FC = () => {
     }
 
     setSelectedBrush(null);
+    setSelectedSlotIndex(menuId === 'takoyaki' ? 0 : null);
     updateActiveDraft((d) => ({
       ...d,
       menuId: nextCfg.menu.id,
@@ -104,6 +116,7 @@ export const TableBuilderSection: React.FC = () => {
       slots: nextSlots,
       sauceIds: [],
       toppingIds: [],
+      placedToppings: [],
     }));
   };
 
@@ -112,6 +125,9 @@ export const TableBuilderSection: React.FC = () => {
     const variant = config.menu.variants.find((v) => v.id === variantId);
     if (!variant) return;
     const nextSlotCount = getSlotCountForVariant(config.menu.id, variant);
+    if (selectedSlotIndex !== null && selectedSlotIndex >= nextSlotCount) {
+      setSelectedSlotIndex(0);
+    }
     updateActiveDraft((d) => {
       const resized = Array<BuilderToken | null>(nextSlotCount).fill(null);
 
@@ -154,18 +170,38 @@ export const TableBuilderSection: React.FC = () => {
     });
   };
 
-  // Tap/click fallback: place filling in next empty slot (or cycle from slot 0)
+  // Tap/click fallback: for Takoyaki assign/replace the currently selected ball directly!
   const handleQuickPlaceFilling = (tokenId: string) => {
     const token = config.fillings.find((f) => f.id === tokenId);
     if (!token) return;
+
+    if (activeDraft.menuId === 'takoyaki' && selectedSlotIndex !== null && selectedSlotIndex < activeDraft.slots.length) {
+      const wasEmpty = activeDraft.slots[selectedSlotIndex] === null;
+      const nextSlotsPreview = [...activeDraft.slots];
+      nextSlotsPreview[selectedSlotIndex] = token;
+
+      updateActiveDraft((d) => {
+        const nextSlots = [...d.slots];
+        nextSlots[selectedSlotIndex] = token;
+        return { ...d, slots: nextSlots };
+      });
+
+      if (wasEmpty) {
+        const nextEmpty = nextSlotsPreview.findIndex((s) => s === null);
+        if (nextEmpty >= 0) {
+          setSelectedSlotIndex(nextEmpty);
+        }
+      }
+      return;
+    }
+
     updateActiveDraft((d) => {
       const nextSlots = [...d.slots];
       const emptyIdx = nextSlots.findIndex((s) => s === null);
       if (emptyIdx >= 0) {
         nextSlots[emptyIdx] = token;
       } else {
-        // When all slots are full, keep brush selected and let user tap any slot to swap
-        showToast('Semua slot penuh! Klik slot di box untuk mengganti isian.');
+        showToast('Semua slot penuh! Klik bola di box untuk mengganti isian.');
       }
       return { ...d, slots: nextSlots };
     });
@@ -199,7 +235,49 @@ export const TableBuilderSection: React.FC = () => {
       const toppingIds = exists
         ? d.toppingIds.filter((id) => id !== toppingId)
         : [...d.toppingIds, toppingId];
-      return { ...d, toppingIds };
+      const placedToppings = exists
+        ? d.placedToppings.filter((p) => p.toppingId !== toppingId)
+        : d.placedToppings;
+      return { ...d, toppingIds, placedToppings };
+    });
+  };
+
+  const handleAddPlacedTopping = (toppingId: string, x = 50, y = 48) => {
+    if (!config.toppings.some((t) => t.id === toppingId)) return;
+    const clampedX = Math.max(12, Math.min(88, x));
+    const clampedY = Math.max(15, Math.min(85, y));
+    const instanceId = `top_${toppingId}_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
+    updateActiveDraft((d) => {
+      const nextPlaced = [...d.placedToppings, { instanceId, toppingId, x: clampedX, y: clampedY }];
+      const nextToppingIds = Array.from(new Set(nextPlaced.map((p) => p.toppingId)));
+      return {
+        ...d,
+        placedToppings: nextPlaced,
+        toppingIds: nextToppingIds,
+      };
+    });
+  };
+
+  const handleMovePlacedTopping = (instanceId: string, x: number, y: number) => {
+    const clampedX = Math.max(10, Math.min(90, x));
+    const clampedY = Math.max(12, Math.min(88, y));
+    updateActiveDraft((d) => ({
+      ...d,
+      placedToppings: d.placedToppings.map((p) =>
+        p.instanceId === instanceId ? { ...p, x: clampedX, y: clampedY } : p
+      ),
+    }));
+  };
+
+  const handleRemovePlacedTopping = (instanceId: string) => {
+    updateActiveDraft((d) => {
+      const nextPlaced = d.placedToppings.filter((p) => p.instanceId !== instanceId);
+      const nextToppingIds = Array.from(new Set(nextPlaced.map((p) => p.toppingId)));
+      return {
+        ...d,
+        placedToppings: nextPlaced,
+        toppingIds: nextToppingIds,
+      };
     });
   };
 
@@ -214,12 +292,17 @@ export const TableBuilderSection: React.FC = () => {
   };
 
   const handleClearBox = () => {
+    setSelectedSlotIndex(activeDraft.menuId === 'takoyaki' ? 0 : null);
+    setSelectedBrush(null);
+    setResetVersion((v) => v + 1);
     updateActiveDraft((d) => ({
       ...d,
       slots: Array<BuilderToken | null>(d.slots.length).fill(null),
       sauceIds: [],
       toppingIds: [],
+      placedToppings: [],
     }));
+    showToast('Box di-reset! Semua isian, saus & topping dibersihkan.');
   };
 
   // Save current box draft snapshot into CartContext (Struk Jajan Live)
@@ -311,6 +394,15 @@ export const TableBuilderSection: React.FC = () => {
       slots,
       sauceIds,
       toppingIds,
+      placedToppings:
+        cfg.menu.id === 'takoyaki'
+          ? toppingIds.map((toppingId, idx) => ({
+              instanceId: `top_${toppingId}_restored_${idx}`,
+              toppingId,
+              x: 38 + (idx % 3) * 12,
+              y: 42 + Math.floor(idx / 3) * 14,
+            }))
+          : [],
       isSaved: true,
     };
     setDrafts((prev) => [...prev, restored]);
@@ -368,15 +460,50 @@ export const TableBuilderSection: React.FC = () => {
           <div>
             <span className="inline-flex items-center gap-2 rounded-full bg-[#161412] px-3.5 py-1 text-[11px] font-bold tracking-[0.2em] text-[#F7BE38] uppercase">
               <UtensilsCrossed className="h-3.5 w-3.5" />
-              MINI-GAME BOX • DRAG &amp; DROP
+              {config.menu.id === 'takoyaki'
+                ? 'たこ焼きカウンター • JAPANESE STREET FOOD'
+                : 'MINI-GAME BOX • DRAG & DROP'}
             </span>
             <h2 className="font-display mt-3 text-4xl leading-none text-[#161412] uppercase sm:text-6xl">
-              RAKIT <span className="text-[#C92A2A]">NAMPAN</span> JAJANMU
+              {config.menu.id === 'takoyaki' ? (
+                <>
+                  RAKIT <span className="text-[#C92A2A]">TAKOYAKI</span> FAVORITMU
+                </>
+              ) : (
+                <>
+                  RAKIT <span className="text-[#C92A2A]">NAMPAN</span> JAJANMU
+                </>
+              )}
             </h2>
             <p className="mt-2 max-w-2xl text-sm text-[#161412]/70 sm:text-base">
-              Pilih tab menu, atur ukuran box, lalu drag badge isian, saus, &amp; topping ke dalam
-              box. Simpan beberapa box sekaligus dan kirim struk rapi langsung ke WhatsApp!
+              {config.menu.id === 'takoyaki'
+                ? 'Ketuk tiap bola takoyaki lalu pilih isiannya (setiap bola punya tusukan badge sendiri!), siram saus favorit, dan tabur topping sesukamu.'
+                : 'Pilih tab menu, atur ukuran box, lalu drag badge isian, saus, & topping ke dalam box. Simpan beberapa box sekaligus dan kirim struk rapi langsung ke WhatsApp!'}
             </p>
+
+            {/* Step Progress Indicator (Takoyaki Experience) */}
+            {config.menu.id === 'takoyaki' && (
+              <div className="mt-3 flex flex-wrap items-center gap-1.5 text-[10px] font-bold">
+                {[
+                  { label: '1. Isi Setiap Bola', done: filledCount > 0 },
+                  { label: '2. Siram Saus', done: activeDraft.sauceIds.length > 0 },
+                  { label: '3. Tabur Topping', done: activeDraft.toppingIds.length > 0 },
+                  { label: '4. Simpan Pesanan', done: activeDraft.isSaved },
+                ].map((step) => (
+                  <span
+                    key={step.label}
+                    className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 transition ${
+                      step.done
+                        ? 'bg-[#161412] text-[#F7BE38]'
+                        : 'bg-[#FFFDF9] text-[#161412]/65 ring-1 ring-[#161412]/12'
+                    }`}
+                  >
+                    {step.done && <CheckCircle2 className="h-3 w-3" />}
+                    {step.label}
+                  </span>
+                ))}
+              </div>
+            )}
           </div>
 
           <div className="flex items-center gap-2 rounded-2xl bg-[#FFFDF9] px-4 py-2 text-xs shadow-sm ring-1 ring-[#161412]/10">
@@ -475,11 +602,12 @@ export const TableBuilderSection: React.FC = () => {
           </div>
         </div>
 
-        {/* 3-Column Interactive Studio */}
+        {/* 3-Column Interactive Street-Food Counter */}
         <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-12">
-          {/* LEFT: Open Kraft Box Drag-and-Drop Canvas + Save/New Order Bar */}
-          <div className="space-y-3 lg:col-span-4">
+          {/* STAGE (Center on Desktop, First/Top on Mobile) */}
+          <div className="order-1 space-y-3 lg:order-2 lg:col-span-5">
             <BoxCanvas
+              key={`${activeDraft.id}_r${resetVersion}`}
               config={config}
               variantId={activeVariant.id}
               orderLabel={`Pesanan #${activeDraft.orderNumber}`}
@@ -487,11 +615,18 @@ export const TableBuilderSection: React.FC = () => {
               slots={activeDraft.slots}
               sauceIds={activeDraft.sauceIds}
               toppingIds={activeDraft.toppingIds}
+              placedToppings={activeDraft.placedToppings}
+              selectedSlotIndex={config.menu.id === 'takoyaki' ? selectedSlotIndex : null}
               selectedBrush={selectedBrush}
+              onClearBrush={() => setSelectedBrush(null)}
+              onSelectSlot={(idx) => setSelectedSlotIndex(idx)}
               onDropFillingOnSlot={handleDropFillingOnSlot}
               onClearSlot={handleClearSlot}
               onToggleSauce={handleToggleSauce}
               onToggleTopping={handleToggleTopping}
+              onAddPlacedTopping={handleAddPlacedTopping}
+              onMovePlacedTopping={handleMovePlacedTopping}
+              onRemovePlacedTopping={handleRemovePlacedTopping}
               onAutoFillMix={handleAutoFillMix}
               onClearBox={handleClearBox}
             />
@@ -528,23 +663,27 @@ export const TableBuilderSection: React.FC = () => {
             </div>
           </div>
 
-          {/* CENTER: Draggable Items, Sauces & Toppings Palette */}
-          <div className="lg:col-span-4">
+          {/* PALETTE (Left on Desktop, Second on Mobile) */}
+          <div className="order-2 lg:order-1 lg:col-span-4">
             <DraggablePalette
               config={config}
               variantLabel={activeVariant.label}
               sauceIds={activeDraft.sauceIds}
               toppingIds={activeDraft.toppingIds}
+              selectedSlotIndex={config.menu.id === 'takoyaki' ? selectedSlotIndex : null}
+              slotCount={activeDraft.slots.length}
               selectedBrush={selectedBrush}
               onSelectBrush={setSelectedBrush}
               onQuickPlaceFilling={handleQuickPlaceFilling}
               onToggleSauce={handleToggleSauce}
               onToggleTopping={handleToggleTopping}
+              onDropFillingOnSlot={handleDropFillingOnSlot}
+              onAddPlacedTopping={handleAddPlacedTopping}
             />
           </div>
 
-          {/* RIGHT: Live Paper Receipt (Struk Jajan Live) */}
-          <div className="lg:col-span-4">
+          {/* RECEIPT (Right on Desktop, Third on Mobile) */}
+          <div className="order-3 lg:order-3 lg:col-span-3">
             <OrderReceiptPanel onEditBoxOrder={handleEditBoxOrder} />
           </div>
         </div>

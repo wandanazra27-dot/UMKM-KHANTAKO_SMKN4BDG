@@ -17,6 +17,7 @@ import {
   RealDishGarnishLayer,
 } from './BuilderAssets';
 import { TakoyakiBoxStage } from './TakoyakiBoxStage';
+import type { PlacedTopping } from '../TableBuilderSection';
 
 export interface DragPayload {
   kind: BuilderAssetKind;
@@ -31,12 +32,18 @@ interface BoxCanvasProps {
   slots: (BuilderToken | null)[];
   sauceIds: string[];
   toppingIds: string[];
+  placedToppings?: PlacedTopping[];
+  selectedSlotIndex?: number | null;
   selectedBrush: DragPayload | null;
   onClearBrush?: () => void;
+  onSelectSlot?: (slotIndex: number) => void;
   onDropFillingOnSlot: (slotIndex: number, tokenId: string) => void;
   onClearSlot: (slotIndex: number) => void;
   onToggleSauce: (sauceId: string, forceAdd?: boolean) => void;
   onToggleTopping: (toppingId: string, forceAdd?: boolean) => void;
+  onAddPlacedTopping?: (toppingId: string, x?: number, y?: number) => void;
+  onMovePlacedTopping?: (instanceId: string, x: number, y: number) => void;
+  onRemovePlacedTopping?: (instanceId: string) => void;
   onAutoFillMix: () => void;
   onClearBox: () => void;
 }
@@ -63,12 +70,18 @@ export const BoxCanvas: React.FC<BoxCanvasProps> = ({
   slots,
   sauceIds,
   toppingIds,
+  placedToppings = [],
+  selectedSlotIndex = null,
   selectedBrush,
   onClearBrush,
+  onSelectSlot,
   onDropFillingOnSlot,
   onClearSlot,
   onToggleSauce,
   onToggleTopping,
+  onAddPlacedTopping,
+  onMovePlacedTopping,
+  onRemovePlacedTopping,
   onAutoFillMix,
   onClearBox,
 }) => {
@@ -126,7 +139,14 @@ export const BoxCanvas: React.FC<BoxCanvasProps> = ({
     if (payload.kind === 'sauce') {
       onToggleSauce(payload.tokenId, true);
     } else if (payload.kind === 'topping') {
-      onToggleTopping(payload.tokenId, true);
+      if (config.menu.id === 'takoyaki' && onAddPlacedTopping) {
+        const rect = e.currentTarget.getBoundingClientRect();
+        const xPct = ((e.clientX - rect.left) / rect.width) * 100;
+        const yPct = ((e.clientY - rect.top) / rect.height) * 100;
+        onAddPlacedTopping(payload.tokenId, xPct, yPct);
+      } else {
+        onToggleTopping(payload.tokenId, true);
+      }
     } else if (payload.kind === 'filling' && config.supportsSlotFillings) {
       const emptyIdx = slots.findIndex((s) => s === null);
       onDropFillingOnSlot(emptyIdx >= 0 ? emptyIdx : 0, payload.tokenId);
@@ -218,6 +238,7 @@ export const BoxCanvas: React.FC<BoxCanvasProps> = ({
 
       {/* REAL-PHOTO STAGE */}
       <div
+        data-builder-stage="true"
         onDragOver={handleBoxDragOver}
         onDragLeave={() => setIsBoxDragOver(false)}
         onDrop={handleBoxDrop}
@@ -359,8 +380,13 @@ export const BoxCanvas: React.FC<BoxCanvasProps> = ({
             slots={slots}
             sauceIds={sauceIds}
             toppingIds={toppingIds}
+            placedToppings={placedToppings}
+            selectedSlotIndex={selectedSlotIndex}
             hoveredSlot={hoveredSlot}
             onSetHoveredSlot={setHoveredSlot}
+            onSelectSlot={onSelectSlot}
+            onMovePlacedTopping={onMovePlacedTopping}
+            onRemovePlacedTopping={onRemovePlacedTopping}
             onSetBoxDragOver={setIsBoxDragOver}
             onSlotClick={handleSlotClick}
             onDropPayloadOnSlot={(idx, payload) => {

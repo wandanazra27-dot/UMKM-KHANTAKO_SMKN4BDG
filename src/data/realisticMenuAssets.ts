@@ -62,31 +62,60 @@ export function normalizeSauceKey(sauceIds: string[]): string {
   return canonical.join('+');
 }
 
+export const TAKOYAKI_V3_ASSETS = {
+  packaging: {
+    6: '/assets/rakit-box/takoyaki/v3/packaging/box-6.png',
+    10: '/assets/rakit-box/takoyaki/v3/packaging/box-10.png',
+    15: '/assets/rakit-box/takoyaki/v3/packaging/box-15.png',
+  } as Record<6 | 10 | 15, string>,
+  baseBalls: [
+    '/assets/rakit-box/takoyaki/v3/base/takoyaki-plain-1.png',
+    '/assets/rakit-box/takoyaki/v3/base/takoyaki-plain-2.png',
+    '/assets/rakit-box/takoyaki/v3/base/takoyaki-plain-3.png',
+    '/assets/rakit-box/takoyaki/v3/base/takoyaki-plain-4.png',
+    '/assets/rakit-box/takoyaki/v3/base/takoyaki-plain-5.png',
+    '/assets/rakit-box/takoyaki/v3/base/takoyaki-plain-6.png',
+  ],
+  sauces: {
+    'saus-takoyaki': '/assets/rakit-box/takoyaki/v3/sauce/sauce-takoyaki.png',
+    'saus-tomat': '/assets/rakit-box/takoyaki/v3/sauce/sauce-tomat.png',
+    'saus-pedas': '/assets/rakit-box/takoyaki/v3/sauce/sauce-pedas.png',
+    mayonnaise: '/assets/rakit-box/takoyaki/v3/sauce/sauce-mayo.png',
+  } as Record<string, string>,
+  toppings: {
+    katsuobushi: '/assets/rakit-box/takoyaki/v3/toppings/topping-katsuobushi.png',
+    nori: '/assets/rakit-box/takoyaki/v3/toppings/topping-nori.png',
+  } as Record<string, string>,
+  badges: {
+    tako: '/assets/rakit-box/takoyaki/v3/badges/badge-tako.png',
+    keju: '/assets/rakit-box/takoyaki/v3/badges/badge-keju.png',
+    beef: '/assets/rakit-box/takoyaki/v3/badges/badge-beef.png',
+    crabstick: '/assets/rakit-box/takoyaki/v3/badges/badge-crabstick.png',
+    skewerWood: '/assets/rakit-box/takoyaki/v3/badges/skewer-wood.png',
+    ringGlow: '/assets/rakit-box/takoyaki/v3/badges/ring-glow.png',
+  } as Record<string, string>,
+} as const;
+
 export const TAKOYAKI_LAYER_ASSETS = {
   layer_1: {
-    box6: '/assets/rakit-box/takoyaki/layer_1/box-6.webp',
-    box10: '/assets/rakit-box/takoyaki/layer_1/box-10.webp',
-    box12: '/assets/rakit-box/takoyaki/layer_1/box-12.webp',
+    box6: TAKOYAKI_V3_ASSETS.packaging[6],
+    box10: TAKOYAKI_V3_ASSETS.packaging[10],
+    box12: TAKOYAKI_V3_ASSETS.packaging[15],
   },
   layer_2: {
-    plainBall: '/assets/rakit-box/takoyaki/layer_2/takoyaki-plain.webp',
+    plainBall: TAKOYAKI_V3_ASSETS.baseBalls[0],
     fallbackBall: '/assets/rakit-box/tako-ball-plain.jpg',
   },
-  layer_3: {
-    'saus-takoyaki': '/assets/rakit-box/takoyaki/layer_3/sauce-takoyaki.webp',
-    'saus-tomat': '/assets/rakit-box/takoyaki/layer_3/sauce-tomat.webp',
-    'saus-pedas': '/assets/rakit-box/takoyaki/layer_3/sauce-pedas.webp',
-    mayonnaise: '/assets/rakit-box/takoyaki/layer_3/sauce-mayo.webp',
-  } as Record<string, string>,
+  layer_3: TAKOYAKI_V3_ASSETS.sauces,
   layer_4: {
-    katsuobushiNori: '/assets/rakit-box/takoyaki/layer_4/topping-katsuobushi-nori.webp',
+    katsuobushiNori: TAKOYAKI_V3_ASSETS.toppings.katsuobushi,
   },
 } as const;
 
 export function getTakoyakiBoxAsset(slotCount: number): string {
-  if (slotCount <= 6) return TAKOYAKI_LAYER_ASSETS.layer_1.box6;
-  if (slotCount <= 10) return TAKOYAKI_LAYER_ASSETS.layer_1.box10;
-  return TAKOYAKI_LAYER_ASSETS.layer_1.box12;
+  if (slotCount <= 6) return TAKOYAKI_V3_ASSETS.packaging[6];
+  if (slotCount <= 10) return TAKOYAKI_V3_ASSETS.packaging[10];
+  return TAKOYAKI_V3_ASSETS.packaging[15];
 }
 
 export const RAKIT_BOX_MANIFEST: ManifestAssetEntry[] = [

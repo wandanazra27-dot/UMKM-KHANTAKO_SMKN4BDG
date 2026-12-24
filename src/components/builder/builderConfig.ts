@@ -67,6 +67,7 @@ export const SAUCE_CATALOG: Record<string, BuilderToken> = {
     ringColor: '#5B220B',
     bgColor: '#FDF3E7',
     accentColor: '#4A1A08',
+    imageSrc: '/assets/rakit-box/takoyaki/v3/sauce/sauce-takoyaki.png',
   },
   'saus-tomat': {
     id: 'saus-tomat',
@@ -76,6 +77,7 @@ export const SAUCE_CATALOG: Record<string, BuilderToken> = {
     ringColor: '#B81D1D',
     bgColor: '#FFF0F0',
     accentColor: '#D92626',
+    imageSrc: '/assets/rakit-box/takoyaki/v3/sauce/sauce-tomat.png',
   },
   mayonnaise: {
     id: 'mayonnaise',
@@ -85,6 +87,7 @@ export const SAUCE_CATALOG: Record<string, BuilderToken> = {
     ringColor: '#C99C22',
     bgColor: '#FFFCEB',
     accentColor: '#F6E8B8',
+    imageSrc: '/assets/rakit-box/takoyaki/v3/sauce/sauce-mayo.png',
   },
   'saus-pedas': {
     id: 'saus-pedas',
@@ -94,6 +97,7 @@ export const SAUCE_CATALOG: Record<string, BuilderToken> = {
     ringColor: '#A11212',
     bgColor: '#FFE8E8',
     accentColor: '#DC2626',
+    imageSrc: '/assets/rakit-box/takoyaki/v3/sauce/sauce-pedas.png',
   },
   gochujang: {
     id: 'gochujang',
@@ -142,7 +146,7 @@ export const TOPPING_CATALOG: Record<string, BuilderToken> = {
     ringColor: '#A66D40',
     bgColor: '#FDF3E7',
     accentColor: '#C68658',
-    imageSrc: BUILDER_MEDIA.katsuobushi,
+    imageSrc: '/assets/rakit-box/takoyaki/v3/toppings/topping-katsuobushi.png',
   },
   nori: {
     id: 'nori',
@@ -152,7 +156,7 @@ export const TOPPING_CATALOG: Record<string, BuilderToken> = {
     ringColor: '#24592F',
     bgColor: '#EEF7F0',
     accentColor: '#3B7F48',
-    imageSrc: BUILDER_MEDIA.nori,
+    imageSrc: '/assets/rakit-box/takoyaki/v3/toppings/topping-nori.png',
   },
   wijen: {
     id: 'wijen',
@@ -211,7 +215,7 @@ const FILLING_STYLE_MAP: Record<
     ringColor: '#C93838',
     bgColor: '#FFF3F3',
     accentColor: '#E86B6B',
-    imageSrc: BUILDER_MEDIA.badgeTako,
+    imageSrc: '/assets/rakit-box/takoyaki/v3/badges/badge-tako.png',
   },
   keju: {
     id: 'keju',
@@ -219,7 +223,7 @@ const FILLING_STYLE_MAP: Record<
     ringColor: '#D99B06',
     bgColor: '#FFFBEB',
     accentColor: '#FACC15',
-    imageSrc: BUILDER_MEDIA.badgeKeju,
+    imageSrc: '/assets/rakit-box/takoyaki/v3/badges/badge-keju.png',
   },
   beef: {
     id: 'beef',
@@ -227,7 +231,7 @@ const FILLING_STYLE_MAP: Record<
     ringColor: '#A94422',
     bgColor: '#FDF2EC',
     accentColor: '#B84A27',
-    imageSrc: BUILDER_MEDIA.badgeBeef,
+    imageSrc: '/assets/rakit-box/takoyaki/v3/badges/badge-beef.png',
   },
   crabstick: {
     id: 'crabstick',
@@ -235,7 +239,7 @@ const FILLING_STYLE_MAP: Record<
     ringColor: '#DE473C',
     bgColor: '#FFF1F1',
     accentColor: '#F26B5E',
-    imageSrc: BUILDER_MEDIA.badgeCrabstick,
+    imageSrc: '/assets/rakit-box/takoyaki/v3/badges/badge-crabstick.png',
   },
   coklat: {
     id: 'coklat',
