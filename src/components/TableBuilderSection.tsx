@@ -18,7 +18,9 @@ import {
   type BuilderToken,
 } from './builder/builderConfig';
 import { BoxCanvas, type DragPayload } from './builder/BoxCanvas';
+import { BuilderAmbientLayer } from './builder/BuilderAmbientLayer';
 import { DraggablePalette } from './builder/DraggablePalette';
+import { MenuSelectorCarousel } from './builder/MenuSelectorCarousel';
 import { OrderReceiptPanel } from './builder/OrderReceiptPanel';
 
 export interface PlacedTopping {
@@ -449,6 +451,9 @@ export const TableBuilderSection: React.FC = () => {
       id="rakit-jajan"
       className="relative overflow-hidden bg-gradient-to-b from-[#F6EFE2] via-[#F6EFE2] to-[#FFFDF9] pt-16 pb-14 sm:pt-22 sm:pb-18"
     >
+      {/* Dynamic Per-Menu Ambient Background + Sakura & Maple Particles */}
+      <BuilderAmbientLayer activeMenuId={config.menu.id} />
+
       {/* Subtle Feathered Japanese Wave Pattern (Seigaiha) */}
       <svg
         aria-hidden="true"
@@ -545,31 +550,37 @@ export const TableBuilderSection: React.FC = () => {
 
             {/* Step Progress Indicator (Takoyaki Experience) */}
             {config.menu.id === 'takoyaki' && (
-              <div className="mt-3 flex flex-wrap items-center gap-1.5 text-[10px] font-bold">
+              <div className="mt-4 flex flex-wrap items-center gap-2 text-xs font-extrabold">
                 {[
                   { label: '1. Isi Setiap Bola', done: filledCount > 0 },
                   { label: '2. Siram Saus', done: activeDraft.sauceIds.length > 0 },
                   { label: '3. Tabur Topping', done: activeDraft.toppingIds.length > 0 },
                   { label: '4. Simpan Pesanan', done: activeDraft.isSaved },
-                ].map((step) => (
-                  <span
-                    key={step.label}
-                    className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 transition ${
-                      step.done
-                        ? 'bg-[#161412] text-[#F7BE38]'
-                        : 'bg-[#FFFDF9] text-[#161412]/65 ring-1 ring-[#161412]/12'
-                    }`}
-                  >
-                    {step.done && <CheckCircle2 className="h-3 w-3" />}
-                    {step.label}
-                  </span>
+                ].map((step, idx, arr) => (
+                  <React.Fragment key={step.label}>
+                    <span
+                      className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 tracking-wide transition ${
+                        step.done
+                          ? 'bg-[#161412] text-[#F7BE38] shadow-md ring-1 ring-[#F7BE38]/35'
+                          : 'bg-[#FFFDF9] text-[#161412]/75 shadow-sm ring-1 ring-[#5A3921]/20'
+                      }`}
+                    >
+                      {step.done && <CheckCircle2 className="h-3.5 w-3.5 shrink-0" />}
+                      {step.label}
+                    </span>
+                    {idx < arr.length - 1 && (
+                      <span aria-hidden="true" className="text-xs font-bold text-[#C92A2A]/70">
+                        →
+                      </span>
+                    )}
+                  </React.Fragment>
                 ))}
               </div>
             )}
 
             {/* Step Progress Indicator (Okonomiyaki Experience) */}
             {config.menu.id === 'okonomiyaki' && (
-              <div className="mt-3 flex flex-wrap items-center gap-1.5 text-[10px] font-bold">
+              <div className="mt-4 flex flex-wrap items-center gap-2 text-xs font-extrabold">
                 {[
                   { label: '1. Pilih Base', done: true },
                   { label: '2. Siram Saus', done: activeDraft.sauceIds.length > 0 },
@@ -581,24 +592,30 @@ export const TableBuilderSection: React.FC = () => {
                     label: '4. Nori',
                     done: activeDraft.toppingIds.includes('nori'),
                   },
-                ].map((step) => (
-                  <span
-                    key={step.label}
-                    className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 transition ${
-                      step.done
-                        ? 'bg-[#161412] text-[#F7BE38]'
-                        : 'bg-[#FFFDF9] text-[#161412]/65 ring-1 ring-[#161412]/12'
-                    }`}
-                  >
-                    {step.done && <CheckCircle2 className="h-3 w-3" />}
-                    {step.label}
-                  </span>
+                ].map((step, idx, arr) => (
+                  <React.Fragment key={step.label}>
+                    <span
+                      className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 tracking-wide transition ${
+                        step.done
+                          ? 'bg-[#161412] text-[#F7BE38] shadow-md ring-1 ring-[#F7BE38]/35'
+                          : 'bg-[#FFFDF9] text-[#161412]/75 shadow-sm ring-1 ring-[#5A3921]/20'
+                      }`}
+                    >
+                      {step.done && <CheckCircle2 className="h-3.5 w-3.5 shrink-0" />}
+                      {step.label}
+                    </span>
+                    {idx < arr.length - 1 && (
+                      <span aria-hidden="true" className="text-xs font-bold text-[#C92A2A]/70">
+                        →
+                      </span>
+                    )}
+                  </React.Fragment>
                 ))}
               </div>
             )}
             {/* Step Progress Indicator (Toppoki Experience) */}
             {config.menu.id === 'topokki' && (
-              <div className="mt-3 flex flex-wrap items-center gap-1.5 text-[10px] font-bold">
+              <div className="mt-4 flex flex-wrap items-center gap-2 text-xs font-extrabold">
                 {[
                   { label: '1. Pilih Base', done: true },
                   {
@@ -612,25 +629,31 @@ export const TableBuilderSection: React.FC = () => {
                     label: '3. Wijen / D. Bawang',
                     done: activeDraft.toppingIds.length > 0,
                   },
-                ].map((step) => (
-                  <span
-                    key={step.label}
-                    className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 transition ${
-                      step.done
-                        ? 'bg-[#161412] text-[#F7BE38]'
-                        : 'bg-[#FFFDF9] text-[#161412]/65 ring-1 ring-[#161412]/12'
-                    }`}
-                  >
-                    {step.done && <CheckCircle2 className="h-3 w-3" />}
-                    {step.label}
-                  </span>
+                ].map((step, idx, arr) => (
+                  <React.Fragment key={step.label}>
+                    <span
+                      className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 tracking-wide transition ${
+                        step.done
+                          ? 'bg-[#161412] text-[#F7BE38] shadow-md ring-1 ring-[#F7BE38]/35'
+                          : 'bg-[#FFFDF9] text-[#161412]/75 shadow-sm ring-1 ring-[#5A3921]/20'
+                      }`}
+                    >
+                      {step.done && <CheckCircle2 className="h-3.5 w-3.5 shrink-0" />}
+                      {step.label}
+                    </span>
+                    {idx < arr.length - 1 && (
+                      <span aria-hidden="true" className="text-xs font-bold text-[#C92A2A]/70">
+                        →
+                      </span>
+                    )}
+                  </React.Fragment>
                 ))}
               </div>
             )}
 
             {/* Step Progress Indicator (Mac n Cheese Experience) */}
             {config.menu.id === 'mac-n-cheese' && (
-              <div className="mt-3 flex flex-wrap items-center gap-1.5 text-[10px] font-bold">
+              <div className="mt-4 flex flex-wrap items-center gap-2 text-xs font-extrabold">
                 {[
                   { label: '1. Pilih Base', done: true },
                   {
@@ -641,18 +664,24 @@ export const TableBuilderSection: React.FC = () => {
                     label: '3. Chili Flakes',
                     done: activeDraft.toppingIds.includes('chili-flakes'),
                   },
-                ].map((step) => (
-                  <span
-                    key={step.label}
-                    className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 transition ${
-                      step.done
-                        ? 'bg-[#161412] text-[#F7BE38]'
-                        : 'bg-[#FFFDF9] text-[#161412]/65 ring-1 ring-[#161412]/12'
-                    }`}
-                  >
-                    {step.done && <CheckCircle2 className="h-3 w-3" />}
-                    {step.label}
-                  </span>
+                ].map((step, idx, arr) => (
+                  <React.Fragment key={step.label}>
+                    <span
+                      className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 tracking-wide transition ${
+                        step.done
+                          ? 'bg-[#161412] text-[#F7BE38] shadow-md ring-1 ring-[#F7BE38]/35'
+                          : 'bg-[#FFFDF9] text-[#161412]/75 shadow-sm ring-1 ring-[#5A3921]/20'
+                      }`}
+                    >
+                      {step.done && <CheckCircle2 className="h-3.5 w-3.5 shrink-0" />}
+                      {step.label}
+                    </span>
+                    {idx < arr.length - 1 && (
+                      <span aria-hidden="true" className="text-xs font-bold text-[#C92A2A]/70">
+                        →
+                      </span>
+                    )}
+                  </React.Fragment>
                 ))}
               </div>
             )}
@@ -666,36 +695,19 @@ export const TableBuilderSection: React.FC = () => {
             </span>
           </div>
         </div>
+      </div>
 
-        {/* MENU TABS (All menus from src/data/menuData.ts) */}
+      {/* FULL-BLEED MENU CAROUSEL (Separate container outside builder card) */}
+      <MenuSelectorCarousel
+        configs={ALL_MENU_BOX_CONFIGS}
+        activeMenuId={config.menu.id}
+        onSelectMenu={handleSelectMenuTab}
+      />
+
+      <div className="relative z-10 mx-auto max-w-[1400px] px-4 sm:px-6 lg:px-8">
+        {/* Box Size / Portion Selector + Multi-Order Draft Tabs */}
         <div className="mb-4 flex flex-col gap-3 rounded-2xl bg-[#FFFDF9]/80 p-3 shadow-sm ring-1 ring-[#161412]/10">
-          <div className="no-scrollbar flex items-center gap-1.5 overflow-x-auto pb-0.5">
-            {ALL_MENU_BOX_CONFIGS.map((cfg) => {
-              const isActive = cfg.menu.id === config.menu.id;
-              return (
-                <button
-                  key={cfg.menu.id}
-                  type="button"
-                  onClick={() => handleSelectMenuTab(cfg.menu.id)}
-                  className={`flex shrink-0 items-center gap-1.5 rounded-full px-4 py-2 text-xs font-extrabold transition ${
-                    isActive
-                      ? 'bg-[#161412] text-[#F7BE38] shadow-md'
-                      : 'bg-[#F6EFE2] text-[#161412]/75 hover:bg-[#EAA221]/30 hover:text-[#161412]'
-                  }`}
-                >
-                  <img
-                    src={cfg.menu.image}
-                    alt=""
-                    className="h-4 w-4 rounded-full object-cover ring-1 ring-white/50"
-                  />
-                  {cfg.tabLabel}
-                </button>
-              );
-            })}
-          </div>
-
-          {/* Box Size / Portion Selector + Multi-Order Draft Tabs */}
-          <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[#161412]/10 pt-2.5">
+          <div className="flex flex-wrap items-center justify-between gap-3">
             {/* Variant / Box Size */}
             <div className="flex flex-wrap items-center gap-1.5">
               <span className="font-mono-receipt mr-1 text-[10px] font-bold tracking-wider text-[#161412]/60 uppercase">
