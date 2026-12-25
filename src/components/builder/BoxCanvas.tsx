@@ -17,6 +17,9 @@ import {
   RealDishGarnishLayer,
 } from './BuilderAssets';
 import { TakoyakiBoxStage } from './TakoyakiBoxStage';
+import { OkonomiyakiStage } from './OkonomiyakiStage';
+import { ToppokiStage } from './ToppokiStage';
+import { CornDogStage } from './CornDogStage';
 import type { PlacedTopping } from '../TableBuilderSection';
 
 export interface DragPayload {
@@ -144,6 +147,8 @@ export const BoxCanvas: React.FC<BoxCanvasProps> = ({
         const xPct = ((e.clientX - rect.left) / rect.width) * 100;
         const yPct = ((e.clientY - rect.top) / rect.height) * 100;
         onAddPlacedTopping(payload.tokenId, xPct, yPct);
+      } else if (config.menu.id === 'topokki' && onAddPlacedTopping) {
+        onAddPlacedTopping(payload.tokenId, 50, 48);
       } else {
         onToggleTopping(payload.tokenId, true);
       }
@@ -232,7 +237,13 @@ export const BoxCanvas: React.FC<BoxCanvasProps> = ({
           )}
         </span>
         <span className="truncate font-mono-receipt text-[9.5px] text-[#E9DEC9]/50">
-          {config.supportsSlotFillings ? 'Klik/drag ke kertas cup' : variantLabel}
+          {config.supportsSlotFillings
+            ? 'Klik/drag ke kertas cup'
+            : config.menu.id === 'okonomiyaki'
+              ? 'Base → Saus → Katsuobushi → Nori'
+              : config.menu.id === 'topokki'
+                ? '1 Base + 1 Saus • Drag topping'
+                : variantLabel}
         </span>
       </div>
 
@@ -248,7 +259,28 @@ export const BoxCanvas: React.FC<BoxCanvasProps> = ({
             : 'border-white/15'
         }`}
       >
-        {!config.supportsSlotFillings ? (
+        {config.menu.id === 'okonomiyaki' ? (
+          <OkonomiyakiStage
+            variantId={variantId}
+            sauceIds={sauceIds}
+            toppingIds={toppingIds}
+          />
+        ) : config.menu.id === 'topokki' ? (
+          <ToppokiStage
+            variantId={variantId}
+            sauceIds={sauceIds}
+            toppingIds={toppingIds}
+            placedToppings={placedToppings}
+            onMovePlacedTopping={onMovePlacedTopping}
+            onRemovePlacedTopping={onRemovePlacedTopping}
+          />
+        ) : config.menu.id === 'corndog' ? (
+          <CornDogStage
+            variantId={variantId}
+            sauceIds={sauceIds}
+            toppingIds={toppingIds}
+          />
+        ) : !config.supportsSlotFillings ? (
           <div className="relative flex h-full w-full items-center justify-center bg-[#EDE3D2] p-2">
             <div className="relative aspect-square h-full max-h-full w-auto max-w-full">
               <AnimatePresence mode="wait">

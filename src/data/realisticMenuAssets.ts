@@ -118,83 +118,170 @@ export function getTakoyakiBoxAsset(slotCount: number): string {
   return TAKOYAKI_V3_ASSETS.packaging[15];
 }
 
+export const OKONOMIYAKI_V1_ASSETS = {
+  base: {
+    original: '/assets/rakit-box/okonomiyaki/v1/base/okonomiyaki-original.png',
+    mozzarella: '/assets/rakit-box/okonomiyaki/v1/base/okonomiyaki-mozzarella.png',
+  } as Record<'original' | 'mozzarella', string>,
+  sauces: {
+    'saus-takoyaki': '/assets/rakit-box/okonomiyaki/v1/sauce/sauce-okonomiyaki.png',
+    'saus-tomat': '/assets/rakit-box/okonomiyaki/v1/sauce/sauce-tomat.png',
+    'saus-pedas': '/assets/rakit-box/okonomiyaki/v1/sauce/sauce-pedas.png',
+    mayonnaise: '/assets/rakit-box/okonomiyaki/v1/sauce/sauce-mayo.png',
+  } as Record<string, string>,
+  toppings: {
+    katsuobushi: '/assets/rakit-box/okonomiyaki/v1/toppings/topping-katsuobushi.png',
+    nori: '/assets/rakit-box/okonomiyaki/v1/toppings/topping-nori.png',
+  } as Record<string, string>,
+} as const;
+
+export const TOPPOKI_V1_ASSETS = {
+  base: {
+    original: {
+      plain: '/assets/rakit-box/toppoki/v1/base/original-plain.png',
+      gochujang: '/assets/rakit-box/toppoki/v1/base/original-gochujang.png',
+      creamy: '/assets/rakit-box/toppoki/v1/base/original-creamy.png',
+    },
+    odeng: {
+      plain: '/assets/rakit-box/toppoki/v1/base/odeng-plain.png',
+      gochujang: '/assets/rakit-box/toppoki/v1/base/odeng-gochujang.png',
+      creamy: '/assets/rakit-box/toppoki/v1/base/odeng-creamy.png',
+    },
+    'odeng-moza': {
+      plain: '/assets/rakit-box/toppoki/v1/base/odeng-moza-plain.png',
+      gochujang: '/assets/rakit-box/toppoki/v1/base/odeng-moza-gochujang.png',
+      creamy: '/assets/rakit-box/toppoki/v1/base/odeng-moza-creamy.png',
+    },
+  } as Record<'original' | 'odeng' | 'odeng-moza', Record<'plain' | 'gochujang' | 'creamy', string>>,
+  toppings: {
+    wijen: '/assets/rakit-box/toppoki/v1/toppings/sesame.png',
+    'daun-bawang': '/assets/rakit-box/toppoki/v1/toppings/scallion.png',
+  } as Record<string, string>,
+} as const;
+
+export function getToppokiSauceKey(sauceIds: string[]): 'plain' | 'gochujang' | 'creamy' {
+  if (sauceIds.includes('gochujang')) return 'gochujang';
+  if (sauceIds.includes('saus-keju')) return 'creamy';
+  return 'plain';
+}
+
+export function getToppokiBowlAsset(variantId: string, sauceIds: string[]): string {
+  const variantKey = normalizeVariantKey('topokki', variantId) as
+    | 'original'
+    | 'odeng'
+    | 'odeng-moza';
+  const sauceKey = getToppokiSauceKey(sauceIds);
+  const group = TOPPOKI_V1_ASSETS.base[variantKey] ?? TOPPOKI_V1_ASSETS.base.original;
+  return group[sauceKey] ?? group.plain;
+}
+
+export const CORNDOG_V1_ASSETS = {
+  base: {
+    'full-moza': '/assets/rakit-box/corndog/v1/base/corndog-full-moza.png',
+    'sosis-moza': '/assets/rakit-box/corndog/v1/base/corndog-moza-sosis.png',
+  } as Record<'full-moza' | 'sosis-moza', string>,
+  sauces: {
+    'saus-tomat': '/assets/rakit-box/corndog/v1/sauce/sauce-tomat.png',
+    'saus-pedas': '/assets/rakit-box/corndog/v1/sauce/sauce-pedas.png',
+    mayonnaise: '/assets/rakit-box/corndog/v1/sauce/sauce-mayo.png',
+  } as Record<string, string>,
+  toppings: {
+    'chili-flakes': '/assets/rakit-box/corndog/v1/toppings/chili-powder.png',
+  } as Record<string, string>,
+} as const;
+
 export const RAKIT_BOX_MANIFEST: ManifestAssetEntry[] = [
-  // OKONOMIYAKI
+  // OKONOMIYAKI (V1 transparent RGBA assets)
   {
     key: 'okonomiyaki__original',
     menuId: 'okonomiyaki',
     variantKey: 'original',
-    path: '/assets/rakit-box/okonomiyaki-original-plain.jpg',
+    path: OKONOMIYAKI_V1_ASSETS.base.original,
   },
   {
     key: 'okonomiyaki__mozzarella',
     menuId: 'okonomiyaki',
     variantKey: 'mozzarella',
-    path: '/assets/rakit-box/okonomiyaki-moza.jpg',
+    path: OKONOMIYAKI_V1_ASSETS.base.mozzarella,
   },
 
-  // TOPOKKI
+  // TOPOKKI (V1 full-bowl 3x3 variants)
   {
-    key: 'topokki__plain',
+    key: 'topokki__original__plain',
     menuId: 'topokki',
+    variantKey: 'original',
     saucesKey: 'plain',
-    path: '/assets/rakit-box/topokki-plain.jpg',
+    path: TOPPOKI_V1_ASSETS.base.original.plain,
   },
   {
-    key: 'topokki__gochujang',
+    key: 'topokki__original__gochujang',
     menuId: 'topokki',
+    variantKey: 'original',
     saucesKey: 'gochujang',
-    path: '/assets/rakit-box/topokki-odeng-moza.jpg',
+    path: TOPPOKI_V1_ASSETS.base.original.gochujang,
+  },
+  {
+    key: 'topokki__original__keju',
+    menuId: 'topokki',
+    variantKey: 'original',
+    saucesKey: 'keju',
+    path: TOPPOKI_V1_ASSETS.base.original.creamy,
+  },
+  {
+    key: 'topokki__odeng__plain',
+    menuId: 'topokki',
+    variantKey: 'odeng',
+    saucesKey: 'plain',
+    path: TOPPOKI_V1_ASSETS.base.odeng.plain,
+  },
+  {
+    key: 'topokki__odeng__gochujang',
+    menuId: 'topokki',
+    variantKey: 'odeng',
+    saucesKey: 'gochujang',
+    path: TOPPOKI_V1_ASSETS.base.odeng.gochujang,
+  },
+  {
+    key: 'topokki__odeng__keju',
+    menuId: 'topokki',
+    variantKey: 'odeng',
+    saucesKey: 'keju',
+    path: TOPPOKI_V1_ASSETS.base.odeng.creamy,
+  },
+  {
+    key: 'topokki__odeng-moza__plain',
+    menuId: 'topokki',
+    variantKey: 'odeng-moza',
+    saucesKey: 'plain',
+    path: TOPPOKI_V1_ASSETS.base['odeng-moza'].plain,
+  },
+  {
+    key: 'topokki__odeng-moza__gochujang',
+    menuId: 'topokki',
+    variantKey: 'odeng-moza',
+    saucesKey: 'gochujang',
+    path: TOPPOKI_V1_ASSETS.base['odeng-moza'].gochujang,
+  },
+  {
+    key: 'topokki__odeng-moza__keju',
+    menuId: 'topokki',
+    variantKey: 'odeng-moza',
+    saucesKey: 'keju',
+    path: TOPPOKI_V1_ASSETS.base['odeng-moza'].creamy,
   },
 
-  // CORNDOG (Zero pre-applied sauce!)
+  // CORNDOG (V1 transparent RGBA base plates + realistic overlay sauces)
   {
-    key: 'corndog__plain',
+    key: 'corndog__full-moza',
     menuId: 'corndog',
-    saucesKey: 'plain',
-    path: '/assets/rakit-box/corndog-plain.jpg',
+    variantKey: 'full-moza',
+    path: CORNDOG_V1_ASSETS.base['full-moza'],
   },
   {
-    key: 'corndog__tomato',
+    key: 'corndog__sosis-moza',
     menuId: 'corndog',
-    saucesKey: 'tomato',
-    path: '/assets/rakit-box/corndog-tomato.jpg',
-  },
-  {
-    key: 'corndog__chili',
-    menuId: 'corndog',
-    saucesKey: 'chili',
-    path: '/assets/rakit-box/corndog-chili.jpg',
-  },
-  {
-    key: 'corndog__mayo',
-    menuId: 'corndog',
-    saucesKey: 'mayo',
-    path: '/assets/rakit-box/corndog-mayo.jpg',
-  },
-  {
-    key: 'corndog__chili+tomato',
-    menuId: 'corndog',
-    saucesKey: 'chili+tomato',
-    path: '/assets/rakit-box/corndog-chili-tomato.jpg',
-  },
-  {
-    key: 'corndog__mayo+tomato',
-    menuId: 'corndog',
-    saucesKey: 'mayo+tomato',
-    path: '/assets/rakit-box/corndog-mayo-tomato.jpg',
-  },
-  {
-    key: 'corndog__chili+mayo',
-    menuId: 'corndog',
-    saucesKey: 'chili+mayo',
-    path: '/assets/rakit-box/corndog-chili-mayo.jpg',
-  },
-  {
-    key: 'corndog__chili+mayo+tomato',
-    menuId: 'corndog',
-    saucesKey: 'chili+mayo+tomato',
-    path: '/assets/rakit-box/corndog-all-sauce.jpg',
+    variantKey: 'sosis-moza',
+    path: CORNDOG_V1_ASSETS.base['sosis-moza'],
   },
 
   // MAC N CHEESE (Full un-zoomed skillet!)

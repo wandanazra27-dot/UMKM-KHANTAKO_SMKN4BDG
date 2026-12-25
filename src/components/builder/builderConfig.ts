@@ -1,4 +1,9 @@
 import { MENU_ITEMS, type MenuItem, type MenuVariant } from '../../data/menuData';
+import {
+  CORNDOG_V1_ASSETS,
+  OKONOMIYAKI_V1_ASSETS,
+  TOPPOKI_V1_ASSETS,
+} from '../../data/realisticMenuAssets';
 
 export type BuilderAssetKind = 'filling' | 'sauce' | 'topping';
 export type PackagingType =
@@ -323,16 +328,44 @@ function makeFillingToken(label: string): BuilderToken {
 function getSaucesForMenu(menu: MenuItem): BuilderToken[] {
   switch (menu.id) {
     case 'takoyaki':
-    case 'okonomiyaki':
       return [
         SAUCE_CATALOG['saus-takoyaki'],
         SAUCE_CATALOG['saus-tomat'],
         SAUCE_CATALOG.mayonnaise,
         SAUCE_CATALOG['saus-pedas'],
       ];
+    case 'okonomiyaki':
+      return [
+        SAUCE_CATALOG['saus-takoyaki'],
+        SAUCE_CATALOG['saus-tomat'],
+        SAUCE_CATALOG['saus-pedas'],
+        SAUCE_CATALOG.mayonnaise,
+      ].map((token) => ({
+        ...token,
+        imageSrc: OKONOMIYAKI_V1_ASSETS.sauces[token.id] ?? token.imageSrc,
+      }));
     case 'topokki':
-      return [SAUCE_CATALOG.gochujang, SAUCE_CATALOG['saus-pedas'], SAUCE_CATALOG['saus-keju']];
+      return [
+        {
+          ...SAUCE_CATALOG.gochujang,
+          label: 'Saus Gochujang',
+          shortLabel: 'Gochujang',
+        },
+        {
+          ...SAUCE_CATALOG['saus-keju'],
+          label: 'Saus Creamy Cheese',
+          shortLabel: 'Creamy Cheese',
+        },
+      ];
     case 'corndog':
+      return [
+        SAUCE_CATALOG['saus-tomat'],
+        SAUCE_CATALOG['saus-pedas'],
+        SAUCE_CATALOG.mayonnaise,
+      ].map((token) => ({
+        ...token,
+        imageSrc: CORNDOG_V1_ASSETS.sauces[token.id] ?? token.imageSrc,
+      }));
     case 'sosis-bakar':
       return [
         SAUCE_CATALOG['saus-tomat'],
@@ -362,12 +395,26 @@ function getSaucesForMenu(menu: MenuItem): BuilderToken[] {
 function getToppingsForMenu(menu: MenuItem): BuilderToken[] {
   switch (menu.id) {
     case 'takoyaki':
-    case 'okonomiyaki':
       return [TOPPING_CATALOG.katsuobushi, TOPPING_CATALOG.nori];
+    case 'okonomiyaki':
+      return [TOPPING_CATALOG.katsuobushi, TOPPING_CATALOG.nori].map((token) => ({
+        ...token,
+        imageSrc: OKONOMIYAKI_V1_ASSETS.toppings[token.id] ?? token.imageSrc,
+      }));
     case 'topokki':
-      return [TOPPING_CATALOG.wijen, TOPPING_CATALOG['daun-bawang']];
+      return [TOPPING_CATALOG.wijen, TOPPING_CATALOG['daun-bawang']].map((token) => ({
+        ...token,
+        imageSrc: TOPPOKI_V1_ASSETS.toppings[token.id] ?? token.imageSrc,
+      }));
     case 'corndog':
-      return [TOPPING_CATALOG['chili-flakes']];
+      return [
+        {
+          ...TOPPING_CATALOG['chili-flakes'],
+          label: 'Bubuk Cabai',
+          shortLabel: 'Bubuk Cabai',
+          imageSrc: CORNDOG_V1_ASSETS.toppings['chili-flakes'],
+        },
+      ];
     case 'mac-n-cheese':
       return [TOPPING_CATALOG.parsley, TOPPING_CATALOG['chili-flakes']];
     case 'bungeoppang':
@@ -399,9 +446,9 @@ function getPackagingForMenu(menuId: string): { type: PackagingType; label: stri
     case 'bungeoppang':
       return { type: 'pastry-box', label: 'Paper Pastry Box' };
     case 'okonomiyaki':
-      return { type: 'paper-tray-round', label: 'Plate Studio Okonomiyaki' };
+      return { type: 'paper-tray-round', label: 'Japanese Counter Okonomiyaki' };
     case 'topokki':
-      return { type: 'bowl-tray', label: 'Mangkuk Street Bowl' };
+      return { type: 'bowl-tray', label: 'Korean Street Bowl Toppoki' };
     case 'mac-n-cheese':
       return { type: 'skillet-tray', label: 'Baked Cheese Skillet' };
     case 'corndog':

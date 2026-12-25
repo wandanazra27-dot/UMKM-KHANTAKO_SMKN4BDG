@@ -218,6 +218,12 @@ export const TableBuilderSection: React.FC = () => {
   const handleToggleSauce = (sauceId: string, forceAdd = false) => {
     if (!config.sauces.some((s) => s.id === sauceId)) return;
     updateActiveDraft((d) => {
+      // Toppoki uses strict single-select sauce mode (no stacking!)
+      if (d.menuId === 'topokki') {
+        const exists = d.sauceIds.includes(sauceId);
+        if (forceAdd && exists) return d;
+        return { ...d, sauceIds: exists ? [] : [sauceId] };
+      }
       const exists = d.sauceIds.includes(sauceId);
       if (forceAdd && exists) return d;
       const sauceIds = exists
@@ -225,6 +231,10 @@ export const TableBuilderSection: React.FC = () => {
         : [...d.sauceIds, sauceId];
       return { ...d, sauceIds };
     });
+  };
+
+  const handleClearSauces = () => {
+    updateActiveDraft((d) => ({ ...d, sauceIds: [] }));
   };
 
   const handleToggleTopping = (toppingId: string, forceAdd = false) => {
@@ -317,10 +327,10 @@ export const TableBuilderSection: React.FC = () => {
       ? filledSlots.map((s) => s.label)
       : [activeVariant.label];
     const sauceLabels = activeDraft.sauceIds
-      .map((id) => SAUCE_CATALOG[id]?.label ?? id)
+      .map((id) => config.sauces.find((s) => s.id === id)?.label ?? SAUCE_CATALOG[id]?.label ?? id)
       .filter(Boolean);
     const toppingLabels = activeDraft.toppingIds
-      .map((id) => TOPPING_CATALOG[id]?.label ?? id)
+      .map((id) => config.toppings.find((t) => t.id === id)?.label ?? TOPPING_CATALOG[id]?.label ?? id)
       .filter(Boolean);
     const orderLabel = `Pesanan #${activeDraft.orderNumber}`;
 
@@ -462,12 +472,24 @@ export const TableBuilderSection: React.FC = () => {
               <UtensilsCrossed className="h-3.5 w-3.5" />
               {config.menu.id === 'takoyaki'
                 ? 'たこ焼きカウンター • JAPANESE STREET FOOD'
-                : 'MINI-GAME BOX • DRAG & DROP'}
+                : config.menu.id === 'okonomiyaki'
+                  ? 'お好み焼きカウンター • JAPANESE STREET FOOD'
+                  : config.menu.id === 'topokki'
+                    ? '떡볶이 포차 • KOREAN STREET FOOD'
+                    : 'MINI-GAME BOX • DRAG & DROP'}
             </span>
             <h2 className="font-display mt-3 text-4xl leading-none text-[#161412] uppercase sm:text-6xl">
               {config.menu.id === 'takoyaki' ? (
                 <>
                   RAKIT <span className="text-[#C92A2A]">TAKOYAKI</span> FAVORITMU
+                </>
+              ) : config.menu.id === 'okonomiyaki' ? (
+                <>
+                  RAKIT <span className="text-[#C92A2A]">OKONOMIYAKI</span> FAVORITMU
+                </>
+              ) : config.menu.id === 'topokki' ? (
+                <>
+                  RAKIT <span className="text-[#C92A2A]">TOPPOKI</span> FAVORITMU
                 </>
               ) : (
                 <>
@@ -478,7 +500,11 @@ export const TableBuilderSection: React.FC = () => {
             <p className="mt-2 max-w-2xl text-sm text-[#161412]/70 sm:text-base">
               {config.menu.id === 'takoyaki'
                 ? 'Ketuk tiap bola takoyaki lalu pilih isiannya (setiap bola punya tusukan badge sendiri!), siram saus favorit, dan tabur topping sesukamu.'
-                : 'Pilih tab menu, atur ukuran box, lalu drag badge isian, saus, & topping ke dalam box. Simpan beberapa box sekaligus dan kirim struk rapi langsung ke WhatsApp!'}
+                : config.menu.id === 'okonomiyaki'
+                  ? 'Pilih base Original atau Mozzarella Lumer, siram saus favorit di atas permukaan pancake, lalu lengkapi dengan Katsuobushi dan Nori.'
+                  : config.menu.id === 'topokki'
+                    ? 'Pilih base Original, Extra Odeng, atau Extra Odeng + Mozzarella, tentukan 1 jenis kuah/saus, lalu tabur wijen sangrai & daun bawang.'
+                    : 'Pilih tab menu, atur ukuran box, lalu drag badge isian, saus, & topping ke dalam box. Simpan beberapa box sekaligus dan kirim struk rapi langsung ke WhatsApp!'}
             </p>
 
             {/* Step Progress Indicator (Takoyaki Experience) */}
@@ -489,6 +515,67 @@ export const TableBuilderSection: React.FC = () => {
                   { label: '2. Siram Saus', done: activeDraft.sauceIds.length > 0 },
                   { label: '3. Tabur Topping', done: activeDraft.toppingIds.length > 0 },
                   { label: '4. Simpan Pesanan', done: activeDraft.isSaved },
+                ].map((step) => (
+                  <span
+                    key={step.label}
+                    className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 transition ${
+                      step.done
+                        ? 'bg-[#161412] text-[#F7BE38]'
+                        : 'bg-[#FFFDF9] text-[#161412]/65 ring-1 ring-[#161412]/12'
+                    }`}
+                  >
+                    {step.done && <CheckCircle2 className="h-3 w-3" />}
+                    {step.label}
+                  </span>
+                ))}
+              </div>
+            )}
+
+            {/* Step Progress Indicator (Okonomiyaki Experience) */}
+            {config.menu.id === 'okonomiyaki' && (
+              <div className="mt-3 flex flex-wrap items-center gap-1.5 text-[10px] font-bold">
+                {[
+                  { label: '1. Pilih Base', done: true },
+                  { label: '2. Siram Saus', done: activeDraft.sauceIds.length > 0 },
+                  {
+                    label: '3. Katsuobushi',
+                    done: activeDraft.toppingIds.includes('katsuobushi'),
+                  },
+                  {
+                    label: '4. Nori',
+                    done: activeDraft.toppingIds.includes('nori'),
+                  },
+                ].map((step) => (
+                  <span
+                    key={step.label}
+                    className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 transition ${
+                      step.done
+                        ? 'bg-[#161412] text-[#F7BE38]'
+                        : 'bg-[#FFFDF9] text-[#161412]/65 ring-1 ring-[#161412]/12'
+                    }`}
+                  >
+                    {step.done && <CheckCircle2 className="h-3 w-3" />}
+                    {step.label}
+                  </span>
+                ))}
+              </div>
+            )}
+            {/* Step Progress Indicator (Toppoki Experience) */}
+            {config.menu.id === 'topokki' && (
+              <div className="mt-3 flex flex-wrap items-center gap-1.5 text-[10px] font-bold">
+                {[
+                  { label: '1. Pilih Base', done: true },
+                  {
+                    label:
+                      activeDraft.sauceIds.length > 0
+                        ? `2. ${config.sauces.find((s) => s.id === activeDraft.sauceIds[0])?.shortLabel ?? 'Saus'}`
+                        : '2. Kuah Bening',
+                    done: true,
+                  },
+                  {
+                    label: '3. Wijen / D. Bawang',
+                    done: activeDraft.toppingIds.length > 0,
+                  },
                 ].map((step) => (
                   <span
                     key={step.label}
@@ -655,10 +742,13 @@ export const TableBuilderSection: React.FC = () => {
 
               <div className="flex items-center justify-between px-1 text-[10px] font-semibold text-[#161412]/65 sm:col-span-2 lg:col-span-1 xl:col-span-2">
                 <span>
-                  Harga box: <strong className="text-[#C92A2A]">{formatRupiah(activeVariant.price)}</strong>{' '}
-                  ({filledCount}/{activeDraft.slots.length} slot)
+                  Harga {config.supportsSlotFillings ? 'box' : 'porsi'}:{' '}
+                  <strong className="text-[#C92A2A]">{formatRupiah(activeVariant.price)}</strong>{' '}
+                  {config.supportsSlotFillings
+                    ? `(${filledCount}/${activeDraft.slots.length} slot)`
+                    : `(${activeVariant.label})`}
                 </span>
-                <span>{savedOrderCount} box tersimpan di struk</span>
+                <span>{savedOrderCount} pesanan tersimpan di struk</span>
               </div>
             </div>
           </div>
@@ -667,6 +757,7 @@ export const TableBuilderSection: React.FC = () => {
           <div className="order-2 lg:order-1 lg:col-span-4">
             <DraggablePalette
               config={config}
+              variantId={activeVariant.id}
               variantLabel={activeVariant.label}
               sauceIds={activeDraft.sauceIds}
               toppingIds={activeDraft.toppingIds}
@@ -674,8 +765,10 @@ export const TableBuilderSection: React.FC = () => {
               slotCount={activeDraft.slots.length}
               selectedBrush={selectedBrush}
               onSelectBrush={setSelectedBrush}
+              onSelectVariant={handleSelectVariant}
               onQuickPlaceFilling={handleQuickPlaceFilling}
               onToggleSauce={handleToggleSauce}
+              onClearSauces={handleClearSauces}
               onToggleTopping={handleToggleTopping}
               onDropFillingOnSlot={handleDropFillingOnSlot}
               onAddPlacedTopping={handleAddPlacedTopping}

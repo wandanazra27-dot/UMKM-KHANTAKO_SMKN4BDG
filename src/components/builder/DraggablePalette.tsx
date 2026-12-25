@@ -3,9 +3,16 @@ import { Check, GripHorizontal, Hand, Info, Plus } from 'lucide-react';
 import type { BuilderToken, MenuBoxConfig } from './builderConfig';
 import { BuilderTokenBadge } from './BuilderAssets';
 import type { DragPayload } from './BoxCanvas';
+import {
+  OKONOMIYAKI_V1_ASSETS,
+  getToppokiBowlAsset,
+  normalizeVariantKey,
+} from '../../data/realisticMenuAssets';
+import { formatK } from '../../data/menuData';
 
 interface DraggablePaletteProps {
   config: MenuBoxConfig;
+  variantId?: string;
   variantLabel: string;
   sauceIds: string[];
   toppingIds: string[];
@@ -13,8 +20,10 @@ interface DraggablePaletteProps {
   slotCount?: number;
   selectedBrush: DragPayload | null;
   onSelectBrush: (brush: DragPayload | null) => void;
+  onSelectVariant?: (variantId: string) => void;
   onQuickPlaceFilling: (tokenId: string) => void;
   onToggleSauce: (sauceId: string, forceAdd?: boolean) => void;
+  onClearSauces?: () => void;
   onToggleTopping: (toppingId: string, forceAdd?: boolean) => void;
   onDropFillingOnSlot?: (slotIndex: number, tokenId: string) => void;
   onAddPlacedTopping?: (toppingId: string, x?: number, y?: number) => void;
@@ -93,6 +102,7 @@ const DraggableTokenCard: React.FC<TokenCardProps> = ({
 
 export const DraggablePalette: React.FC<DraggablePaletteProps> = ({
   config,
+  variantId,
   variantLabel,
   sauceIds,
   toppingIds,
@@ -100,13 +110,17 @@ export const DraggablePalette: React.FC<DraggablePaletteProps> = ({
   slotCount = 0,
   selectedBrush,
   onSelectBrush,
+  onSelectVariant,
   onQuickPlaceFilling,
   onToggleSauce,
+  onClearSauces,
   onToggleTopping,
   onDropFillingOnSlot,
   onAddPlacedTopping,
 }) => {
   const showFillings = config.supportsSlotFillings && config.fillings.length > 0;
+  const isOkonomiyaki = config.menu.id === 'okonomiyaki';
+  const isToppoki = config.menu.id === 'topokki';
   let stepNum = 1;
 
   const [pointerDrag, setPointerDrag] = useState<{
@@ -219,13 +233,129 @@ export const DraggablePalette: React.FC<DraggablePaletteProps> = ({
       {/* Scrollable Palette Body */}
       <div className="menu-scroll mt-3 flex-1 space-y-5 overflow-y-auto pr-1">
         {/* Single source of truth notice for single-portion priced-variant menus */}
-        {!showFillings && (
+        {!showFillings && !isOkonomiyaki && !isToppoki && (
           <div className="flex items-start gap-2 rounded-2xl border border-[#161412]/10 bg-[#F6EFE2] p-3 text-[11px] text-[#161412]/80">
             <Info className="mt-0.5 h-4 w-4 shrink-0 text-[#C92A2A]" />
             <p>
               Varian aktif: <strong>{variantLabel}</strong>. Harga &amp; varian utama diatur
               eksklusif dari bar <strong>Ukuran Box / Porsi</strong> di atas agar tidak bentrok.
             </p>
+          </div>
+        )}
+
+        {/* 0B. TOPPOKI BASE SELECTOR (3 full ceramic bowls synced with activeVariant & active sauce) */}
+        {isToppoki && (
+          <div>
+            <div className="mb-2 flex items-center justify-between gap-2">
+              <h4 className="flex items-center gap-1.5 text-xs font-extrabold tracking-wide text-[#161412] uppercase">
+                <span className="flex h-5 w-5 items-center justify-center rounded-full bg-[#C92A2A] text-[10px] text-white">
+                  {stepNum++}
+                </span>
+                Pilih Base Toppoki
+              </h4>
+              <span className="text-[10px] font-semibold text-[#161412]/50">
+                3 pilihan mangkuk
+              </span>
+            </div>
+            <div className="flex gap-2 overflow-x-auto pb-2 sm:grid sm:grid-cols-3 sm:overflow-visible sm:pb-0 lg:grid-cols-1 xl:grid-cols-3">
+              {config.menu.variants.map((variant) => {
+                const isSelected = variant.id === variantId;
+                const imgSrc = getToppokiBowlAsset(variant.id, sauceIds);
+                const shortName =
+                  variant.id === 'topo-moza'
+                    ? 'Odeng + Moza'
+                    : variant.id === 'topo-odeng'
+                      ? 'Extra Odeng'
+                      : 'Original';
+                return (
+                  <button
+                    key={variant.id}
+                    type="button"
+                    onClick={() => onSelectVariant?.(variant.id)}
+                    className={`group relative flex min-w-[116px] shrink-0 flex-col items-center rounded-2xl border-2 p-2 text-center transition sm:min-w-0 sm:shrink ${
+                      isSelected
+                        ? 'border-[#C92A2A] bg-[#FFF2F2] shadow-md ring-2 ring-[#C92A2A]/20'
+                        : 'border-[#161412]/10 bg-[#FFFDF9] hover:border-[#EAA221] hover:shadow-sm'
+                    }`}
+                  >
+                    {isSelected && (
+                      <span className="absolute top-1.5 right-1.5 flex h-4 w-4 items-center justify-center rounded-full bg-[#C92A2A] text-white">
+                        <Check className="h-2.5 w-2.5" />
+                      </span>
+                    )}
+                    <img
+                      src={imgSrc}
+                      alt={variant.label}
+                      draggable={false}
+                      className="h-12 w-auto object-contain drop-shadow-[0_4px_6px_rgba(0,0,0,0.28)] transition-transform duration-200 group-hover:scale-105"
+                    />
+                    <span className="mt-1 text-[10.5px] leading-tight font-extrabold text-[#161412]">
+                      {shortName}
+                    </span>
+                    <span className="mt-0.5 font-mono-receipt text-[9px] font-bold text-[#C92A2A]">
+                      {formatK(variant.price)}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        )}
+
+        {/* 0. OKONOMIYAKI BASE SELECTOR (Synced directly with activeVariant state) */}
+        {isOkonomiyaki && (
+          <div>
+            <div className="mb-2 flex items-center justify-between gap-2">
+              <h4 className="flex items-center gap-1.5 text-xs font-extrabold tracking-wide text-[#161412] uppercase">
+                <span className="flex h-5 w-5 items-center justify-center rounded-full bg-[#C92A2A] text-[10px] text-white">
+                  {stepNum++}
+                </span>
+                Pilih Base Food
+              </h4>
+              <span className="text-[10px] font-semibold text-[#161412]/50">
+                Ganti base kapan saja
+              </span>
+            </div>
+            <div className="flex gap-2 overflow-x-auto pb-2 sm:grid sm:grid-cols-2 sm:overflow-visible sm:pb-0">
+              {config.menu.variants.map((variant) => {
+                const isSelected = variant.id === variantId;
+                const vKey = normalizeVariantKey('okonomiyaki', variant.id) as
+                  | 'original'
+                  | 'mozzarella';
+                const imgSrc =
+                  OKONOMIYAKI_V1_ASSETS.base[vKey] ?? OKONOMIYAKI_V1_ASSETS.base.original;
+                return (
+                  <button
+                    key={variant.id}
+                    type="button"
+                    onClick={() => onSelectVariant?.(variant.id)}
+                    className={`group relative flex min-w-[132px] shrink-0 flex-col items-center rounded-2xl border-2 p-2.5 text-center transition sm:min-w-0 sm:shrink ${
+                      isSelected
+                        ? 'border-[#C92A2A] bg-[#FFF2F2] shadow-md ring-2 ring-[#C92A2A]/20'
+                        : 'border-[#161412]/10 bg-[#FFFDF9] hover:border-[#EAA221] hover:shadow-sm'
+                    }`}
+                  >
+                    {isSelected && (
+                      <span className="absolute top-1.5 right-1.5 flex h-4 w-4 items-center justify-center rounded-full bg-[#C92A2A] text-white">
+                        <Check className="h-2.5 w-2.5" />
+                      </span>
+                    )}
+                    <img
+                      src={imgSrc}
+                      alt={variant.label}
+                      draggable={false}
+                      className="h-14 w-auto object-contain drop-shadow-[0_4px_8px_rgba(0,0,0,0.28)] transition-transform duration-200 group-hover:scale-105"
+                    />
+                    <span className="mt-1.5 text-[11px] leading-tight font-extrabold text-[#161412]">
+                      {vKey === 'mozzarella' ? 'Mozzarella' : 'Original'}
+                    </span>
+                    <span className="mt-0.5 font-mono-receipt text-[9.5px] font-bold text-[#C92A2A]">
+                      {formatK(variant.price)}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
           </div>
         )}
 
@@ -277,7 +407,7 @@ export const DraggablePalette: React.FC<DraggablePaletteProps> = ({
           </div>
         )}
 
-        {/* 2. SAUCES (Zero pre-applied — only rendered when active!) */}
+        {/* 2. SAUCES (Zero pre-applied — Toppoki uses strict single-select 3-state mode) */}
         {config.sauces.length > 0 && (
           <div>
             <div className="mb-2 flex items-center justify-between">
@@ -285,30 +415,87 @@ export const DraggablePalette: React.FC<DraggablePaletteProps> = ({
                 <span className="flex h-5 w-5 items-center justify-center rounded-full bg-[#161412] text-[10px] text-[#F7BE38]">
                   {stepNum++}
                 </span>
-                Siram Saus
+                {isToppoki ? 'Pilih 1 Saus' : 'Siram Saus'}
               </h4>
-              <span className="text-[10px] font-semibold text-[#161412]/50">Opsional • Gratis</span>
+              <span className="text-[10px] font-semibold text-[#161412]/50">
+                {isToppoki ? 'Tidak ditumpuk' : 'Opsional • Gratis'}
+              </span>
             </div>
-            <div className="flex gap-2 overflow-x-auto pb-2 sm:grid sm:grid-cols-2 sm:overflow-visible sm:pb-0">
-              {config.sauces.map((token) => {
-                const isActive = sauceIds.includes(token.id);
-                const payload: DragPayload = { kind: 'sauce', tokenId: token.id };
-                return (
-                  <DraggableTokenCard
-                    key={token.id}
-                    token={token}
-                    active={isActive}
-                    helperText={isActive ? 'Terpasang ✓' : 'Drag / Tap saus'}
-                    onDragStart={(e) => setDragData(e, payload)}
-                    onPointerDown={(e) => handleTokenPointerDown(e, payload, token)}
-                    onClick={() => {
-                      if (suppressClickRef.current) return;
-                      onToggleSauce(token.id);
-                    }}
-                  />
-                );
-              })}
-            </div>
+            {isToppoki ? (
+              <div className="space-y-1.5">
+                {[
+                  {
+                    id: 'plain',
+                    label: 'Tanpa Saus (Kuah Bening)',
+                    desc: 'Polos • rasa tteok autentik',
+                    swatch: '#E5D8BD',
+                    ring: '#A89268',
+                    active: sauceIds.length === 0,
+                    onClick: () => onClearSauces?.(),
+                  },
+                  ...config.sauces.map((token) => ({
+                    id: token.id,
+                    label: token.label,
+                    desc:
+                      token.id === 'gochujang'
+                        ? 'Pedas-manis pekat khas Seoul'
+                        : 'Keju gurih lembut & creamy',
+                    swatch: token.accentColor,
+                    ring: token.ringColor,
+                    active: sauceIds.includes(token.id),
+                    onClick: () => onToggleSauce(token.id, true),
+                  })),
+                ].map((opt) => (
+                  <button
+                    key={opt.id}
+                    type="button"
+                    onClick={opt.onClick}
+                    className={`flex w-full items-center gap-2.5 rounded-2xl border-2 px-3 py-2 text-left transition ${
+                      opt.active
+                        ? 'border-[#C92A2A] bg-[#FFF2F2] shadow-sm ring-1 ring-[#C92A2A]/20'
+                        : 'border-[#161412]/10 bg-[#FFFDF9] hover:border-[#EAA221]'
+                    }`}
+                  >
+                    <span
+                      style={{
+                        backgroundColor: opt.swatch,
+                        borderColor: opt.ring,
+                      }}
+                      className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border-2 shadow-inner"
+                    >
+                      {opt.active && <Check className="h-3.5 w-3.5 text-white drop-shadow" />}
+                    </span>
+                    <div className="min-w-0 flex-1">
+                      <p className="truncate text-[11px] font-extrabold text-[#161412]">
+                        {opt.label}
+                      </p>
+                      <p className="truncate text-[9.5px] text-[#161412]/55">{opt.desc}</p>
+                    </div>
+                  </button>
+                ))}
+              </div>
+            ) : (
+              <div className="flex gap-2 overflow-x-auto pb-2 sm:grid sm:grid-cols-2 sm:overflow-visible sm:pb-0">
+                {config.sauces.map((token) => {
+                  const isActive = sauceIds.includes(token.id);
+                  const payload: DragPayload = { kind: 'sauce', tokenId: token.id };
+                  return (
+                    <DraggableTokenCard
+                      key={token.id}
+                      token={token}
+                      active={isActive}
+                      helperText={isActive ? 'Terpasang ✓' : 'Drag / Tap saus'}
+                      onDragStart={(e) => setDragData(e, payload)}
+                      onPointerDown={(e) => handleTokenPointerDown(e, payload, token)}
+                      onClick={() => {
+                        if (suppressClickRef.current) return;
+                        onToggleSauce(token.id);
+                      }}
+                    />
+                  );
+                })}
+              </div>
+            )}
           </div>
         )}
 
@@ -322,7 +509,13 @@ export const DraggablePalette: React.FC<DraggablePaletteProps> = ({
                 </span>
                 Tabur Topping
               </h4>
-              <span className="text-[10px] font-semibold text-[#161412]/50">Opsional • Gratis</span>
+              <span className="text-[10px] font-semibold text-[#161412]/50">
+                {isOkonomiyaki
+                  ? 'Katsu → Nori'
+                  : isToppoki
+                    ? 'Opsional • Di dalam mangkuk'
+                    : 'Opsional • Gratis'}
+              </span>
             </div>
             <div className="flex gap-2 overflow-x-auto pb-2 sm:grid sm:grid-cols-2 sm:overflow-visible sm:pb-0">
               {config.toppings.map((token) => {
