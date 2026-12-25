@@ -20,6 +20,10 @@ import { TakoyakiBoxStage } from './TakoyakiBoxStage';
 import { OkonomiyakiStage } from './OkonomiyakiStage';
 import { ToppokiStage } from './ToppokiStage';
 import { CornDogStage } from './CornDogStage';
+import { MacNCheeseStage } from './MacNCheeseStage';
+import { BungeoppangStage } from './BungeoppangStage';
+import { DimsumStage } from './DimsumStage';
+import { SosisBakarStage } from './SosisBakarStage';
 import type { PlacedTopping } from '../TableBuilderSection';
 
 export interface DragPayload {
@@ -237,13 +241,19 @@ export const BoxCanvas: React.FC<BoxCanvasProps> = ({
           )}
         </span>
         <span className="truncate font-mono-receipt text-[9.5px] text-[#E9DEC9]/50">
-          {config.supportsSlotFillings
-            ? 'Klik/drag ke kertas cup'
-            : config.menu.id === 'okonomiyaki'
-              ? 'Base → Saus → Katsuobushi → Nori'
-              : config.menu.id === 'topokki'
-                ? '1 Base + 1 Saus • Drag topping'
-                : variantLabel}
+          {config.menu.id === 'bungeoppang'
+            ? 'Klik/drag rasa ke Slot #1 & #2'
+            : config.menu.id === 'dimsum'
+              ? '4 slot dimsum + saus cocol terpisah'
+              : config.supportsSlotFillings
+                ? 'Klik/drag ke kertas cup'
+                : config.menu.id === 'okonomiyaki'
+                  ? 'Base → Saus → Katsuobushi → Nori'
+                  : config.menu.id === 'topokki'
+                    ? '1 Base + 1 Saus • Drag topping'
+                    : config.menu.id === 'mac-n-cheese'
+                      ? 'Base → Parsley → Chili Flakes'
+                      : variantLabel}
         </span>
       </div>
 
@@ -280,6 +290,39 @@ export const BoxCanvas: React.FC<BoxCanvasProps> = ({
             sauceIds={sauceIds}
             toppingIds={toppingIds}
           />
+        ) : config.menu.id === 'mac-n-cheese' ? (
+          <MacNCheeseStage variantId={variantId} toppingIds={toppingIds} />
+        ) : config.menu.id === 'bungeoppang' ? (
+          <BungeoppangStage
+            slots={slots}
+            selectedSlotIndex={selectedSlotIndex}
+            hoveredSlot={hoveredSlot}
+            onSetHoveredSlot={setHoveredSlot}
+            onSetBoxDragOver={setIsBoxDragOver}
+            onSelectSlot={onSelectSlot}
+            onClearSlot={onClearSlot}
+            onDropPayloadOnSlot={(idx, payload) => {
+              if (payload.kind === 'filling') onDropFillingOnSlot(idx, payload.tokenId);
+            }}
+          />
+        ) : config.menu.id === 'dimsum' ? (
+          <DimsumStage
+            slots={slots}
+            sauceIds={sauceIds}
+            selectedSlotIndex={selectedSlotIndex}
+            hoveredSlot={hoveredSlot}
+            onSetHoveredSlot={setHoveredSlot}
+            onSetBoxDragOver={setIsBoxDragOver}
+            onSelectSlot={onSelectSlot}
+            onClearSlot={onClearSlot}
+            onToggleSauce={onToggleSauce}
+            onDropPayloadOnSlot={(idx, payload) => {
+              if (payload.kind === 'filling') onDropFillingOnSlot(idx, payload.tokenId);
+              else if (payload.kind === 'sauce') onToggleSauce(payload.tokenId, true);
+            }}
+          />
+        ) : config.menu.id === 'sosis-bakar' ? (
+          <SosisBakarStage sauceIds={sauceIds} toppingIds={toppingIds} />
         ) : !config.supportsSlotFillings ? (
           <div className="relative flex h-full w-full items-center justify-center bg-[#EDE3D2] p-2">
             <div className="relative aspect-square h-full max-h-full w-auto max-w-full">

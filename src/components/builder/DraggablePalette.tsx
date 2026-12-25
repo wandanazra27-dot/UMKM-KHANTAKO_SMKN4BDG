@@ -4,6 +4,7 @@ import type { BuilderToken, MenuBoxConfig } from './builderConfig';
 import { BuilderTokenBadge } from './BuilderAssets';
 import type { DragPayload } from './BoxCanvas';
 import {
+  MAC_N_CHEESE_V1_ASSETS,
   OKONOMIYAKI_V1_ASSETS,
   getToppokiBowlAsset,
   normalizeVariantKey,
@@ -23,7 +24,6 @@ interface DraggablePaletteProps {
   onSelectVariant?: (variantId: string) => void;
   onQuickPlaceFilling: (tokenId: string) => void;
   onToggleSauce: (sauceId: string, forceAdd?: boolean) => void;
-  onClearSauces?: () => void;
   onToggleTopping: (toppingId: string, forceAdd?: boolean) => void;
   onDropFillingOnSlot?: (slotIndex: number, tokenId: string) => void;
   onAddPlacedTopping?: (toppingId: string, x?: number, y?: number) => void;
@@ -113,7 +113,6 @@ export const DraggablePalette: React.FC<DraggablePaletteProps> = ({
   onSelectVariant,
   onQuickPlaceFilling,
   onToggleSauce,
-  onClearSauces,
   onToggleTopping,
   onDropFillingOnSlot,
   onAddPlacedTopping,
@@ -121,6 +120,7 @@ export const DraggablePalette: React.FC<DraggablePaletteProps> = ({
   const showFillings = config.supportsSlotFillings && config.fillings.length > 0;
   const isOkonomiyaki = config.menu.id === 'okonomiyaki';
   const isToppoki = config.menu.id === 'topokki';
+  const isMacNCheese = config.menu.id === 'mac-n-cheese';
   let stepNum = 1;
 
   const [pointerDrag, setPointerDrag] = useState<{
@@ -233,13 +233,70 @@ export const DraggablePalette: React.FC<DraggablePaletteProps> = ({
       {/* Scrollable Palette Body */}
       <div className="menu-scroll mt-3 flex-1 space-y-5 overflow-y-auto pr-1">
         {/* Single source of truth notice for single-portion priced-variant menus */}
-        {!showFillings && !isOkonomiyaki && !isToppoki && (
+        {!showFillings && !isOkonomiyaki && !isToppoki && !isMacNCheese && (
           <div className="flex items-start gap-2 rounded-2xl border border-[#161412]/10 bg-[#F6EFE2] p-3 text-[11px] text-[#161412]/80">
             <Info className="mt-0.5 h-4 w-4 shrink-0 text-[#C92A2A]" />
             <p>
               Varian aktif: <strong>{variantLabel}</strong>. Harga &amp; varian utama diatur
               eksklusif dari bar <strong>Ukuran Box / Porsi</strong> di atas agar tidak bentrok.
             </p>
+          </div>
+        )}
+
+        {/* 0C. MAC N CHEESE BASE SELECTOR (2 black ceramic bowls synced with activeVariant) */}
+        {isMacNCheese && (
+          <div>
+            <div className="mb-2 flex items-center justify-between gap-2">
+              <h4 className="flex items-center gap-1.5 text-xs font-extrabold tracking-wide text-[#161412] uppercase">
+                <span className="flex h-5 w-5 items-center justify-center rounded-full bg-[#C92A2A] text-[10px] text-white">
+                  {stepNum++}
+                </span>
+                Pilih Base Mac n Cheese
+              </h4>
+              <span className="text-[10px] font-semibold text-[#161412]/50">
+                Ganti base kapan saja
+              </span>
+            </div>
+            <div className="flex gap-2 overflow-x-auto pb-2 sm:grid sm:grid-cols-2 sm:overflow-visible sm:pb-0">
+              {config.menu.variants.map((variant) => {
+                const isSelected = variant.id === variantId;
+                const vKey = normalizeVariantKey('mac-n-cheese', variant.id) as
+                  | 'plain'
+                  | 'mozzarella';
+                const imgSrc =
+                  MAC_N_CHEESE_V1_ASSETS.base[vKey] ?? MAC_N_CHEESE_V1_ASSETS.base.plain;
+                return (
+                  <button
+                    key={variant.id}
+                    type="button"
+                    onClick={() => onSelectVariant?.(variant.id)}
+                    className={`group relative flex min-w-[132px] shrink-0 flex-col items-center rounded-2xl border-2 p-2.5 text-center transition sm:min-w-0 sm:shrink ${
+                      isSelected
+                        ? 'border-[#C92A2A] bg-[#FFF2F2] shadow-md ring-2 ring-[#C92A2A]/20'
+                        : 'border-[#161412]/10 bg-[#FFFDF9] hover:border-[#EAA221] hover:shadow-sm'
+                    }`}
+                  >
+                    {isSelected && (
+                      <span className="absolute top-1.5 right-1.5 flex h-4 w-4 items-center justify-center rounded-full bg-[#C92A2A] text-white">
+                        <Check className="h-2.5 w-2.5" />
+                      </span>
+                    )}
+                    <img
+                      src={imgSrc}
+                      alt={variant.label}
+                      draggable={false}
+                      className="h-14 w-auto object-contain drop-shadow-[0_4px_8px_rgba(0,0,0,0.28)] transition-transform duration-200 group-hover:scale-105"
+                    />
+                    <span className="mt-1.5 text-[11px] leading-tight font-extrabold text-[#161412]">
+                      {vKey === 'mozzarella' ? 'Mozarella' : 'Original'}
+                    </span>
+                    <span className="mt-0.5 font-mono-receipt text-[9.5px] font-bold text-[#C92A2A]">
+                      {formatK(variant.price)}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
           </div>
         )}
 
@@ -369,9 +426,13 @@ export const DraggablePalette: React.FC<DraggablePaletteProps> = ({
                 </span>
                 Isian {config.menu.id === 'takoyaki' ? 'Takoyaki' : 'Slot'}
               </h4>
-              {config.menu.id === 'takoyaki' && selectedSlotIndex !== null ? (
+              {(config.menu.id === 'takoyaki' ||
+                config.menu.id === 'bungeoppang' ||
+                config.menu.id === 'dimsum') &&
+              selectedSlotIndex !== null ? (
                 <span className="rounded-full bg-[#161412] px-2.5 py-0.5 font-mono-receipt text-[10px] font-bold text-[#F7BE38]">
-                  Bola #{selectedSlotIndex + 1}/{slotCount || 6} dipilih
+                  {config.menu.id === 'takoyaki' ? 'Bola' : 'Slot'} #{selectedSlotIndex + 1}/
+                  {slotCount || (config.menu.id === 'bungeoppang' ? 2 : config.menu.id === 'dimsum' ? 4 : 6)} dipilih
                 </span>
               ) : (
                 <span className="text-[10px] font-semibold text-[#161412]/50">
@@ -415,25 +476,24 @@ export const DraggablePalette: React.FC<DraggablePaletteProps> = ({
                 <span className="flex h-5 w-5 items-center justify-center rounded-full bg-[#161412] text-[10px] text-[#F7BE38]">
                   {stepNum++}
                 </span>
-                {isToppoki ? 'Pilih 1 Saus' : 'Siram Saus'}
+                {isToppoki
+                  ? 'Pilih 1 Saus'
+                  : config.menu.id === 'dimsum'
+                    ? 'Saus Cocol (Terpisah)'
+                    : 'Siram Saus'}
               </h4>
               <span className="text-[10px] font-semibold text-[#161412]/50">
-                {isToppoki ? 'Tidak ditumpuk' : 'Opsional • Gratis'}
+                {isToppoki
+                  ? 'Wajib pilih 1'
+                  : config.menu.id === 'dimsum'
+                    ? 'Bisa pilih >1'
+                    : 'Opsional • Gratis'}
               </span>
             </div>
             {isToppoki ? (
               <div className="space-y-1.5">
-                {[
-                  {
-                    id: 'plain',
-                    label: 'Tanpa Saus (Kuah Bening)',
-                    desc: 'Polos • rasa tteok autentik',
-                    swatch: '#E5D8BD',
-                    ring: '#A89268',
-                    active: sauceIds.length === 0,
-                    onClick: () => onClearSauces?.(),
-                  },
-                  ...config.sauces.map((token) => ({
+                {config.sauces
+                  .map((token) => ({
                     id: token.id,
                     label: token.label,
                     desc:
@@ -444,8 +504,8 @@ export const DraggablePalette: React.FC<DraggablePaletteProps> = ({
                     ring: token.ringColor,
                     active: sauceIds.includes(token.id),
                     onClick: () => onToggleSauce(token.id, true),
-                  })),
-                ].map((opt) => (
+                  }))
+                  .map((opt) => (
                   <button
                     key={opt.id}
                     type="button"
@@ -514,7 +574,9 @@ export const DraggablePalette: React.FC<DraggablePaletteProps> = ({
                   ? 'Katsu → Nori'
                   : isToppoki
                     ? 'Opsional • Di dalam mangkuk'
-                    : 'Opsional • Gratis'}
+                    : isMacNCheese
+                      ? 'Parsley → Chili'
+                      : 'Opsional • Gratis'}
               </span>
             </div>
             <div className="flex gap-2 overflow-x-auto pb-2 sm:grid sm:grid-cols-2 sm:overflow-visible sm:pb-0">
@@ -542,9 +604,9 @@ export const DraggablePalette: React.FC<DraggablePaletteProps> = ({
 
         {config.sauces.length === 0 && config.toppings.length === 0 && (
           <div className="rounded-2xl bg-[#F6EFE2] p-3 text-center text-xs text-[#161412]/70">
-            Menu <strong>{config.menu.name}</strong> disajikan hangat tanpa saus — drag isian{' '}
-            <strong>Coklat</strong>, <strong>Keju</strong>, atau <strong>Redbean</strong> ke 2
-            slot kue ikan!
+            Menu <strong>{config.menu.name}</strong> disajikan hangat tanpa saus — drag atau klik
+            isian <strong>Coklat</strong>, <strong>Keju</strong>, atau <strong>Redbean</strong> ke
+            2 slot di atas <strong>plate keramik hitam matte</strong>!
           </div>
         )}
 

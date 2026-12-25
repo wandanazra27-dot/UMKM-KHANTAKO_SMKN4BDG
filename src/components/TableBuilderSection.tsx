@@ -108,7 +108,9 @@ export const TableBuilderSection: React.FC = () => {
     }
 
     setSelectedBrush(null);
-    setSelectedSlotIndex(menuId === 'takoyaki' ? 0 : null);
+    setSelectedSlotIndex(
+      menuId === 'takoyaki' || menuId === 'bungeoppang' || menuId === 'dimsum' ? 0 : null
+    );
     updateActiveDraft((d) => ({
       ...d,
       menuId: nextCfg.menu.id,
@@ -132,12 +134,18 @@ export const TableBuilderSection: React.FC = () => {
       const resized = Array<BuilderToken | null>(nextSlotCount).fill(null);
 
       if (config.menu.id === 'dimsum') {
-        if (variant.id === 'dim-kulit-tahu') {
-          const kt = config.fillings.find((f) => f.id === 'kulit-tahu') ?? config.fillings[0];
-          resized.fill(kt);
-        } else if (variant.id === 'dim-seafood') {
-          const sf = config.fillings.find((f) => f.id === 'siomay-seafood') ?? config.fillings[0];
-          resized.fill(sf);
+        const singleMap: Record<string, string> = {
+          'dim-hisikatsu': 'hisitkau',
+          'dim-kulit-tahu': 'kulit-tahu',
+          'dim-ayam': 'siomay-ayam',
+          'dim-nori': 'siomay-nori',
+          'dim-seafood': 'siomay-seafood',
+        };
+        const targetFillingId = singleMap[variant.id];
+        if (targetFillingId) {
+          const match =
+            config.fillings.find((f) => f.id === targetFillingId) ?? config.fillings[0];
+          resized.fill(match);
         } else {
           const mixIds = ['siomay-ayam', 'kulit-tahu', 'siomay-seafood', 'siomay-nori'];
           for (let i = 0; i < nextSlotCount; i++) {
@@ -175,7 +183,13 @@ export const TableBuilderSection: React.FC = () => {
     const token = config.fillings.find((f) => f.id === tokenId);
     if (!token) return;
 
-    if (activeDraft.menuId === 'takoyaki' && selectedSlotIndex !== null && selectedSlotIndex < activeDraft.slots.length) {
+    if (
+      (activeDraft.menuId === 'takoyaki' ||
+        activeDraft.menuId === 'bungeoppang' ||
+        activeDraft.menuId === 'dimsum') &&
+      selectedSlotIndex !== null &&
+      selectedSlotIndex < activeDraft.slots.length
+    ) {
       const wasEmpty = activeDraft.slots[selectedSlotIndex] === null;
       const nextSlotsPreview = [...activeDraft.slots];
       nextSlotsPreview[selectedSlotIndex] = token;
@@ -231,10 +245,6 @@ export const TableBuilderSection: React.FC = () => {
         : [...d.sauceIds, sauceId];
       return { ...d, sauceIds };
     });
-  };
-
-  const handleClearSauces = () => {
-    updateActiveDraft((d) => ({ ...d, sauceIds: [] }));
   };
 
   const handleToggleTopping = (toppingId: string, forceAdd = false) => {
@@ -302,7 +312,13 @@ export const TableBuilderSection: React.FC = () => {
   };
 
   const handleClearBox = () => {
-    setSelectedSlotIndex(activeDraft.menuId === 'takoyaki' ? 0 : null);
+    setSelectedSlotIndex(
+      activeDraft.menuId === 'takoyaki' ||
+        activeDraft.menuId === 'bungeoppang' ||
+        activeDraft.menuId === 'dimsum'
+        ? 0
+        : null
+    );
     setSelectedBrush(null);
     setResetVersion((v) => v + 1);
     updateActiveDraft((d) => ({
@@ -317,6 +333,10 @@ export const TableBuilderSection: React.FC = () => {
 
   // Save current box draft snapshot into CartContext (Struk Jajan Live)
   const handleSaveOrder = () => {
+    if (activeDraft.menuId === 'topokki' && activeDraft.sauceIds.length === 0) {
+      showToast('Wajib pilih 1 saus Toppoki terlebih dahulu: Gochujang atau Creamy Cheese!');
+      return;
+    }
     const filledSlots = activeDraft.slots.filter((s): s is BuilderToken => s !== null);
     if (config.supportsSlotFillings && filledSlots.length === 0) {
       showToast('Isi minimal 1 slot dulu (drag badge atau klik "Isi Mix")!');
@@ -476,7 +496,11 @@ export const TableBuilderSection: React.FC = () => {
                   ? 'お好み焼きカウンター • JAPANESE STREET FOOD'
                   : config.menu.id === 'topokki'
                     ? '떡볶이 포차 • KOREAN STREET FOOD'
-                    : 'MINI-GAME BOX • DRAG & DROP'}
+                    : config.menu.id === 'mac-n-cheese'
+                      ? 'BAKED CERAMIC COUNTER • COMFORT BOWL'
+                      : config.menu.id === 'bungeoppang'
+                        ? '붕어빵 플레이트 • CERAMIC COUNTER'
+                        : 'MINI-GAME BOX • DRAG & DROP'}
             </span>
             <h2 className="font-display mt-3 text-4xl leading-none text-[#161412] uppercase sm:text-6xl">
               {config.menu.id === 'takoyaki' ? (
@@ -491,6 +515,14 @@ export const TableBuilderSection: React.FC = () => {
                 <>
                   RAKIT <span className="text-[#C92A2A]">TOPPOKI</span> FAVORITMU
                 </>
+              ) : config.menu.id === 'mac-n-cheese' ? (
+                <>
+                  RAKIT <span className="text-[#C92A2A]">MAC N CHEESE</span> FAVORITMU
+                </>
+              ) : config.menu.id === 'bungeoppang' ? (
+                <>
+                  RAKIT <span className="text-[#C92A2A]">BUNGEOPPANG</span> FAVORITMU
+                </>
               ) : (
                 <>
                   RAKIT <span className="text-[#C92A2A]">NAMPAN</span> JAJANMU
@@ -504,7 +536,11 @@ export const TableBuilderSection: React.FC = () => {
                   ? 'Pilih base Original atau Mozzarella Lumer, siram saus favorit di atas permukaan pancake, lalu lengkapi dengan Katsuobushi dan Nori.'
                   : config.menu.id === 'topokki'
                     ? 'Pilih base Original, Extra Odeng, atau Extra Odeng + Mozzarella, tentukan 1 jenis kuah/saus, lalu tabur wijen sangrai & daun bawang.'
-                    : 'Pilih tab menu, atur ukuran box, lalu drag badge isian, saus, & topping ke dalam box. Simpan beberapa box sekaligus dan kirim struk rapi langsung ke WhatsApp!'}
+                    : config.menu.id === 'mac-n-cheese'
+                      ? 'Pilih base Original atau Mozarella dalam mangkuk keramik hitam, lalu taburkan Parsley dan Chili Flakes sesuai seleramu.'
+                      : config.menu.id === 'bungeoppang'
+                        ? 'Pilih atau drag rasa Coklat, Keju, atau Redbean ke Slot #1 dan Slot #2 di atas plate keramik hitam matte. Bisa mix rasa!'
+                        : 'Pilih tab menu, atur ukuran box, lalu drag badge isian, saus, & topping ke dalam box. Simpan beberapa box sekaligus dan kirim struk rapi langsung ke WhatsApp!'}
             </p>
 
             {/* Step Progress Indicator (Takoyaki Experience) */}
@@ -569,12 +605,41 @@ export const TableBuilderSection: React.FC = () => {
                     label:
                       activeDraft.sauceIds.length > 0
                         ? `2. ${config.sauces.find((s) => s.id === activeDraft.sauceIds[0])?.shortLabel ?? 'Saus'}`
-                        : '2. Kuah Bening',
-                    done: true,
+                        : '2. Pilih Saus',
+                    done: activeDraft.sauceIds.length > 0,
                   },
                   {
                     label: '3. Wijen / D. Bawang',
                     done: activeDraft.toppingIds.length > 0,
+                  },
+                ].map((step) => (
+                  <span
+                    key={step.label}
+                    className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 transition ${
+                      step.done
+                        ? 'bg-[#161412] text-[#F7BE38]'
+                        : 'bg-[#FFFDF9] text-[#161412]/65 ring-1 ring-[#161412]/12'
+                    }`}
+                  >
+                    {step.done && <CheckCircle2 className="h-3 w-3" />}
+                    {step.label}
+                  </span>
+                ))}
+              </div>
+            )}
+
+            {/* Step Progress Indicator (Mac n Cheese Experience) */}
+            {config.menu.id === 'mac-n-cheese' && (
+              <div className="mt-3 flex flex-wrap items-center gap-1.5 text-[10px] font-bold">
+                {[
+                  { label: '1. Pilih Base', done: true },
+                  {
+                    label: '2. Parsley',
+                    done: activeDraft.toppingIds.includes('parsley'),
+                  },
+                  {
+                    label: '3. Chili Flakes',
+                    done: activeDraft.toppingIds.includes('chili-flakes'),
                   },
                 ].map((step) => (
                   <span
@@ -703,7 +768,13 @@ export const TableBuilderSection: React.FC = () => {
               sauceIds={activeDraft.sauceIds}
               toppingIds={activeDraft.toppingIds}
               placedToppings={activeDraft.placedToppings}
-              selectedSlotIndex={config.menu.id === 'takoyaki' ? selectedSlotIndex : null}
+              selectedSlotIndex={
+                config.menu.id === 'takoyaki' ||
+                config.menu.id === 'bungeoppang' ||
+                config.menu.id === 'dimsum'
+                  ? selectedSlotIndex
+                  : null
+              }
               selectedBrush={selectedBrush}
               onClearBrush={() => setSelectedBrush(null)}
               onSelectSlot={(idx) => setSelectedSlotIndex(idx)}
@@ -761,14 +832,19 @@ export const TableBuilderSection: React.FC = () => {
               variantLabel={activeVariant.label}
               sauceIds={activeDraft.sauceIds}
               toppingIds={activeDraft.toppingIds}
-              selectedSlotIndex={config.menu.id === 'takoyaki' ? selectedSlotIndex : null}
+              selectedSlotIndex={
+                config.menu.id === 'takoyaki' ||
+                config.menu.id === 'bungeoppang' ||
+                config.menu.id === 'dimsum'
+                  ? selectedSlotIndex
+                  : null
+              }
               slotCount={activeDraft.slots.length}
               selectedBrush={selectedBrush}
               onSelectBrush={setSelectedBrush}
               onSelectVariant={handleSelectVariant}
               onQuickPlaceFilling={handleQuickPlaceFilling}
               onToggleSauce={handleToggleSauce}
-              onClearSauces={handleClearSauces}
               onToggleTopping={handleToggleTopping}
               onDropFillingOnSlot={handleDropFillingOnSlot}
               onAddPlacedTopping={handleAddPlacedTopping}

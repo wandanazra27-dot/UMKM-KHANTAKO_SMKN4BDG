@@ -214,8 +214,9 @@ export const CornDogStage: React.FC<CornDogStageProps> = ({
               <div
                 key="chili-powder-wrap"
                 style={{
-                  transform: 'scale(1.08, 1.24)',
+                  transform: 'scale(1.7, 2)',
                   zIndex: 30,
+                  opacity: 1.8,
                 }}
                 className="pointer-events-none absolute inset-0"
               >

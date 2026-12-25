@@ -1,7 +1,11 @@
 import { MENU_ITEMS, type MenuItem, type MenuVariant } from '../../data/menuData';
 import {
+  BUNGEOPPANG_V1_ASSETS,
   CORNDOG_V1_ASSETS,
+  DIMSUM_V1_ASSETS,
+  MAC_N_CHEESE_V1_ASSETS,
   OKONOMIYAKI_V1_ASSETS,
+  SOSIS_BAKAR_V1_ASSETS,
   TOPPOKI_V1_ASSETS,
 } from '../../data/realisticMenuAssets';
 
@@ -369,20 +373,27 @@ function getSaucesForMenu(menu: MenuItem): BuilderToken[] {
     case 'sosis-bakar':
       return [
         SAUCE_CATALOG['saus-tomat'],
-        SAUCE_CATALOG.mayonnaise,
         SAUCE_CATALOG['saus-pedas'],
-      ];
+        SAUCE_CATALOG.mayonnaise,
+      ].map((token) => ({
+        ...token,
+        imageSrc: SOSIS_BAKAR_V1_ASSETS.sauces[token.id] ?? token.imageSrc,
+      }));
     case 'mac-n-cheese':
-      return [SAUCE_CATALOG['saus-keju'], SAUCE_CATALOG['saus-pedas']];
+      return [];
     case 'bungeoppang':
       return [];
     case 'dimsum':
       return [
         SAUCE_CATALOG['saus-dimsum'],
+        SAUCE_CATALOG['saus-tomat'],
         SAUCE_CATALOG['chilli-oil'],
         SAUCE_CATALOG.mayonnaise,
-        SAUCE_CATALOG['saus-tomat'],
-      ];
+      ].map((token) => ({
+        ...token,
+        label: token.id === 'mayonnaise' ? 'Mayonaise' : token.label,
+        imageSrc: DIMSUM_V1_ASSETS.sauces[token.id] ?? token.imageSrc,
+      }));
     default:
       return [
         SAUCE_CATALOG['saus-tomat'],
@@ -416,20 +427,52 @@ function getToppingsForMenu(menu: MenuItem): BuilderToken[] {
         },
       ];
     case 'mac-n-cheese':
-      return [TOPPING_CATALOG.parsley, TOPPING_CATALOG['chili-flakes']];
+      return [TOPPING_CATALOG.parsley, TOPPING_CATALOG['chili-flakes']].map((token) => ({
+        ...token,
+        imageSrc: MAC_N_CHEESE_V1_ASSETS.toppings[token.id] ?? token.imageSrc,
+      }));
     case 'bungeoppang':
       return [];
     case 'dimsum':
-      return [TOPPING_CATALOG['daun-bawang'], TOPPING_CATALOG.wijen];
+      return [];
     case 'sosis-bakar':
-      return [TOPPING_CATALOG['chili-flakes'], TOPPING_CATALOG['daun-bawang']];
+      return [
+        {
+          ...TOPPING_CATALOG['chili-flakes'],
+          label: 'Bubuk Cabai',
+          shortLabel: 'Bubuk Cabai',
+          imageSrc: SOSIS_BAKAR_V1_ASSETS.toppings['chili-flakes'],
+        },
+      ];
     default:
       return [TOPPING_CATALOG.katsuobushi, TOPPING_CATALOG.nori];
   }
 }
 
 function getFillingsForMenu(menu: MenuItem): BuilderToken[] {
-  if (menu.id === 'takoyaki' || menu.id === 'bungeoppang' || menu.id === 'dimsum') {
+  if (menu.id === 'bungeoppang') {
+    return (menu.fillingOptions ?? [])
+      .filter((f) => !['mix rasa', 'mix 2 rasa', 'dimsum mix'].includes(f.toLowerCase()))
+      .map((label) => {
+        const token = makeFillingToken(label);
+        return {
+          ...token,
+          imageSrc: BUNGEOPPANG_V1_ASSETS.fillings[token.id] ?? token.imageSrc,
+        };
+      });
+  }
+  if (menu.id === 'dimsum') {
+    return (menu.fillingOptions ?? [])
+      .filter((f) => !['mix rasa', 'mix 2 rasa', 'dimsum mix'].includes(f.toLowerCase()))
+      .map((label) => {
+        const token = makeFillingToken(label);
+        return {
+          ...token,
+          imageSrc: DIMSUM_V1_ASSETS.items[token.id] ?? token.imageSrc,
+        };
+      });
+  }
+  if (menu.id === 'takoyaki') {
     return (menu.fillingOptions ?? [])
       .filter((f) => !['mix rasa', 'mix 2 rasa', 'dimsum mix'].includes(f.toLowerCase()))
       .map(makeFillingToken);
@@ -444,16 +487,17 @@ function getPackagingForMenu(menuId: string): { type: PackagingType; label: stri
     case 'dimsum':
       return { type: 'dimsum-steamer', label: 'Klakat Bambu Dimsum' };
     case 'bungeoppang':
-      return { type: 'pastry-box', label: 'Paper Pastry Box' };
+      return { type: 'pastry-box', label: 'Ceramic Plate Bungeoppang' };
     case 'okonomiyaki':
       return { type: 'paper-tray-round', label: 'Japanese Counter Okonomiyaki' };
     case 'topokki':
       return { type: 'bowl-tray', label: 'Korean Street Bowl Toppoki' };
     case 'mac-n-cheese':
-      return { type: 'skillet-tray', label: 'Baked Cheese Skillet' };
+      return { type: 'skillet-tray', label: 'Baked Ceramic Mac n Cheese' };
     case 'corndog':
-    case 'sosis-bakar':
       return { type: 'skewer-tray', label: 'Plate Studio' };
+    case 'sosis-bakar':
+      return { type: 'skewer-tray', label: 'Grill Counter Sosis Bakar' };
     default:
       return { type: 'takoyaki-box', label: 'Box Khantako' };
   }

@@ -37,7 +37,10 @@ export function normalizeVariantKey(menuId: string, variantId: string): string {
       if (variantId === 'topo-odeng') return 'odeng';
       return 'original';
     case 'dimsum':
+      if (variantId === 'dim-hisikatsu') return 'hisikatsu';
       if (variantId === 'dim-kulit-tahu') return 'kulit-tahu';
+      if (variantId === 'dim-ayam') return 'ayam';
+      if (variantId === 'dim-nori') return 'nori';
       if (variantId === 'dim-seafood') return 'seafood';
       return 'mix';
     case 'takoyaki':
@@ -190,6 +193,55 @@ export const CORNDOG_V1_ASSETS = {
   } as Record<string, string>,
 } as const;
 
+export const MAC_N_CHEESE_V1_ASSETS = {
+  base: {
+    plain: '/assets/rakit-box/macncheese/v1/base/mac-original.png',
+    mozzarella: '/assets/rakit-box/macncheese/v1/base/mac-mozarella.png',
+  } as Record<'plain' | 'mozzarella', string>,
+  toppings: {
+    parsley: '/assets/rakit-box/macncheese/v1/toppings/parsley.png',
+    'chili-flakes': '/assets/rakit-box/macncheese/v1/toppings/chili-powder.png',
+  } as Record<string, string>,
+} as const;
+
+export const BUNGEOPPANG_V1_ASSETS = {
+  plate: '/assets/rakit-box/bungeoppang/v1/base/plate-empty.png',
+  fillings: {
+    coklat: '/assets/rakit-box/bungeoppang/v1/fillings/bungeoppang-coklat.png',
+    keju: '/assets/rakit-box/bungeoppang/v1/fillings/bungeoppang-keju.png',
+    redbean: '/assets/rakit-box/bungeoppang/v1/fillings/bungeoppang-redbean.png',
+  } as Record<string, string>,
+} as const;
+
+export const DIMSUM_V1_ASSETS = {
+  steamer: '/assets/rakit-box/dimsum/v1/base/bamboo-steamer-empty.png',
+  items: {
+    hisitkau: '/assets/rakit-box/dimsum/v1/items/dimsum-hisikatsu.png',
+    'kulit-tahu': '/assets/rakit-box/dimsum/v1/items/dimsum-kulit-tahu.png',
+    'siomay-ayam': '/assets/rakit-box/dimsum/v1/items/dimsum-ayam.png',
+    'siomay-nori': '/assets/rakit-box/dimsum/v1/items/dimsum-nori.png',
+    'siomay-seafood': '/assets/rakit-box/dimsum/v1/items/dimsum-seafood.png',
+  } as Record<string, string>,
+  sauces: {
+    'saus-dimsum': '/assets/rakit-box/dimsum/v1/sauce/sauce-dimsum.png',
+    'saus-tomat': '/assets/rakit-box/dimsum/v1/sauce/sauce-tomat.png',
+    'chilli-oil': '/assets/rakit-box/dimsum/v1/sauce/sauce-chili-oil.png',
+    mayonnaise: '/assets/rakit-box/dimsum/v1/sauce/sauce-mayo.png',
+  } as Record<string, string>,
+} as const;
+
+export const SOSIS_BAKAR_V1_ASSETS = {
+  base: '/assets/rakit-box/sosisbakar/v1/base/sosis-bakar-jumbo.png',
+  sauces: {
+    'saus-tomat': '/assets/rakit-box/sosisbakar/v1/sauce/sauce-tomat.png',
+    'saus-pedas': '/assets/rakit-box/sosisbakar/v1/sauce/sauce-pedas.png',
+    mayonnaise: '/assets/rakit-box/sosisbakar/v1/sauce/sauce-mayo.png',
+  } as Record<string, string>,
+  toppings: {
+    'chili-flakes': '/assets/rakit-box/sosisbakar/v1/toppings/chili-powder.png',
+  } as Record<string, string>,
+} as const;
+
 export const RAKIT_BOX_MANIFEST: ManifestAssetEntry[] = [
   // OKONOMIYAKI (V1 transparent RGBA assets)
   {
@@ -284,68 +336,26 @@ export const RAKIT_BOX_MANIFEST: ManifestAssetEntry[] = [
     path: CORNDOG_V1_ASSETS.base['sosis-moza'],
   },
 
-  // MAC N CHEESE (Full un-zoomed skillet!)
+  // MAC N CHEESE (V1 transparent RGBA black ceramic bowls)
   {
     key: 'mac-n-cheese__plain',
     menuId: 'mac-n-cheese',
     variantKey: 'plain',
-    path: '/assets/rakit-box/mac-plain.jpg',
+    path: MAC_N_CHEESE_V1_ASSETS.base.plain,
   },
   {
     key: 'mac-n-cheese__mozzarella',
     menuId: 'mac-n-cheese',
     variantKey: 'mozzarella',
-    path: '/assets/rakit-box/mac-moza.jpg',
+    path: MAC_N_CHEESE_V1_ASSETS.base.mozzarella,
   },
 
-  // SOSIS BAKAR (Zero pre-applied sauce!)
+  // SOSIS BAKAR (V1 transparent RGBA base bowl + realistic zigzag sauce overlays)
   {
-    key: 'sosis-bakar__plain',
+    key: 'sosis-bakar__jumbo',
     menuId: 'sosis-bakar',
-    saucesKey: 'plain',
-    path: '/assets/rakit-box/sosis-plain.jpg',
-  },
-  {
-    key: 'sosis-bakar__tomato',
-    menuId: 'sosis-bakar',
-    saucesKey: 'tomato',
-    path: '/assets/rakit-box/sosis-tomato.jpg',
-  },
-  {
-    key: 'sosis-bakar__chili',
-    menuId: 'sosis-bakar',
-    saucesKey: 'chili',
-    path: '/assets/rakit-box/sosis-chili.jpg',
-  },
-  {
-    key: 'sosis-bakar__mayo',
-    menuId: 'sosis-bakar',
-    saucesKey: 'mayo',
-    path: '/assets/rakit-box/sosis-mayo.jpg',
-  },
-  {
-    key: 'sosis-bakar__chili+tomato',
-    menuId: 'sosis-bakar',
-    saucesKey: 'chili+tomato',
-    path: '/assets/rakit-box/sosis-chili-tomato.jpg',
-  },
-  {
-    key: 'sosis-bakar__mayo+tomato',
-    menuId: 'sosis-bakar',
-    saucesKey: 'mayo+tomato',
-    path: '/assets/rakit-box/sosis-mayo-tomato.jpg',
-  },
-  {
-    key: 'sosis-bakar__chili+mayo',
-    menuId: 'sosis-bakar',
-    saucesKey: 'chili+mayo',
-    path: '/assets/rakit-box/sosis-chili-mayo.jpg',
-  },
-  {
-    key: 'sosis-bakar__chili+mayo+tomato',
-    menuId: 'sosis-bakar',
-    saucesKey: 'chili+mayo+tomato',
-    path: '/assets/rakit-box/sosis-all-sauce.jpg',
+    variantKey: 'jumbo',
+    path: SOSIS_BAKAR_V1_ASSETS.base,
   },
 ];
 

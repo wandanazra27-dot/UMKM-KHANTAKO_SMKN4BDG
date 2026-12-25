@@ -32,7 +32,7 @@ const BASE_LABELS: Record<'original' | 'odeng' | 'odeng-moza', string> = {
 };
 
 const SAUCE_LABELS: Record<'plain' | 'gochujang' | 'creamy', string> = {
-  plain: 'Kuah Bening',
+  plain: 'Base (Pilih Saus)',
   gochujang: 'Gochujang',
   creamy: 'Creamy Cheese',
 };
