@@ -1,4 +1,13 @@
 import { MENU_ITEMS, type MenuItem, type MenuVariant } from '../../data/menuData';
+import {
+  BUNGEOPPANG_V1_ASSETS,
+  CORNDOG_V1_ASSETS,
+  DIMSUM_V1_ASSETS,
+  MAC_N_CHEESE_V1_ASSETS,
+  OKONOMIYAKI_V1_ASSETS,
+  SOSIS_BAKAR_V1_ASSETS,
+  TOPPOKI_V1_ASSETS,
+} from '../../data/realisticMenuAssets';
 
 export type BuilderAssetKind = 'filling' | 'sauce' | 'topping';
 export type PackagingType =
@@ -67,6 +76,7 @@ export const SAUCE_CATALOG: Record<string, BuilderToken> = {
     ringColor: '#5B220B',
     bgColor: '#FDF3E7',
     accentColor: '#4A1A08',
+    imageSrc: '/assets/rakit-box/takoyaki/v3/sauce/sauce-takoyaki.png',
   },
   'saus-tomat': {
     id: 'saus-tomat',
@@ -76,6 +86,7 @@ export const SAUCE_CATALOG: Record<string, BuilderToken> = {
     ringColor: '#B81D1D',
     bgColor: '#FFF0F0',
     accentColor: '#D92626',
+    imageSrc: '/assets/rakit-box/takoyaki/v3/sauce/sauce-tomat.png',
   },
   mayonnaise: {
     id: 'mayonnaise',
@@ -85,6 +96,7 @@ export const SAUCE_CATALOG: Record<string, BuilderToken> = {
     ringColor: '#C99C22',
     bgColor: '#FFFCEB',
     accentColor: '#F6E8B8',
+    imageSrc: '/assets/rakit-box/takoyaki/v3/sauce/sauce-mayo.png',
   },
   'saus-pedas': {
     id: 'saus-pedas',
@@ -94,6 +106,7 @@ export const SAUCE_CATALOG: Record<string, BuilderToken> = {
     ringColor: '#A11212',
     bgColor: '#FFE8E8',
     accentColor: '#DC2626',
+    imageSrc: '/assets/rakit-box/takoyaki/v3/sauce/sauce-pedas.png',
   },
   gochujang: {
     id: 'gochujang',
@@ -142,7 +155,7 @@ export const TOPPING_CATALOG: Record<string, BuilderToken> = {
     ringColor: '#A66D40',
     bgColor: '#FDF3E7',
     accentColor: '#C68658',
-    imageSrc: BUILDER_MEDIA.katsuobushi,
+    imageSrc: '/assets/rakit-box/takoyaki/v3/toppings/topping-katsuobushi.png',
   },
   nori: {
     id: 'nori',
@@ -152,7 +165,7 @@ export const TOPPING_CATALOG: Record<string, BuilderToken> = {
     ringColor: '#24592F',
     bgColor: '#EEF7F0',
     accentColor: '#3B7F48',
-    imageSrc: BUILDER_MEDIA.nori,
+    imageSrc: '/assets/rakit-box/takoyaki/v3/toppings/topping-nori.png',
   },
   wijen: {
     id: 'wijen',
@@ -211,7 +224,7 @@ const FILLING_STYLE_MAP: Record<
     ringColor: '#C93838',
     bgColor: '#FFF3F3',
     accentColor: '#E86B6B',
-    imageSrc: BUILDER_MEDIA.badgeTako,
+    imageSrc: '/assets/rakit-box/takoyaki/v3/badges/badge-tako.png',
   },
   keju: {
     id: 'keju',
@@ -219,7 +232,7 @@ const FILLING_STYLE_MAP: Record<
     ringColor: '#D99B06',
     bgColor: '#FFFBEB',
     accentColor: '#FACC15',
-    imageSrc: BUILDER_MEDIA.badgeKeju,
+    imageSrc: '/assets/rakit-box/takoyaki/v3/badges/badge-keju.png',
   },
   beef: {
     id: 'beef',
@@ -227,7 +240,7 @@ const FILLING_STYLE_MAP: Record<
     ringColor: '#A94422',
     bgColor: '#FDF2EC',
     accentColor: '#B84A27',
-    imageSrc: BUILDER_MEDIA.badgeBeef,
+    imageSrc: '/assets/rakit-box/takoyaki/v3/badges/badge-beef.png',
   },
   crabstick: {
     id: 'crabstick',
@@ -235,7 +248,7 @@ const FILLING_STYLE_MAP: Record<
     ringColor: '#DE473C',
     bgColor: '#FFF1F1',
     accentColor: '#F26B5E',
-    imageSrc: BUILDER_MEDIA.badgeCrabstick,
+    imageSrc: '/assets/rakit-box/takoyaki/v3/badges/badge-crabstick.png',
   },
   coklat: {
     id: 'coklat',
@@ -319,33 +332,68 @@ function makeFillingToken(label: string): BuilderToken {
 function getSaucesForMenu(menu: MenuItem): BuilderToken[] {
   switch (menu.id) {
     case 'takoyaki':
-    case 'okonomiyaki':
       return [
         SAUCE_CATALOG['saus-takoyaki'],
         SAUCE_CATALOG['saus-tomat'],
         SAUCE_CATALOG.mayonnaise,
         SAUCE_CATALOG['saus-pedas'],
       ];
+    case 'okonomiyaki':
+      return [
+        SAUCE_CATALOG['saus-takoyaki'],
+        SAUCE_CATALOG['saus-tomat'],
+        SAUCE_CATALOG['saus-pedas'],
+        SAUCE_CATALOG.mayonnaise,
+      ].map((token) => ({
+        ...token,
+        imageSrc: OKONOMIYAKI_V1_ASSETS.sauces[token.id] ?? token.imageSrc,
+      }));
     case 'topokki':
-      return [SAUCE_CATALOG.gochujang, SAUCE_CATALOG['saus-pedas'], SAUCE_CATALOG['saus-keju']];
+      return [
+        {
+          ...SAUCE_CATALOG.gochujang,
+          label: 'Saus Gochujang',
+          shortLabel: 'Gochujang',
+        },
+        {
+          ...SAUCE_CATALOG['saus-keju'],
+          label: 'Saus Creamy Cheese',
+          shortLabel: 'Creamy Cheese',
+        },
+      ];
     case 'corndog':
+      return [
+        SAUCE_CATALOG['saus-tomat'],
+        SAUCE_CATALOG['saus-pedas'],
+        SAUCE_CATALOG.mayonnaise,
+      ].map((token) => ({
+        ...token,
+        imageSrc: CORNDOG_V1_ASSETS.sauces[token.id] ?? token.imageSrc,
+      }));
     case 'sosis-bakar':
       return [
         SAUCE_CATALOG['saus-tomat'],
-        SAUCE_CATALOG.mayonnaise,
         SAUCE_CATALOG['saus-pedas'],
-      ];
+        SAUCE_CATALOG.mayonnaise,
+      ].map((token) => ({
+        ...token,
+        imageSrc: SOSIS_BAKAR_V1_ASSETS.sauces[token.id] ?? token.imageSrc,
+      }));
     case 'mac-n-cheese':
-      return [SAUCE_CATALOG['saus-keju'], SAUCE_CATALOG['saus-pedas']];
+      return [];
     case 'bungeoppang':
       return [];
     case 'dimsum':
       return [
         SAUCE_CATALOG['saus-dimsum'],
+        SAUCE_CATALOG['saus-tomat'],
         SAUCE_CATALOG['chilli-oil'],
         SAUCE_CATALOG.mayonnaise,
-        SAUCE_CATALOG['saus-tomat'],
-      ];
+      ].map((token) => ({
+        ...token,
+        label: token.id === 'mayonnaise' ? 'Mayonaise' : token.label,
+        imageSrc: DIMSUM_V1_ASSETS.sauces[token.id] ?? token.imageSrc,
+      }));
     default:
       return [
         SAUCE_CATALOG['saus-tomat'],
@@ -358,27 +406,73 @@ function getSaucesForMenu(menu: MenuItem): BuilderToken[] {
 function getToppingsForMenu(menu: MenuItem): BuilderToken[] {
   switch (menu.id) {
     case 'takoyaki':
-    case 'okonomiyaki':
       return [TOPPING_CATALOG.katsuobushi, TOPPING_CATALOG.nori];
+    case 'okonomiyaki':
+      return [TOPPING_CATALOG.katsuobushi, TOPPING_CATALOG.nori].map((token) => ({
+        ...token,
+        imageSrc: OKONOMIYAKI_V1_ASSETS.toppings[token.id] ?? token.imageSrc,
+      }));
     case 'topokki':
-      return [TOPPING_CATALOG.wijen, TOPPING_CATALOG['daun-bawang']];
+      return [TOPPING_CATALOG.wijen, TOPPING_CATALOG['daun-bawang']].map((token) => ({
+        ...token,
+        imageSrc: TOPPOKI_V1_ASSETS.toppings[token.id] ?? token.imageSrc,
+      }));
     case 'corndog':
-      return [TOPPING_CATALOG['chili-flakes']];
+      return [
+        {
+          ...TOPPING_CATALOG['chili-flakes'],
+          label: 'Bubuk Cabai',
+          shortLabel: 'Bubuk Cabai',
+          imageSrc: CORNDOG_V1_ASSETS.toppings['chili-flakes'],
+        },
+      ];
     case 'mac-n-cheese':
-      return [TOPPING_CATALOG.parsley, TOPPING_CATALOG['chili-flakes']];
+      return [TOPPING_CATALOG.parsley, TOPPING_CATALOG['chili-flakes']].map((token) => ({
+        ...token,
+        imageSrc: MAC_N_CHEESE_V1_ASSETS.toppings[token.id] ?? token.imageSrc,
+      }));
     case 'bungeoppang':
       return [];
     case 'dimsum':
-      return [TOPPING_CATALOG['daun-bawang'], TOPPING_CATALOG.wijen];
+      return [];
     case 'sosis-bakar':
-      return [TOPPING_CATALOG['chili-flakes'], TOPPING_CATALOG['daun-bawang']];
+      return [
+        {
+          ...TOPPING_CATALOG['chili-flakes'],
+          label: 'Bubuk Cabai',
+          shortLabel: 'Bubuk Cabai',
+          imageSrc: SOSIS_BAKAR_V1_ASSETS.toppings['chili-flakes'],
+        },
+      ];
     default:
       return [TOPPING_CATALOG.katsuobushi, TOPPING_CATALOG.nori];
   }
 }
 
 function getFillingsForMenu(menu: MenuItem): BuilderToken[] {
-  if (menu.id === 'takoyaki' || menu.id === 'bungeoppang' || menu.id === 'dimsum') {
+  if (menu.id === 'bungeoppang') {
+    return (menu.fillingOptions ?? [])
+      .filter((f) => !['mix rasa', 'mix 2 rasa', 'dimsum mix'].includes(f.toLowerCase()))
+      .map((label) => {
+        const token = makeFillingToken(label);
+        return {
+          ...token,
+          imageSrc: BUNGEOPPANG_V1_ASSETS.fillings[token.id] ?? token.imageSrc,
+        };
+      });
+  }
+  if (menu.id === 'dimsum') {
+    return (menu.fillingOptions ?? [])
+      .filter((f) => !['mix rasa', 'mix 2 rasa', 'dimsum mix'].includes(f.toLowerCase()))
+      .map((label) => {
+        const token = makeFillingToken(label);
+        return {
+          ...token,
+          imageSrc: DIMSUM_V1_ASSETS.items[token.id] ?? token.imageSrc,
+        };
+      });
+  }
+  if (menu.id === 'takoyaki') {
     return (menu.fillingOptions ?? [])
       .filter((f) => !['mix rasa', 'mix 2 rasa', 'dimsum mix'].includes(f.toLowerCase()))
       .map(makeFillingToken);
@@ -393,16 +487,17 @@ function getPackagingForMenu(menuId: string): { type: PackagingType; label: stri
     case 'dimsum':
       return { type: 'dimsum-steamer', label: 'Klakat Bambu Dimsum' };
     case 'bungeoppang':
-      return { type: 'pastry-box', label: 'Paper Pastry Box' };
+      return { type: 'pastry-box', label: 'Ceramic Plate Bungeoppang' };
     case 'okonomiyaki':
-      return { type: 'paper-tray-round', label: 'Plate Studio Okonomiyaki' };
+      return { type: 'paper-tray-round', label: 'Japanese Counter Okonomiyaki' };
     case 'topokki':
-      return { type: 'bowl-tray', label: 'Mangkuk Street Bowl' };
+      return { type: 'bowl-tray', label: 'Korean Street Bowl Toppoki' };
     case 'mac-n-cheese':
-      return { type: 'skillet-tray', label: 'Baked Cheese Skillet' };
+      return { type: 'skillet-tray', label: 'Baked Ceramic Mac n Cheese' };
     case 'corndog':
-    case 'sosis-bakar':
       return { type: 'skewer-tray', label: 'Plate Studio' };
+    case 'sosis-bakar':
+      return { type: 'skewer-tray', label: 'Grill Counter Sosis Bakar' };
     default:
       return { type: 'takoyaki-box', label: 'Box Khantako' };
   }

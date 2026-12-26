@@ -201,3 +201,58 @@
 .animate-spark {
   animation: float-up 2.2s ease-out infinite;
 }
+
+/* Builder ambient sakura & maple particle keyframes (GPU-accelerated) */
+@keyframes ambient-sakura-fall {
+  0% {
+    transform: translate3d(0, -10vh, 0) rotate(0deg);
+  }
+  25% {
+    transform: translate3d(28px, 24vh, 0) rotate(75deg);
+  }
+  50% {
+    transform: translate3d(-18px, 56vh, 0) rotate(155deg);
+  }
+  75% {
+    transform: translate3d(24px, 86vh, 0) rotate(245deg);
+  }
+  100% {
+    transform: translate3d(-12px, 118vh, 0) rotate(330deg);
+  }
+}
+
+@keyframes ambient-maple-sway {
+  0% {
+    transform: translate3d(0, -12px, 0) rotate(-4deg);
+  }
+  33% {
+    transform: translate3d(22px, 16px, 0) rotate(5deg);
+  }
+  66% {
+    transform: translate3d(-14px, 34px, 0) rotate(-2deg);
+  }
+  100% {
+    transform: translate3d(0, -12px, 0) rotate(-4deg);
+  }
+}
+
+.ambient-sakura-drift {
+  animation-name: ambient-sakura-fall;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+  will-change: transform;
+}
+
+.ambient-maple-drift {
+  animation-name: ambient-maple-sway;
+  animation-timing-function: ease-in-out;
+  animation-iteration-count: infinite;
+  will-change: transform;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ambient-sakura-drift,
+  .ambient-maple-drift {
+    animation: none !important;
+  }
+}

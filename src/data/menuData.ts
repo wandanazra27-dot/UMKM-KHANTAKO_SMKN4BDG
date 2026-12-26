@@ -325,8 +325,11 @@ export const MENU_ITEMS: MenuItem[] = [
     isBestSeller: true,
     variants: [
       { id: 'dim-mix', label: 'Dimsum Mix (4 Pcs)', price: 20000, tag: 'Favorit' },
-      { id: 'dim-kulit-tahu', label: 'Siomay Kulit Tahu (4 Pcs)', price: 20000 },
-      { id: 'dim-seafood', label: 'Siomay Seafood (4 Pcs)', price: 25000, tag: 'Premium' },
+      { id: 'dim-hisikatsu', label: 'Dimsum 4 Pcs Hisikatsu', price: 20000 },
+      { id: 'dim-kulit-tahu', label: 'Dimsum 4 Pcs Siomay Ayam Kulit Tahu', price: 20000 },
+      { id: 'dim-ayam', label: 'Dimsum 4 Pcs Siomay Ayam', price: 20000 },
+      { id: 'dim-nori', label: 'Dimsum 4 Pcs Siomay Ayam Nori', price: 20000 },
+      { id: 'dim-seafood', label: 'Dimsum 4 Pcs Siomay Seafood', price: 20000 },
     ],
     fillingOptions: ['Dimsum Mix', 'Siomay Ayam', 'Kulit Tahu', 'Siomay Nori', 'Siomay Seafood', 'Hisitkau'],
     flavorProfile: { gurih: 5, lumer: 3, pedas: 3, renyah: 2, manis: 2 },

@@ -1,9 +1,11 @@
 import React, { useMemo, useRef, useState } from 'react';
 import {
   TAKOYAKI_LAYER_ASSETS,
+  TAKOYAKI_V3_ASSETS,
   getTakoyakiBoxAsset,
 } from '../../data/realisticMenuAssets';
-import type { BuilderToken } from './builderConfig';
+import { TOPPING_CATALOG, type BuilderToken } from './builderConfig';
+import type { PlacedTopping } from '../TableBuilderSection';
 import type { DragPayload } from './BoxCanvas';
 import { parseDragPayload } from './BoxCanvas';
 
@@ -30,97 +32,69 @@ export interface TakoyakiBoxPreset {
   slots: SlotCoord[];
 }
 
-function buildGridSlots(params: {
-  rows: number;
-  cols: number;
-  startLeft: number;
-  endLeft: number;
-  rowTops: number[];
-  rowTiltDelta: number;
-  baseSize: number;
-  frontGrowth: number;
-}): SlotCoord[] {
-  const {
-    rows,
-    cols,
-    startLeft,
-    endLeft,
-    rowTops,
-    rowTiltDelta,
-    baseSize,
-    frontGrowth,
-  } = params;
-  const result: SlotCoord[] = [];
-
-  for (let r = 0; r < rows; r++) {
-    const rowRatio = rows > 1 ? r / (rows - 1) : 0;
-    const topBase = rowTops[r] ?? 50;
-    const size = Number((baseSize + rowRatio * frontGrowth).toFixed(2));
-    const scaleY = Number((0.78 + rowRatio * 0.06).toFixed(2));
-
-    for (let c = 0; c < cols; c++) {
-      const colRatio = cols > 1 ? c / (cols - 1) : 0.5;
-      const left = Number((startLeft + colRatio * (endLeft - startLeft)).toFixed(2));
-      const tiltOffset = (colRatio - 0.5) * rowTiltDelta;
-      const top = Number((topBase + tiltOffset).toFixed(2));
-
-      result.push({ left, top, size, scaleY });
-    }
-  }
-  return result;
-}
-
 export const TAKOYAKI_BOX_PRESETS: Record<6 | 10 | 15, TakoyakiBoxPreset> = {
   6: {
-    boxScale: 1.26,
-    boxOrigin: '50% 56%',
-    baseOffset: { left: 24, top: 38, width: 62, height: 46 },
-    ballFillPct: 112,
-    rowSkewY: -6,
+    boxScale: 1.06,
+    boxOrigin: '50% 52%',
+    baseOffset: { left: 0, top: 0, width: 100, height: 100 },
+    ballFillPct: 100,
+    rowSkewY: 0,
     slots: [
-      { left: 22, top: 44.6, size: 26, scaleY: 0.86 },
-      { left: 41.7, top: 37, size: 26, scaleY: 0.89 },
-      { left: 60.4, top: 30.5, size: 26, scaleY: 0.87 },
-      { left: 31.1, top: 60.6, size: 26.9, scaleY: 0.93 },
-      { left: 51.3, top: 52.8, size: 26.7, scaleY: 0.93 },
-      { left: 70.6, top: 45.5, size: 27, scaleY: 0.89 },
+      { left: 26.0, top: 63.2, size: 17.2, scaleY: 0.72 },
+      { left: 46.5, top: 60.3, size: 17.2, scaleY: 0.72 },
+      { left: 66.5, top: 57.2, size: 17.2, scaleY: 0.72 },
+      { left: 29.8, top: 74.0, size: 18.2, scaleY: 0.74 },
+      { left: 52.0, top: 70.9, size: 18.2, scaleY: 0.74 },
+      { left: 73.2, top: 67.6, size: 18.2, scaleY: 0.74 },
     ],
   },
   10: {
-    boxScale: 1.24,
-    boxOrigin: '50% 56%',
-    baseOffset: { left: 20, top: 51, width: 83, height: 27 },
-    ballFillPct: 95,
-    rowSkewY: -10,
+    boxScale: 1.14,
+    boxOrigin: '50% 52%',
+    baseOffset: { left: 0, top: 0, width: 100, height: 100 },
+    ballFillPct: 100,
+    rowSkewY: 0,
     slots: [
-      { left: 15.9, top: 36.9, size: 20, scaleY: 0.82 },
-      { left: 27, top: 27.9, size: 20, scaleY: 0.82 },
-      { left: 38.9, top: 18.8, size: 19, scaleY: 0.86 },
-      { left: 49.3, top: 10.7, size: 18, scaleY: 0.86 },
-      { left: 59.9, top: 1.9, size: 18, scaleY: 0.86 },
-      { left: 20.2, top: 57.4, size: 19.5, scaleY: 0.88 },
-      { left: 32.2, top: 47.5, size: 19.5, scaleY: 0.88 },
-      { left: 43.7, top: 39.1, size: 19.5, scaleY: 0.88 },
-      { left: 55, top: 29.6, size: 19.5, scaleY: 0.88 },
-      { left: 65.8, top: 20, size: 18.5, scaleY: 0.88 },
+      // Row 1 (back 5 real die-cut holes on new box-10.png)
+      { left: 27.2, top: 58.6, size: 11.4, scaleY: 0.86 },
+      { left: 39.8, top: 57.3, size: 11.4, scaleY: 0.86 },
+      { left: 52.0, top: 56.0, size: 11.4, scaleY: 0.86 },
+      { left: 63.8, top: 54.8, size: 11.4, scaleY: 0.86 },
+      { left: 75.8, top: 53.5, size: 11.4, scaleY: 0.86 },
+      // Row 2 (front 5 real die-cut holes on new box-10.png)
+      { left: 29.0, top: 65.2, size: 11.8, scaleY: 0.88 },
+      { left: 41.8, top: 63.8, size: 11.8, scaleY: 0.88 },
+      { left: 54.2, top: 62.5, size: 11.8, scaleY: 0.88 },
+      { left: 66.5, top: 61.2, size: 11.8, scaleY: 0.88 },
+      { left: 79.0, top: 59.8, size: 11.8, scaleY: 0.88 },
     ],
   },
   15: {
-    boxScale: 1.18,
-    boxOrigin: '50% 55%',
-    baseOffset: { left: 20, top: 50, width: 62, height: 32 },
-    ballFillPct: 104,
-    rowSkewY: -10,
-    slots: buildGridSlots({
-      rows: 3,
-      cols: 5,
-      startLeft: 11,
-      endLeft: 90,
-      rowTops: [21, 51, 81],
-      rowTiltDelta: -22,
-      baseSize: 16.5,
-      frontGrowth: 1.5,
-    }),
+    boxScale: 1.06,
+    boxOrigin: '50% 52%',
+    baseOffset: { left: 0, top: 0, width: 100, height: 100 },
+    ballFillPct: 100,
+    rowSkewY: 0,
+    slots: [
+      // Row 1 (back 5 die-cut holes)
+      { left: 19.6, top: 58.2, size: 13.5, scaleY: 0.68 },
+      { left: 34.0, top: 55.5, size: 12.2, scaleY: 0.68 },
+      { left: 47.0, top: 53.5, size: 12.2, scaleY: 0.68 },
+      { left: 59.5, top: 51.4, size: 12.2, scaleY: 0.68 },
+      { left: 71.5, top: 49.4, size: 12.2, scaleY: 0.68 },
+      // Row 2 (middle 5 die-cut holes)
+      { left: 22.0, top: 64.8, size: 12.6, scaleY: 0.70 },
+      { left: 37.2, top: 62.4, size: 12.6, scaleY: 0.70 },
+      { left: 51.0, top: 60.1, size: 12.6, scaleY: 0.70 },
+      { left: 64.0, top: 57.8, size: 12.6, scaleY: 0.70 },
+      { left: 76.5, top: 55.6, size: 12.6, scaleY: 0.70 },
+      // Row 3 (front 5 die-cut holes)
+      { left: 25.5, top: 72.0, size: 13.0, scaleY: 0.72 },
+      { left: 40.8, top: 69.5, size: 13.0, scaleY: 0.72 },
+      { left: 55.2, top: 67.0, size: 13.5, scaleY: 0.72 },
+      { left: 69.0, top: 64.5, size: 13.0, scaleY: 0.72 },
+      { left: 82.0, top: 62.2, size: 13.0, scaleY: 0.72 },
+    ],
   },
 };
 
@@ -131,39 +105,44 @@ const SAUCE_RENDER_ORDER = [
   'mayonnaise',
 ] as const;
 
-const KATSUOBUSHI_BY_PRESET: Record<6 | 10 | 15, string> = {
-  6: '/assets/rakit-box/takoyaki/layer_4/topping-katsuobushi.webp',
-  10: '/assets/rakit-box/takoyaki/layer_4/topping-katsuobushi-10.webp',
-  15: '/assets/rakit-box/takoyaki/layer_4/topping-katsuobushi-15.webp',
-};
-
 interface TakoyakiBoxStageProps {
   slots: (BuilderToken | null)[];
   sauceIds: string[];
   toppingIds: string[];
+  placedToppings?: PlacedTopping[];
+  selectedSlotIndex?: number | null;
   hoveredSlot: number | null;
   onSetHoveredSlot: (idx: number | null) => void;
   onSetBoxDragOver: (over: boolean) => void;
   onSlotClick: (idx: number) => void;
+  onSelectSlot?: (idx: number) => void;
   onDropPayloadOnSlot: (idx: number, payload: DragPayload) => void;
+  onMovePlacedTopping?: (instanceId: string, x: number, y: number) => void;
+  onRemovePlacedTopping?: (instanceId: string) => void;
 }
 
 export const TakoyakiBoxStage: React.FC<TakoyakiBoxStageProps> = ({
   slots,
   sauceIds,
   toppingIds,
+  placedToppings = [],
+  selectedSlotIndex = null,
   hoveredSlot,
   onSetHoveredSlot,
   onSetBoxDragOver,
   onSlotClick,
+  onSelectSlot,
   onDropPayloadOnSlot,
+  onMovePlacedTopping,
+  onRemovePlacedTopping,
 }) => {
+  const stageContainerRef = useRef<HTMLDivElement | null>(null);
+  const draggingToppingIdRef = useRef<string | null>(null);
   const offsetBoxRef = useRef<HTMLDivElement | null>(null);
   const draggingSlotRef = useRef<number | null>(null);
   const didDragRef = useRef(false);
 
   const [ballFallback, setBallFallback] = useState(false);
-  const [katsuobushiFallback, setKatsuobushiFallback] = useState(false);
   const [hiddenOverlays, setHiddenOverlays] = useState<Record<string, boolean>>({});
 
   const slotCount = slots.length;
@@ -205,29 +184,17 @@ export const TakoyakiBoxStage: React.FC<TakoyakiBoxStageProps> = ({
   const activeSlots = isDebugUrl ? debugSlotsByPreset[presetKey] : preset.slots;
 
   const boxSrc = getTakoyakiBoxAsset(slotCount);
-  const ballSrc = ballFallback
-    ? TAKOYAKI_LAYER_ASSETS.layer_2.fallbackBall
-    : TAKOYAKI_LAYER_ASSETS.layer_2.plainBall;
-
-  const katsuobushiSrc = katsuobushiFallback
-    ? TAKOYAKI_LAYER_ASSETS.layer_4.katsuobushiNori
-    : KATSUOBUSHI_BY_PRESET[presetKey];
 
   const orderedActiveSauces = useMemo(
     () => SAUCE_RENDER_ORDER.filter((id) => sauceIds.includes(id)),
     [sauceIds]
   );
 
-  const hasFilledSlot = useMemo(() => slots.some(Boolean), [slots]);
-  const hasKatsuobushi = toppingIds.includes('katsuobushi') && hasFilledSlot;
-
   const markOverlayError = (key: string) => {
     setHiddenOverlays((prev) => ({ ...prev, [key]: true }));
   };
 
   const sauceScaleClass = orderedActiveSauces.length >= 3 ? 'scale-[0.92]' : '';
-  const katsuobushiOpacityClass =
-    orderedActiveSauces.length >= 2 ? 'opacity-82' : 'opacity-92';
 
   const nudgeOffset = (patch: Partial<BoxOffset>) => {
     setDebugOffsets((prev) => ({
@@ -282,9 +249,108 @@ export const TakoyakiBoxStage: React.FC<TakoyakiBoxStageProps> = ({
   const safeSlotIdx = Math.min(selectedDebugSlot, Math.max(0, activeSlots.length - 1));
   const currentSlotCoord = activeSlots[safeSlotIdx];
 
+  const badgeSizePx = presetKey === 6 ? 30 : presetKey === 10 ? 24 : 20;
+  const skewerHeightPx = presetKey === 6 ? 20 : presetKey === 10 ? 15 : 12;
+
   return (
-    <div className="relative flex h-full w-full items-center justify-center bg-[#EDE3D2] p-1">
-      <div className="relative aspect-square h-full max-h-full w-auto max-w-full overflow-hidden rounded-xl">
+    <div
+      style={{
+        background:
+          'radial-gradient(circle at 50% 35%, rgba(247, 190, 56, 0.22) 0%, rgba(58, 37, 24, 0.96) 52%, #1C120C 100%)',
+      }}
+      className="relative flex h-full w-full items-center justify-center overflow-hidden p-2"
+    >
+      {/* Subtle warm wooden counter grain lines */}
+      <div
+        aria-hidden="true"
+        style={{
+          backgroundImage:
+            'repeating-linear-gradient(180deg, rgba(255,255,255,0.03) 0px, rgba(255,255,255,0.03) 1px, transparent 1px, transparent 14px), linear-gradient(90deg, rgba(0,0,0,0.22) 0%, transparent 18%, transparent 82%, rgba(0,0,0,0.22) 100%)',
+        }}
+        className="pointer-events-none absolute inset-0"
+      />
+
+      {/* Ambient warm spotlight beneath box */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute bottom-4 left-1/2 h-16 w-4/5 -translate-x-1/2 rounded-full bg-[#161412]/70 blur-xl"
+      />
+
+      <div
+        ref={stageContainerRef}
+        className="relative aspect-square h-full max-h-full w-auto max-w-full overflow-visible rounded-xl drop-shadow-[0_18px_28px_rgba(0,0,0,0.55)]"
+      >
+        {/* Interactive Free-Position Toppings Overlay */}
+        {placedToppings.length > 0 && (
+          <div className="pointer-events-none absolute inset-0 z-30">
+            {placedToppings.map((item) => {
+              const token = TOPPING_CATALOG[item.toppingId];
+              if (!token) return null;
+              return (
+                <div
+                  key={item.instanceId}
+                  style={{
+                    left: `${item.x}%`,
+                    top: `${item.y}%`,
+                    transform: 'translate(-50%, -50%)',
+                    touchAction: 'none',
+                  }}
+                  onPointerDown={(e) => {
+                    e.stopPropagation();
+                    draggingToppingIdRef.current = item.instanceId;
+                    (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
+                  }}
+                  onPointerMove={(e) => {
+                    if (
+                      draggingToppingIdRef.current !== item.instanceId ||
+                      !stageContainerRef.current ||
+                      !onMovePlacedTopping
+                    ) {
+                      return;
+                    }
+                    const rect = stageContainerRef.current.getBoundingClientRect();
+                    const xPct = ((e.clientX - rect.left) / rect.width) * 100;
+                    const yPct = ((e.clientY - rect.top) / rect.height) * 100;
+                    onMovePlacedTopping(item.instanceId, xPct, yPct);
+                  }}
+                  onPointerUp={(e) => {
+                    if (draggingToppingIdRef.current === item.instanceId) {
+                      draggingToppingIdRef.current = null;
+                      try {
+                        (e.currentTarget as HTMLElement).releasePointerCapture(e.pointerId);
+                      } catch {
+                        // ignore
+                      }
+                    }
+                  }}
+                  className="pointer-events-auto group absolute flex cursor-grab items-center gap-1 rounded-full border-2 border-[#161412] bg-[#FFFDF9]/95 px-2 py-0.5 shadow-lg transition-transform hover:scale-105 active:cursor-grabbing active:scale-110"
+                >
+                  <span
+                    className="h-2.5 w-2.5 shrink-0 rounded-full"
+                    style={{ backgroundColor: token.accentColor }}
+                  />
+                  <span className="text-[10px] font-extrabold text-[#161412] select-none">
+                    {token.shortLabel}
+                  </span>
+                  {onRemovePlacedTopping && (
+                    <button
+                      type="button"
+                      onPointerDown={(e) => e.stopPropagation()}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        onRemovePlacedTopping(item.instanceId);
+                      }}
+                      title={`Hapus ${token.label}`}
+                      className="ml-0.5 flex h-3.5 w-3.5 items-center justify-center rounded-full bg-[#C92A2A] text-[9px] font-bold text-white hover:bg-[#9E1B1F]"
+                    >
+                      ×
+                    </button>
+                  )}
+                </div>
+              );
+            })}
+          </div>
+        )}
         <div
           style={{
             transform: `scale(${activeBoxScale})`,
@@ -326,6 +392,7 @@ export const TakoyakiBoxStage: React.FC<TakoyakiBoxStageProps> = ({
               return (
                 <button
                   key={`tako-slot-${presetKey}-${idx}`}
+                  data-slot-index={idx}
                   type="button"
                   onPointerDown={(e) => {
                     if (!isDebugUrl) return;
@@ -344,7 +411,11 @@ export const TakoyakiBoxStage: React.FC<TakoyakiBoxStageProps> = ({
                       didDragRef.current = false;
                       return;
                     }
-                    onSlotClick(idx);
+                    if (onSelectSlot) {
+                      onSelectSlot(idx);
+                    } else {
+                      onSlotClick(idx);
+                    }
                   }}
                   onDragOver={(e) => {
                     e.preventDefault();
@@ -379,12 +450,14 @@ export const TakoyakiBoxStage: React.FC<TakoyakiBoxStageProps> = ({
                         ? `${fillingToken.label} (klik untuk hapus)`
                         : `Slot #${idx + 1} kosong — drag/klik isian`
                   }
-                  className={`absolute flex items-center justify-center rounded-full active:opacity-90 ${
-                    isHovered
-                      ? 'bg-[#F7BE38]/35 ring-2 ring-[#C92A2A]'
-                      : !fillingToken
-                        ? 'bg-[#3B210B]/15 ring-1 ring-dashed ring-[#FFF8E8]/70 hover:bg-[#FFF8DB]/25'
-                        : ''
+                  className={`absolute flex items-center justify-center rounded-full transition-all active:opacity-90 ${
+                    selectedSlotIndex === idx
+                      ? 'z-20 ring-[3px] ring-[#F7BE38] shadow-[0_0_18px_rgba(247,190,56,0.75)]'
+                      : isHovered
+                        ? 'bg-[#F7BE38]/35 ring-2 ring-[#C92A2A]'
+                        : !fillingToken
+                          ? 'bg-[#3B210B]/20 ring-1 ring-dashed ring-[#FFF8E8]/80 hover:bg-[#FFF8DB]/30'
+                          : ''
                   } ${
                     isSelectedInDebug
                       ? 'ring-2 ring-amber-300'
@@ -398,20 +471,27 @@ export const TakoyakiBoxStage: React.FC<TakoyakiBoxStageProps> = ({
                       style={{ width: `${activeFillPct}%`, height: `${activeFillPct}%` }}
                       className="relative flex items-center justify-center overflow-hidden rounded-full"
                     >
-                      {/* LAYER 2: Plain Takoyaki Ball */}
+                      {/* LAYER 2: Plain Takoyaki Ball (varied per slot for natural look) */}
                       <img
-                        src={ballSrc}
+                        src={
+                          ballFallback
+                            ? TAKOYAKI_LAYER_ASSETS.layer_2.fallbackBall
+                            : TAKOYAKI_V3_ASSETS.baseBalls[
+                                idx % TAKOYAKI_V3_ASSETS.baseBalls.length
+                              ]
+                        }
                         alt={`Takoyaki ${fillingToken.label}`}
                         draggable={false}
                         onError={() => setBallFallback(true)}
-                        className="h-full w-full rounded-full object-cover shadow-md select-none"
+                        className="h-full w-full rounded-full object-contain drop-shadow-[0_6px_8px_rgba(0,0,0,0.45)] select-none"
                       />
 
-                      {/* LAYER 3: Ordered Stacked Sauces */}
-                      {orderedActiveSauces.map((sauceId) => {
-                        const sauceSrc = TAKOYAKI_LAYER_ASSETS.layer_3[sauceId];
+                      {/* LAYER 3: Global Stacked Sauces on Every Filled Ball */}
+                      {orderedActiveSauces.map((sauceId, sIdx) => {
+                        const sauceSrc = TAKOYAKI_V3_ASSETS.sauces[sauceId];
                         if (!sauceSrc || hiddenOverlays[`${idx}-${sauceId}`]) return null;
                         const isMayo = sauceId === 'mayonnaise';
+                        const rotDeg = isMayo ? 18 : sIdx * 12 - 6;
                         return (
                           <img
                             key={sauceId}
@@ -420,9 +500,29 @@ export const TakoyakiBoxStage: React.FC<TakoyakiBoxStageProps> = ({
                             aria-hidden="true"
                             draggable={false}
                             onError={() => markOverlayError(`${idx}-${sauceId}`)}
-                            className={`pointer-events-none absolute top-1/2 left-1/2 z-20 h-[92%] w-[92%] -translate-x-1/2 -translate-y-1/2 rounded-full object-contain select-none ${sauceScaleClass} ${
-                              isMayo ? 'drop-shadow-[0_1px_2px_rgba(0,0,0,0.45)]' : ''
+                            style={{ transform: `translate(-50%, -58%) rotate(${rotDeg}deg)` }}
+                            className={`pointer-events-none absolute top-1/2 left-1/2 z-20 h-[76%] w-[76%] object-contain select-none ${sauceScaleClass} ${
+                              isMayo ? 'drop-shadow-[0_1px_2px_rgba(0,0,0,0.4)]' : 'opacity-95'
                             }`}
+                          />
+                        );
+                      })}
+
+                      {/* LAYER 4: Global Toppings on Every Filled Ball */}
+                      {toppingIds.map((toppingId, tIdx) => {
+                        const topSrc = TAKOYAKI_V3_ASSETS.toppings[toppingId];
+                        if (!topSrc || hiddenOverlays[`${idx}-top-${toppingId}`]) return null;
+                        const offsetTop = 26 + (tIdx % 2) * 5;
+                        return (
+                          <img
+                            key={toppingId}
+                            src={topSrc}
+                            alt=""
+                            aria-hidden="true"
+                            draggable={false}
+                            onError={() => markOverlayError(`${idx}-top-${toppingId}`)}
+                            style={{ top: `${offsetTop}%` }}
+                            className="pointer-events-none absolute left-1/2 z-25 h-[56%] w-[72%] -translate-x-1/2 -translate-y-1/2 object-contain drop-shadow-[0_1px_2px_rgba(0,0,0,0.35)] select-none"
                           />
                         );
                       })}
@@ -441,22 +541,111 @@ export const TakoyakiBoxStage: React.FC<TakoyakiBoxStageProps> = ({
               );
             })}
 
-            {/* LAYER 4: Katsuobushi Cluster Overlay Across Box & Takoyaki */}
-            {hasKatsuobushi && !hiddenOverlays['box-katsuobushi'] && (
-              <img
-                src={katsuobushiSrc}
-                alt=""
-                aria-hidden="true"
-                draggable={false}
-                onError={() => {
-                  if (!katsuobushiFallback) {
-                    setKatsuobushiFallback(true);
-                  } else {
-                    markOverlayError('box-katsuobushi');
-                  }
-                }}
-                className={`pointer-events-none absolute -inset-x-[4%] -inset-y-[6%] z-30 h-[112%] w-[108%] object-contain select-none ${katsuobushiOpacityClass}`}
-              />
+            {/* LAYER 5: Individual Wooden Skewer + Circular Illustration Badge Markers (ALWAYS ABOVE SAUCES/TOPPINGS) */}
+            {!isDebugUrl && (
+              <div className="pointer-events-none absolute inset-0 z-40">
+                {slots.map((fillingToken, idx) => {
+                  const coord = activeSlots[idx];
+                  if (!coord) return null;
+                  const isSelected = selectedSlotIndex === idx;
+                  return (
+                    <div
+                      key={`tako-pin-${presetKey}-${idx}`}
+                      style={{
+                        left: `${coord.left}%`,
+                        top: `${coord.top}%`,
+                        transform: 'translate(-50%, -94%)',
+                      }}
+                      className={`pointer-events-auto group absolute flex flex-col items-center transition-transform duration-150 ${
+                        isSelected ? 'z-50 scale-115' : 'z-10 hover:scale-110'
+                      }`}
+                    >
+                      {/* Individual Delete Button on Selected Filled Ball */}
+                      {isSelected && fillingToken && (
+                        <button
+                          type="button"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            onSlotClick(idx);
+                          }}
+                          title={`Hapus bola #${idx + 1} (${fillingToken.label})`}
+                          className="absolute -top-2 -right-2 z-50 flex h-4 w-4 items-center justify-center rounded-full bg-[#C92A2A] text-[10px] font-bold text-white shadow-md ring-1 ring-white hover:bg-[#9E1B1F]"
+                        >
+                          ×
+                        </button>
+                      )}
+
+                      <button
+                        type="button"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          onSelectSlot?.(idx);
+                        }}
+                        title={
+                          fillingToken
+                            ? `Bola #${idx + 1}: ${fillingToken.label} (klik untuk pilih & ganti isian)`
+                            : `Bola #${idx + 1}: Kosong (klik untuk pilih isian)`
+                        }
+                        className="relative flex flex-col items-center focus:outline-none"
+                      >
+                        {/* v3 Glow Ring Behind Selected Badge */}
+                        {isSelected && (
+                          <img
+                            src={TAKOYAKI_V3_ASSETS.badges.ringGlow}
+                            alt=""
+                            aria-hidden="true"
+                            draggable={false}
+                            style={{ width: badgeSizePx + 12, height: badgeSizePx + 12 }}
+                            className="pointer-events-none absolute -top-1.5 left-1/2 -translate-x-1/2 object-contain select-none"
+                          />
+                        )}
+
+                        {/* Circular Badge Illustration (v3 PNG RGBA) */}
+                        {fillingToken?.imageSrc ? (
+                          <span
+                            style={{ width: badgeSizePx, height: badgeSizePx }}
+                            className="relative flex shrink-0 items-center justify-center overflow-hidden rounded-full drop-shadow-[0_4px_6px_rgba(0,0,0,0.45)]"
+                          >
+                            <img
+                              src={fillingToken.imageSrc}
+                              alt={fillingToken.label}
+                              draggable={false}
+                              className="h-full w-full object-contain select-none"
+                            />
+                          </span>
+                        ) : (
+                          <span
+                            style={{
+                              width: badgeSizePx,
+                              height: badgeSizePx,
+                              borderColor: isSelected ? '#F7BE38' : 'rgba(255,253,249,0.75)',
+                              backgroundColor: 'rgba(22,20,18,0.72)',
+                            }}
+                            className="relative flex shrink-0 items-center justify-center rounded-full border-2 shadow-md"
+                          >
+                            <span className="font-mono-receipt text-[11px] font-extrabold leading-none text-[#F7BE38]">
+                              {fillingToken ? fillingToken.shortLabel.slice(0, 2) : '+'}
+                            </span>
+                          </span>
+                        )}
+
+                        {/* Real v3 Bamboo Wooden Skewer Stick */}
+                        <img
+                          src={TAKOYAKI_V3_ASSETS.badges.skewerWood}
+                          alt=""
+                          aria-hidden="true"
+                          draggable={false}
+                          style={{ height: skewerHeightPx, width: presetKey === 15 ? 5 : 6 }}
+                          className="-mt-[2px] block object-contain drop-shadow-[1px_2px_2px_rgba(0,0,0,0.45)] select-none"
+                        />
+
+                        {/* Tiny puncture shadow dot where skewer enters the ball */}
+                        <span className="-mt-[2px] h-[3px] w-[6px] rounded-full bg-black/55 blur-[0.5px]" />
+                      </button>
+                    </div>
+                  );
+                })}
+              </div>
             )}
           </div>
         </div>

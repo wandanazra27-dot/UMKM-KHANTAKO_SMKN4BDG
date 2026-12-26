@@ -17,6 +17,14 @@ import {
   RealDishGarnishLayer,
 } from './BuilderAssets';
 import { TakoyakiBoxStage } from './TakoyakiBoxStage';
+import { OkonomiyakiStage } from './OkonomiyakiStage';
+import { ToppokiStage } from './ToppokiStage';
+import { CornDogStage } from './CornDogStage';
+import { MacNCheeseStage } from './MacNCheeseStage';
+import { BungeoppangStage } from './BungeoppangStage';
+import { DimsumStage } from './DimsumStage';
+import { SosisBakarStage } from './SosisBakarStage';
+import type { PlacedTopping } from '../TableBuilderSection';
 
 export interface DragPayload {
   kind: BuilderAssetKind;
@@ -31,12 +39,18 @@ interface BoxCanvasProps {
   slots: (BuilderToken | null)[];
   sauceIds: string[];
   toppingIds: string[];
+  placedToppings?: PlacedTopping[];
+  selectedSlotIndex?: number | null;
   selectedBrush: DragPayload | null;
   onClearBrush?: () => void;
+  onSelectSlot?: (slotIndex: number) => void;
   onDropFillingOnSlot: (slotIndex: number, tokenId: string) => void;
   onClearSlot: (slotIndex: number) => void;
   onToggleSauce: (sauceId: string, forceAdd?: boolean) => void;
   onToggleTopping: (toppingId: string, forceAdd?: boolean) => void;
+  onAddPlacedTopping?: (toppingId: string, x?: number, y?: number) => void;
+  onMovePlacedTopping?: (instanceId: string, x: number, y: number) => void;
+  onRemovePlacedTopping?: (instanceId: string) => void;
   onAutoFillMix: () => void;
   onClearBox: () => void;
 }
@@ -63,12 +77,18 @@ export const BoxCanvas: React.FC<BoxCanvasProps> = ({
   slots,
   sauceIds,
   toppingIds,
+  placedToppings = [],
+  selectedSlotIndex = null,
   selectedBrush,
   onClearBrush,
+  onSelectSlot,
   onDropFillingOnSlot,
   onClearSlot,
   onToggleSauce,
   onToggleTopping,
+  onAddPlacedTopping,
+  onMovePlacedTopping,
+  onRemovePlacedTopping,
   onAutoFillMix,
   onClearBox,
 }) => {
@@ -126,7 +146,16 @@ export const BoxCanvas: React.FC<BoxCanvasProps> = ({
     if (payload.kind === 'sauce') {
       onToggleSauce(payload.tokenId, true);
     } else if (payload.kind === 'topping') {
-      onToggleTopping(payload.tokenId, true);
+      if (config.menu.id === 'takoyaki' && onAddPlacedTopping) {
+        const rect = e.currentTarget.getBoundingClientRect();
+        const xPct = ((e.clientX - rect.left) / rect.width) * 100;
+        const yPct = ((e.clientY - rect.top) / rect.height) * 100;
+        onAddPlacedTopping(payload.tokenId, xPct, yPct);
+      } else if (config.menu.id === 'topokki' && onAddPlacedTopping) {
+        onAddPlacedTopping(payload.tokenId, 50, 48);
+      } else {
+        onToggleTopping(payload.tokenId, true);
+      }
     } else if (payload.kind === 'filling' && config.supportsSlotFillings) {
       const emptyIdx = slots.findIndex((s) => s === null);
       onDropFillingOnSlot(emptyIdx >= 0 ? emptyIdx : 0, payload.tokenId);
@@ -212,12 +241,25 @@ export const BoxCanvas: React.FC<BoxCanvasProps> = ({
           )}
         </span>
         <span className="truncate font-mono-receipt text-[9.5px] text-[#E9DEC9]/50">
-          {config.supportsSlotFillings ? 'Klik/drag ke kertas cup' : variantLabel}
+          {config.menu.id === 'bungeoppang'
+            ? 'Klik/drag rasa ke Slot #1 & #2'
+            : config.menu.id === 'dimsum'
+              ? '4 slot dimsum + saus cocol terpisah'
+              : config.supportsSlotFillings
+                ? 'Klik/drag ke kertas cup'
+                : config.menu.id === 'okonomiyaki'
+                  ? 'Base → Saus → Katsuobushi → Nori'
+                  : config.menu.id === 'topokki'
+                    ? '1 Base + 1 Saus • Drag topping'
+                    : config.menu.id === 'mac-n-cheese'
+                      ? 'Base → Parsley → Chili Flakes'
+                      : variantLabel}
         </span>
       </div>
 
       {/* REAL-PHOTO STAGE */}
       <div
+        data-builder-stage="true"
         onDragOver={handleBoxDragOver}
         onDragLeave={() => setIsBoxDragOver(false)}
         onDrop={handleBoxDrop}
@@ -227,7 +269,61 @@ export const BoxCanvas: React.FC<BoxCanvasProps> = ({
             : 'border-white/15'
         }`}
       >
-        {!config.supportsSlotFillings ? (
+        {config.menu.id === 'okonomiyaki' ? (
+          <OkonomiyakiStage
+            variantId={variantId}
+            sauceIds={sauceIds}
+            toppingIds={toppingIds}
+          />
+        ) : config.menu.id === 'topokki' ? (
+          <ToppokiStage
+            variantId={variantId}
+            sauceIds={sauceIds}
+            toppingIds={toppingIds}
+            placedToppings={placedToppings}
+            onMovePlacedTopping={onMovePlacedTopping}
+            onRemovePlacedTopping={onRemovePlacedTopping}
+          />
+        ) : config.menu.id === 'corndog' ? (
+          <CornDogStage
+            variantId={variantId}
+            sauceIds={sauceIds}
+            toppingIds={toppingIds}
+          />
+        ) : config.menu.id === 'mac-n-cheese' ? (
+          <MacNCheeseStage variantId={variantId} toppingIds={toppingIds} />
+        ) : config.menu.id === 'bungeoppang' ? (
+          <BungeoppangStage
+            slots={slots}
+            selectedSlotIndex={selectedSlotIndex}
+            hoveredSlot={hoveredSlot}
+            onSetHoveredSlot={setHoveredSlot}
+            onSetBoxDragOver={setIsBoxDragOver}
+            onSelectSlot={onSelectSlot}
+            onClearSlot={onClearSlot}
+            onDropPayloadOnSlot={(idx, payload) => {
+              if (payload.kind === 'filling') onDropFillingOnSlot(idx, payload.tokenId);
+            }}
+          />
+        ) : config.menu.id === 'dimsum' ? (
+          <DimsumStage
+            slots={slots}
+            sauceIds={sauceIds}
+            selectedSlotIndex={selectedSlotIndex}
+            hoveredSlot={hoveredSlot}
+            onSetHoveredSlot={setHoveredSlot}
+            onSetBoxDragOver={setIsBoxDragOver}
+            onSelectSlot={onSelectSlot}
+            onClearSlot={onClearSlot}
+            onToggleSauce={onToggleSauce}
+            onDropPayloadOnSlot={(idx, payload) => {
+              if (payload.kind === 'filling') onDropFillingOnSlot(idx, payload.tokenId);
+              else if (payload.kind === 'sauce') onToggleSauce(payload.tokenId, true);
+            }}
+          />
+        ) : config.menu.id === 'sosis-bakar' ? (
+          <SosisBakarStage sauceIds={sauceIds} toppingIds={toppingIds} />
+        ) : !config.supportsSlotFillings ? (
           <div className="relative flex h-full w-full items-center justify-center bg-[#EDE3D2] p-2">
             <div className="relative aspect-square h-full max-h-full w-auto max-w-full">
               <AnimatePresence mode="wait">
@@ -359,8 +455,13 @@ export const BoxCanvas: React.FC<BoxCanvasProps> = ({
             slots={slots}
             sauceIds={sauceIds}
             toppingIds={toppingIds}
+            placedToppings={placedToppings}
+            selectedSlotIndex={selectedSlotIndex}
             hoveredSlot={hoveredSlot}
             onSetHoveredSlot={setHoveredSlot}
+            onSelectSlot={onSelectSlot}
+            onMovePlacedTopping={onMovePlacedTopping}
+            onRemovePlacedTopping={onRemovePlacedTopping}
             onSetBoxDragOver={setIsBoxDragOver}
             onSlotClick={handleSlotClick}
             onDropPayloadOnSlot={(idx, payload) => {
