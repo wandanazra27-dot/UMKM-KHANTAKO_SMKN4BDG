@@ -1,32 +1,24 @@
 import React, { useMemo, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import {
-  Banknote,
   Check,
   Clock,
-  Copy,
-  CreditCard,
   ExternalLink,
   History,
+  Info,
   MapPin,
   MessageCircle,
-  QrCode,
   RotateCcw,
   Store,
   Ticket,
   Truck,
+  Users,
   X,
 } from 'lucide-react';
-import { KHANTAKO_INFO, formatRupiah } from '../data/menuData';
-import { KHANTAKO_BRANCHES, type PaymentMethod, useCart } from '../context/CartContext';
+import { formatRupiah } from '../data/menuData';
+import { KHANTAKO_BRANCHES, useCart } from '../context/CartContext';
 
 const PICKUP_SLOTS = ['Secepatnya (~10–15 mnt)', '30 Menit Lagi', '1 Jam Lagi', 'Sore / Malam Nanti'];
-
-const PAYMENT_OPTIONS: { id: PaymentMethod; label: string; icon: typeof QrCode }[] = [
-  { id: 'qris', label: 'QRIS', icon: QrCode },
-  { id: 'cash', label: 'Tunai di Booth', icon: Banknote },
-  { id: 'transfer', label: 'Transfer Bank', icon: CreditCard },
-];
 
 function generateOrderCode(): string {
   const num = Math.floor(100 + Math.random() * 899);
@@ -37,16 +29,12 @@ export const CheckoutModal: React.FC = () => {
   const {
     items,
     subtotal,
-    discount,
     total,
     estimatedPrepMinutes,
     orderMode,
     setOrderMode,
     selectedBranchId,
     setSelectedBranchId,
-    paymentMethod,
-    setPaymentMethod,
-    appliedPromo,
     splitCount,
     orderHistory,
     saveOrderToHistory,
@@ -60,76 +48,84 @@ export const CheckoutModal: React.FC = () => {
   const [pickupSlot, setPickupSlot] = useState(PICKUP_SLOTS[0]);
   const [address, setAddress] = useState('');
   const [extraNote, setExtraNote] = useState('');
+  const [selectedDeliveryZone, setSelectedDeliveryZone] = useState<string>(
+    KHANTAKO_BRANCHES[0].deliveryZones[0]
+  );
   const [copied, setCopied] = useState(false);
   const [activeOrderCode, setActiveOrderCode] = useState<string>(() => generateOrderCode());
   const [ticketSaved, setTicketSaved] = useState(false);
 
   const selectedBranch =
     KHANTAKO_BRANCHES.find((b) => b.id === selectedBranchId) ?? KHANTAKO_BRANCHES[0];
-  const paymentLabel =
-    PAYMENT_OPTIONS.find((p) => p.id === paymentMethod)?.label ?? 'QRIS';
+
+  const activeDeliveryZone = (selectedBranch.deliveryZones as readonly string[]).includes(
+    selectedDeliveryZone
+  )
+    ? selectedDeliveryZone
+    : selectedBranch.deliveryZones[0];
 
   const formattedMessage = useMemo(() => {
     const lines = [
       `Halo *KHANTAKO*! Saya mau pesan lewat website:`,
-      `*Kode Antrean: #${activeOrderCode}*`,
+      `*Kode Pesanan: #${activeOrderCode}*`,
       ``,
       `Cabang: ${selectedBranch.name}`,
       `Nama: ${customerName.trim() || '(Belum diisi)'}`,
-      `Metode: ${orderMode === 'pickup' ? `Ambil di Booth (${pickupSlot})` : `Delivery / Antar`}`,
-      `Pembayaran: ${paymentLabel}`,
+      `Pengambilan: ${orderMode === 'pickup' ? `Ambil di Booth (${pickupSlot})` : `Antar / Delivery`}`,
     ];
     if (orderMode === 'delivery') {
-      lines.push(`Alamat: ${address.trim() || '(Belum diisi)'}`);
+      lines.push(`Wilayah Antar: ${activeDeliveryZone}`);
+      lines.push(`Detail Alamat: ${address.trim() || '(Belum diisi)'}`);
+      lines.push(`_(Khusus area terdekat sekitar cabang • Ongkir dikonfirmasi penjual)_`);
     }
-    lines.push(``, `*Daftar Pesanan:*`);
+    lines.push(``, `*Daftar Pesanan (Harga Asli Lapak):*`);
     items.forEach((item, idx) => {
       lines.push(
         `${idx + 1}. ${item.name} (${item.variantLabel}) ×${item.qty} = ${formatRupiah(
           item.price * item.qty
-        )}${item.note ? `\n   _Catatan: ${item.note}_` : ''}`
+        )}${item.note ? `\n   _Racikan/Catatan: ${item.note}_` : ''}`
       );
     });
     lines.push(``, `Subtotal: ${formatRupiah(subtotal)}`);
-    if (appliedPromo && discount > 0) {
-      lines.push(`Promo (${appliedPromo.code}): -${formatRupiah(discount)}`);
-    }
-    lines.push(`*Total Bayar: ${formatRupiah(total)}*`);
+    lines.push(
+      orderMode === 'delivery'
+        ? `*Total Estimasi: ${formatRupiah(total)} [Bayar via chat WA / saat terima]*`
+        : `*Total Estimasi: ${formatRupiah(total)} [Bayar di kasir]*`
+    );
     if (splitCount > 1) {
       lines.push(
-        `_(Patungan ${splitCount} orang: ${formatRupiah(Math.ceil(total / splitCount))}/org)_`
+        orderMode === 'delivery'
+          ? `_(Info Patungan ${splitCount} orang: ${formatRupiah(Math.ceil(total / splitCount))}/org — hanya hitungan patungan, bayar via chat WA / saat terima)_`
+          : `_(Info Patungan ${splitCount} orang: ${formatRupiah(Math.ceil(total / splitCount))}/org — hanya hitungan patungan, bayar langsung di kasir)_`
       );
     }
     if (extraNote.trim()) {
       lines.push(``, `Catatan Tambahan: ${extraNote.trim()}`);
     }
-    lines.push(``, `Estimasi siap ~${estimatedPrepMinutes} menit. Terima kasih!`);
+    lines.push(``, `Mohon konfirmasi ketersediaan & estimasi siapnya ya. Terima kasih!`);
     return lines.join('\n');
   }, [
     activeOrderCode,
+    activeDeliveryZone,
     selectedBranch.name,
     customerName,
     orderMode,
     pickupSlot,
-    paymentLabel,
     address,
     items,
     subtotal,
-    appliedPromo,
-    discount,
     total,
     splitCount,
     extraNote,
-    estimatedPrepMinutes,
   ]);
 
   const handleConfirmOrder = () => {
     saveOrderToHistory(activeOrderCode);
     setTicketSaved(true);
-    showToast(`Tiket antrean #${activeOrderCode} tersimpan di riwayat!`);
+    showToast(`Daftar pesanan #${activeOrderCode} tersimpan di riwayat!`);
   };
 
-  const handleCopy = async () => {
+  const handleCopyForGroup = async () => {
     try {
       await navigator.clipboard.writeText(formattedMessage);
       handleConfirmOrder();
@@ -140,7 +136,7 @@ export const CheckoutModal: React.FC = () => {
     }
   };
 
-  const whatsappUrl = `https://wa.me/${KHANTAKO_INFO.whatsappNumber}?text=${encodeURIComponent(
+  const whatsappUrl = `https://wa.me/${selectedBranch.whatsappNumber}?text=${encodeURIComponent(
     formattedMessage
   )}`;
 
@@ -167,14 +163,14 @@ export const CheckoutModal: React.FC = () => {
                 <div className="flex flex-wrap items-center gap-2">
                   <span className="inline-flex items-center gap-1.5 rounded-full bg-[#EAA221]/20 px-3 py-1 text-[10px] font-extrabold tracking-widest text-[#9A6300] uppercase">
                     <MessageCircle className="h-3.5 w-3.5" />
-                    PRE-ORDER WHATSAPP
+                    KIRIM RENCANA PESANAN
                   </span>
                   <span className="inline-flex items-center gap-1 rounded-full bg-[#161412] px-3 py-1 font-mono-receipt text-[10px] font-bold text-[#F7BE38]">
                     <Ticket className="h-3 w-3" />#{activeOrderCode}
                   </span>
                 </div>
                 <h3 className="font-display mt-1.5 text-3xl tracking-wide">
-                  KONFIRMASI PESANANMU
+                  RINGKASAN PESANANMU
                 </h3>
               </div>
               <button
@@ -209,7 +205,7 @@ export const CheckoutModal: React.FC = () => {
               </div>
             ) : (
               <div className="mt-4 space-y-4">
-                {/* 1. Branch Selector (3 real Jawa Barat branches!) */}
+                {/* 1. Branch Selector (3 real Jawa Barat branches) */}
                 <div>
                   <label
                     htmlFor="checkout-branch"
@@ -227,10 +223,14 @@ export const CheckoutModal: React.FC = () => {
                   >
                     {KHANTAKO_BRANCHES.map((b) => (
                       <option key={b.id} value={b.id}>
-                        {b.name} ({b.hours})
+                        {b.name} ({b.hours}) • WA {b.whatsappDisplay}
                       </option>
                     ))}
                   </select>
+                  <p className="mt-1 font-mono-receipt text-[10px] font-semibold text-[#161412]/60">
+                    Tujuan WhatsApp cabang ini:{' '}
+                    <span className="font-bold text-[#C92A2A]">{selectedBranch.whatsappDisplay}</span>
+                  </p>
                 </div>
 
                 {/* 2. Order Mode Toggle */}
@@ -238,11 +238,10 @@ export const CheckoutModal: React.FC = () => {
                   <button
                     type="button"
                     onClick={() => setOrderMode('pickup')}
-                    className={`flex items-center justify-center gap-2 rounded-2xl border p-2.5 text-xs font-bold transition ${
-                      orderMode === 'pickup'
-                        ? 'border-[#161412] bg-[#161412] text-[#F7BE38]'
-                        : 'border-[#161412]/15 bg-[#F6EFE2]/60 text-[#161412]/75'
-                    }`}
+                    className={`flex items-center justify-center gap-2 rounded-2xl border p-2.5 text-xs font-bold transition ${orderMode === 'pickup'
+                      ? 'border-[#161412] bg-[#161412] text-[#F7BE38]'
+                      : 'border-[#161412]/15 bg-[#F6EFE2]/60 text-[#161412]/75'
+                      }`}
                   >
                     <Store className="h-4 w-4" />
                     Ambil di Booth
@@ -250,46 +249,17 @@ export const CheckoutModal: React.FC = () => {
                   <button
                     type="button"
                     onClick={() => setOrderMode('delivery')}
-                    className={`flex items-center justify-center gap-2 rounded-2xl border p-2.5 text-xs font-bold transition ${
-                      orderMode === 'delivery'
-                        ? 'border-[#161412] bg-[#161412] text-[#F7BE38]'
-                        : 'border-[#161412]/15 bg-[#F6EFE2]/60 text-[#161412]/75'
-                    }`}
+                    className={`flex items-center justify-center gap-2 rounded-2xl border p-2.5 text-xs font-bold transition ${orderMode === 'delivery'
+                      ? 'border-[#161412] bg-[#161412] text-[#F7BE38]'
+                      : 'border-[#161412]/15 bg-[#F6EFE2]/60 text-[#161412]/75'
+                      }`}
                   >
                     <Truck className="h-4 w-4" />
                     Antar / Delivery
                   </button>
                 </div>
 
-                {/* 3. Payment Method Selector (QRIS / Tunai / Transfer) */}
-                <div>
-                  <span className="text-[11px] font-bold tracking-wider text-[#161412]/70 uppercase">
-                    Metode Pembayaran
-                  </span>
-                  <div className="mt-1.5 grid grid-cols-3 gap-2">
-                    {PAYMENT_OPTIONS.map((opt) => {
-                      const Icon = opt.icon;
-                      const isSel = paymentMethod === opt.id;
-                      return (
-                        <button
-                          key={opt.id}
-                          type="button"
-                          onClick={() => setPaymentMethod(opt.id)}
-                          className={`flex items-center justify-center gap-1.5 rounded-xl border py-2 text-[11px] font-bold transition ${
-                            isSel
-                              ? 'border-[#C92A2A] bg-[#C92A2A] text-white shadow-sm'
-                              : 'border-[#161412]/15 bg-[#F6EFE2]/50 text-[#161412]/80 hover:border-[#EAA221]'
-                          }`}
-                        >
-                          <Icon className="h-3.5 w-3.5" />
-                          {opt.label}
-                        </button>
-                      );
-                    })}
-                  </div>
-                </div>
-
-                {/* 4. Customer Details */}
+                {/* 3. Customer Details */}
                 <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                   <div>
                     <label
@@ -315,7 +285,7 @@ export const CheckoutModal: React.FC = () => {
                         htmlFor="checkout-slot"
                         className="text-[11px] font-bold tracking-wider text-[#161412]/70 uppercase"
                       >
-                        Waktu Ambil
+                        Rencana Waktu Ambil
                       </label>
                       <select
                         id="checkout-slot"
@@ -337,7 +307,7 @@ export const CheckoutModal: React.FC = () => {
                         htmlFor="checkout-address"
                         className="text-[11px] font-bold tracking-wider text-[#161412]/70 uppercase"
                       >
-                        Alamat Antar
+                        Patokan / Alamat Detail
                       </label>
                       <input
                         id="checkout-address"
@@ -351,6 +321,39 @@ export const CheckoutModal: React.FC = () => {
                     </div>
                   )}
                 </div>
+
+                {/* Nearby Delivery Zone Selector (Only Around Chosen Branch!) */}
+                {orderMode === 'delivery' && (
+                  <div className="rounded-2xl border border-[#161412]/12 bg-[#F6EFE2]/60 p-3">
+                    <p className="font-mono-receipt text-[10px] font-extrabold tracking-wider text-[#C92A2A] uppercase">
+                      Pilih Wilayah Antar Terdekat (±5 km dari cabang):
+                    </p>
+                    <div className="mt-2 flex flex-wrap gap-1.5">
+                      {selectedBranch.deliveryZones.map((zone) => {
+                        const active = zone === activeDeliveryZone;
+                        return (
+                          <button
+                            key={zone}
+                            type="button"
+                            onClick={() => setSelectedDeliveryZone(zone)}
+                            className={`rounded-lg border px-2.5 py-1 text-[11px] font-bold transition ${
+                              active
+                                ? 'border-[#161412] bg-[#161412] text-[#F7BE38]'
+                                : 'border-[#161412]/15 bg-white text-[#161412] hover:border-[#161412]'
+                            }`}
+                          >
+                            {active ? '✓ ' : ''}
+                            {zone}
+                          </button>
+                        );
+                      })}
+                    </div>
+                    <p className="mt-1.5 text-[10px] text-[#161412]/60">
+                      Hanya melayani wilayah sekitar titik cabang terpilih • Ongkir dikonfirmasi via
+                      WhatsApp.
+                    </p>
+                  </div>
+                )}
 
                 <div>
                   <label
@@ -370,11 +373,31 @@ export const CheckoutModal: React.FC = () => {
                   />
                 </div>
 
+                {/* Transparent Notice (Dynamic based on Pickup vs Delivery!) */}
+                <div className="flex items-start gap-2.5 rounded-2xl border border-[#EAA221]/40 bg-[#EAA221]/10 px-3.5 py-2.5 text-[11px] leading-relaxed text-[#4A2218]">
+                  <Info className="mt-0.5 h-4 w-4 shrink-0 text-[#9A6300]" />
+                  <span>
+                    {orderMode === 'delivery' ? (
+                      <>
+                        <strong>Harga asli lapak • Konfirmasi &amp; bayar via chat WA / saat terima</strong>{' '}
+                        (tanpa pembayaran online di website). Pengantaran khusus wilayah sekitar
+                        cabang terpilih; ongkir dikonfirmasi penjual via WhatsApp.
+                      </>
+                    ) : (
+                      <>
+                        <strong>Harga asli lapak • Bayar langsung di kasir</strong> (tanpa
+                        pembayaran online &amp; tanpa biaya aplikasi ojol). Pesanan PO via WhatsApp
+                        diproses setelah dikonfirmasi penjual.
+                      </>
+                    )}
+                  </span>
+                </div>
+
                 {/* Live WhatsApp Message Preview */}
                 <div className="rounded-2xl bg-[#161412] p-4 text-[#E9DEC9]">
                   <div className="mb-2 flex items-center justify-between">
                     <span className="font-mono-receipt text-[10px] font-bold tracking-widest text-[#F7BE38] uppercase">
-                      PREVIEW PESAN WHATSAPP OTOMATIS
+                      PREVIEW FORMAT PESANAN OTOMATIS
                     </span>
                     <span className="flex items-center gap-1 text-[11px] text-emerald-400">
                       <Clock className="h-3 w-3" />~{estimatedPrepMinutes} mnt
@@ -389,15 +412,15 @@ export const CheckoutModal: React.FC = () => {
                 <div className="flex flex-col gap-2.5 sm:flex-row">
                   <button
                     type="button"
-                    onClick={handleCopy}
+                    onClick={handleCopyForGroup}
                     className="flex items-center justify-center gap-2 rounded-full border border-[#161412]/20 bg-[#F6EFE2] px-5 py-3 text-xs font-extrabold text-[#161412] transition hover:bg-[#E9DEC9]"
                   >
                     {copied ? (
                       <Check className="h-4 w-4 text-emerald-600" />
                     ) : (
-                      <Copy className="h-4 w-4" />
+                      <Users className="h-4 w-4" />
                     )}
-                    {copied ? 'TERSALIN!' : 'SALIN FORMAT'}
+                    {copied ? 'TERSALIN!' : 'SALIN KE GRUP TEMAN'}
                   </button>
 
                   <a
@@ -413,12 +436,12 @@ export const CheckoutModal: React.FC = () => {
                   </a>
                 </div>
 
-                {/* Saved Digital Ticket Confirmation + Order History (1-Click Reorder!) */}
+                {/* Saved Order History (1-Click Reorder) */}
                 {orderHistory.length > 0 && (
                   <div className="rounded-2xl border border-[#161412]/10 bg-[#F6EFE2]/65 p-3.5">
                     <p className="flex items-center gap-1.5 font-mono-receipt text-[10px] font-bold tracking-wider text-[#161412]/70 uppercase">
                       <History className="h-3.5 w-3.5 text-[#C92A2A]" />
-                      RIWAYAT TIKET PESANAN TERAKHIR
+                      RIWAYAT RENCANA PESANAN TERAKHIR
                     </p>
                     <div className="mt-2 space-y-2">
                       {orderHistory.slice(0, 2).map((hist) => (
@@ -443,7 +466,7 @@ export const CheckoutModal: React.FC = () => {
                             className="inline-flex shrink-0 items-center gap-1 rounded-full bg-[#161412] px-3 py-1 text-[10px] font-bold text-[#F7BE38] hover:bg-[#EAA221] hover:text-[#161412]"
                           >
                             <RotateCcw className="h-3 w-3" />
-                            Pesan Lagi
+                            Muat Lagi
                           </button>
                         </div>
                       ))}

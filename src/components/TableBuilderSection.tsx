@@ -8,15 +8,14 @@ import {
   RotateCcw,
   Search,
   Store,
-  Tag,
   Trash2,
   Truck,
   Users,
   UtensilsCrossed,
   X,
 } from 'lucide-react';
-import { MENU_ITEMS, PROMO_CODES, formatRupiah } from '../data/menuData';
-import { useCart } from '../context/CartContext';
+import { MENU_ITEMS, formatRupiah } from '../data/menuData';
+import { KHANTAKO_BRANCHES, useCart } from '../context/CartContext';
 import { KhantakoLogo } from './KhantakoLogo';
 
 const FILTER_TABS = [
@@ -44,15 +43,11 @@ export const TableBuilderSection: React.FC = () => {
     items,
     totalItems,
     subtotal,
-    discount,
     total,
     estimatedPrepMinutes,
     orderMode,
     setOrderMode,
-    appliedPromo,
-    promoError,
-    applyPromoCode,
-    removePromoCode,
+    selectedBranchId,
     splitCount,
     setSplitCount,
     addItem,
@@ -68,7 +63,6 @@ export const TableBuilderSection: React.FC = () => {
   const [selectedVariants, setSelectedVariants] = useState<Record<string, string>>({});
   const [selectedFillings, setSelectedFillings] = useState<Record<string, string>>({});
   const [selectedNotes, setSelectedNotes] = useState<Record<string, string>>({});
-  const [promoInput, setPromoInput] = useState('');
   const [searchQuery, setSearchQuery] = useState('');
 
   const filteredMenu = useMemo(() => {
@@ -95,15 +89,9 @@ export const TableBuilderSection: React.FC = () => {
     });
   }, [activeCategoryFilter, searchQuery]);
 
-  const handlePromoSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!promoInput.trim()) return;
-    if (applyPromoCode(promoInput)) {
-      setPromoInput('');
-    }
-  };
-
   const perPerson = splitCount > 1 ? Math.ceil(total / splitCount) : total;
+  const selectedBranch =
+    KHANTAKO_BRANCHES.find((b) => b.id === selectedBranchId) ?? KHANTAKO_BRANCHES[0];
 
   return (
     <section
@@ -187,14 +175,14 @@ export const TableBuilderSection: React.FC = () => {
           <div>
             <span className="inline-flex items-center gap-2 rounded-full bg-[#161412] px-3.5 py-1 text-[11px] font-bold tracking-[0.2em] text-[#F7BE38] uppercase">
               <UtensilsCrossed className="h-3.5 w-3.5" />
-              FITUR INTERAKTIF • ANTI ANTRE
+              HARGA ASLI LAPAK • BEBAS MIX VISUAL
             </span>
             <h2 className="font-display mt-3 text-4xl leading-none text-[#161412] uppercase sm:text-6xl">
               RAKIT <span className="text-[#C92A2A]">NAMPAN</span> JAJANMU
             </h2>
             <p className="mt-2 max-w-xl text-sm text-[#161412]/70 sm:text-base">
-              Pilih menu &amp; varian di tengah, lihat visual nampan terisi otomatis, lalu kirim
-              struk pesanan rapi langsung ke WhatsApp Khantako — tanpa salah catat, tanpa antre lama.
+              Bebas mix isian, saus, &amp; topping secara visual dengan harga asli lapak tanpa biaya
+              aplikasi ojol. Cocok buat racik dari rumah atau jajan rombongan sekaligus hitung patungan!
             </p>
           </div>
 
@@ -535,7 +523,7 @@ export const TableBuilderSection: React.FC = () => {
                     STRUK JAJAN LIVE
                   </p>
                   <p className="font-mono-receipt text-[11px] text-[#161412]/60">
-                    @khantako_takoyaki • 0878-2105-3997
+                    @khantako_takoyaki • {selectedBranch.whatsappDisplay}
                   </p>
 
                   {/* Order Mode Toggle: Pick-up vs Delivery */}
@@ -630,91 +618,45 @@ export const TableBuilderSection: React.FC = () => {
                   )}
                 </div>
 
-                {/* Promo Code Box */}
-                <div className="border-t border-dashed border-[#161412]/20 pt-3">
-                  {appliedPromo ? (
-                    <div className="flex items-center justify-between rounded-xl bg-emerald-50 px-3 py-2 text-xs text-emerald-800 ring-1 ring-emerald-200">
-                      <span className="flex items-center gap-1.5 font-bold">
-                        <Tag className="h-3.5 w-3.5" />
-                        {appliedPromo.code} (-{formatRupiah(discount)})
-                      </span>
-                      <button
-                        type="button"
-                        onClick={removePromoCode}
-                        aria-label="Hapus promo"
-                        className="rounded-full p-0.5 hover:bg-emerald-200"
-                      >
-                        <X className="h-3.5 w-3.5" />
-                      </button>
-                    </div>
-                  ) : (
-                    <>
-                      <form onSubmit={handlePromoSubmit} className="flex gap-1.5">
-                        <input
-                          id="promo-code-input"
-                          name="promoCode"
-                          type="text"
-                          value={promoInput}
-                          onChange={(e) => setPromoInput(e.target.value)}
-                          placeholder="Kode promo (mis. KHAN10)"
-                          className="font-mono-receipt w-full rounded-lg border border-[#161412]/15 bg-[#F6EFE2]/50 px-3 py-1.5 text-xs uppercase placeholder:normal-case focus:border-[#EAA221] focus:outline-none"
-                        />
-                        <button
-                          type="submit"
-                          className="shrink-0 rounded-lg bg-[#161412] px-3 py-1.5 text-[11px] font-bold text-[#F7BE38] hover:bg-[#C92A2A] hover:text-white"
-                        >
-                          Pakai
-                        </button>
-                      </form>
-                      <div className="mt-1.5 flex flex-wrap gap-1">
-                        {PROMO_CODES.map((p) => (
-                          <button
-                            key={p.code}
-                            type="button"
-                            onClick={() => applyPromoCode(p.code)}
-                            className="font-mono-receipt rounded bg-[#F6EFE2] px-1.5 py-0.5 text-[10px] font-semibold text-[#161412]/70 hover:bg-[#EAA221] hover:text-[#161412]"
-                          >
-                            {p.code}
-                          </button>
-                        ))}
-                      </div>
-                      {promoError && (
-                        <p className="mt-1 text-[11px] font-medium text-[#C92A2A]">{promoError}</p>
-                      )}
-                    </>
-                  )}
-                </div>
-
-                {/* Split Bill / Patungan Calculator (Inovasi UMKM!) */}
+                {/* Split Bill / Patungan Calculator (Estimasi patungan — bayar di kasir) */}
                 {total > 0 && (
-                  <div className="mt-3 rounded-xl bg-[#F6EFE2]/80 p-3">
-                    <div className="flex items-center justify-between text-[11px] font-bold text-[#161412]">
-                      <span className="flex items-center gap-1.5">
-                        <Users className="h-3.5 w-3.5 text-[#C92A2A]" />
-                        Patungan / Split Bill
-                      </span>
-                      <div className="flex items-center gap-1">
-                        {[1, 2, 3, 4, 5].map((n) => (
-                          <button
-                            key={n}
-                            type="button"
-                            onClick={() => setSplitCount(n)}
-                            className={`font-mono-receipt h-6 w-6 rounded-md text-[11px] font-bold transition ${
-                              splitCount === n
-                                ? 'bg-[#161412] text-[#F7BE38]'
-                                : 'bg-white text-[#161412]/70 hover:bg-[#EAA221]/40'
-                            }`}
-                          >
-                            {n}
-                          </button>
-                        ))}
+                  <div className="mt-3 border-t border-dashed border-[#161412]/20 pt-3">
+                    <div className="rounded-xl bg-[#F6EFE2]/80 p-3">
+                      <div className="flex items-center justify-between text-[11px] font-bold text-[#161412]">
+                        <span className="flex items-center gap-1.5">
+                          <Users className="h-3.5 w-3.5 text-[#C92A2A]" />
+                          Patungan / Split Bill
+                        </span>
+                        <div className="flex items-center gap-1">
+                          {[1, 2, 3, 4, 5].map((n) => (
+                            <button
+                              key={n}
+                              type="button"
+                              onClick={() => setSplitCount(n)}
+                              className={`font-mono-receipt h-6 w-6 rounded-md text-[11px] font-bold transition ${
+                                splitCount === n
+                                  ? 'bg-[#161412] text-[#F7BE38]'
+                                  : 'bg-white text-[#161412]/70 hover:bg-[#EAA221]/40'
+                              }`}
+                            >
+                              {n}
+                            </button>
+                          ))}
+                        </div>
                       </div>
+                      {splitCount > 1 && (
+                        <div className="mt-1.5 rounded-lg bg-[#FFFDF9] px-2.5 py-1.5 text-right ring-1 ring-[#161412]/10">
+                          <p className="font-mono-receipt text-xs font-extrabold text-[#C92A2A]">
+                            Patungan {splitCount} org: {formatRupiah(perPerson)} / orang
+                          </p>
+                          <p className="mt-0.5 text-[10px] font-medium text-[#161412]/65">
+                            {orderMode === 'delivery'
+                              ? '[Hanya keterangan patungan • Bayar via chat WA / saat terima]'
+                              : '[Hanya keterangan patungan • Bayar di kasir]'}
+                          </p>
+                        </div>
+                      )}
                     </div>
-                    {splitCount > 1 && (
-                      <p className="font-mono-receipt mt-1.5 text-right text-xs font-bold text-[#C92A2A]">
-                        {formatRupiah(perPerson)} / orang
-                      </p>
-                    )}
                   </div>
                 )}
 
@@ -724,14 +666,15 @@ export const TableBuilderSection: React.FC = () => {
                     <span>Subtotal</span>
                     <span className="font-mono-receipt">{formatRupiah(subtotal)}</span>
                   </div>
-                  {discount > 0 && (
-                    <div className="flex justify-between font-semibold text-emerald-700">
-                      <span>Diskon Promo</span>
-                      <span className="font-mono-receipt">-{formatRupiah(discount)}</span>
-                    </div>
-                  )}
                   <div className="flex items-baseline justify-between pt-1">
-                    <span className="font-display text-xl tracking-wide">TOTAL BAYAR</span>
+                    <div>
+                      <span className="font-display text-xl tracking-wide">ESTIMASI TOTAL</span>
+                      <p className="text-[10px] font-semibold text-[#161412]/55">
+                        {orderMode === 'delivery'
+                          ? 'Harga asli lapak • [Bayar via chat WA / saat terima]'
+                          : 'Harga asli lapak • [Bayar di kasir]'}
+                      </p>
+                    </div>
                     <span className="font-mono-receipt text-xl font-extrabold text-[#C92A2A]">
                       {formatRupiah(total)}
                     </span>

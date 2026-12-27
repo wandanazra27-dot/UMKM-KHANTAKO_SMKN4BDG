@@ -73,14 +73,6 @@ export interface GallerySlide {
   image: string;
 }
 
-export interface PromoCode {
-  code: string;
-  label: string;
-  type: 'percent' | 'fixed';
-  value: number;
-  minOrder: number;
-}
-
 export const KHANTAKO_INFO = {
   name: 'KHANTAKO',
   tagline: 'Japanese & Korean Street Food',
@@ -92,30 +84,6 @@ export const KHANTAKO_INFO = {
   closeHour: 22, // 22:00 WIB
   openHoursLabel: 'Setiap Hari • 15.00 – 22.00 WIB',
 };
-
-export const PROMO_CODES: PromoCode[] = [
-  {
-    code: 'KHAN10',
-    label: 'Diskon 10% Pelanggan Web',
-    type: 'percent',
-    value: 10,
-    minOrder: 25000,
-  },
-  {
-    code: 'NONGKRONG5K',
-    label: 'Potongan Rp 5.000 Min. 40K',
-    type: 'fixed',
-    value: 5000,
-    minOrder: 40000,
-  },
-  {
-    code: 'JAJANHEMAT',
-    label: 'Potongan Rp 3.000 Semua Menu',
-    type: 'fixed',
-    value: 3000,
-    minOrder: 15000,
-  },
-];
 
 export const MENU_ITEMS: MenuItem[] = [
   {
