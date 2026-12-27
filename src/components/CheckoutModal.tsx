@@ -17,6 +17,7 @@ import {
 } from 'lucide-react';
 import { formatRupiah } from '../data/menuData';
 import { KHANTAKO_BRANCHES, useCart } from '../context/CartContext';
+import { summarizeSlots } from './builder/builderConfig';
 
 const PICKUP_SLOTS = ['Secepatnya (~10–15 mnt)', '30 Menit Lagi', '1 Jam Lagi', 'Sore / Malam Nanti'];
 
@@ -80,11 +81,27 @@ export const CheckoutModal: React.FC = () => {
     }
     lines.push(``, `*Daftar Pesanan (Harga Asli Lapak):*`);
     items.forEach((item, idx) => {
-      lines.push(
-        `${idx + 1}. ${item.name} (${item.variantLabel}) ×${item.qty} = ${formatRupiah(
-          item.price * item.qty
-        )}${item.note ? `\n   _Racikan/Catatan: ${item.note}_` : ''}`
-      );
+      if (item.boxDetails) {
+        const slotSummary = summarizeSlots(item.boxDetails.slots);
+        const detailLines = [`   _Isian: ${slotSummary}_`];
+        if (item.boxDetails.sauces.length > 0) {
+          detailLines.push(`   _Saus: ${item.boxDetails.sauces.join(', ')}_`);
+        }
+        if (item.boxDetails.toppings.length > 0) {
+          detailLines.push(`   _Topping: ${item.boxDetails.toppings.join(', ')}_`);
+        }
+        lines.push(
+          `${idx + 1}. [${item.boxDetails.orderLabel}] ${item.name} (${item.variantLabel}) ×${
+            item.qty
+          } = ${formatRupiah(item.price * item.qty)}\n${detailLines.join('\n')}`
+        );
+      } else {
+        lines.push(
+          `${idx + 1}. ${item.name} (${item.variantLabel}) ×${item.qty} = ${formatRupiah(
+            item.price * item.qty
+          )}${item.note ? `\n   _Racikan/Catatan: ${item.note}_` : ''}`
+        );
+      }
     });
     lines.push(``, `Subtotal: ${formatRupiah(subtotal)}`);
     lines.push(

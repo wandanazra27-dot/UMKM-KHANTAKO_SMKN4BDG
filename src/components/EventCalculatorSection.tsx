@@ -56,7 +56,10 @@ const VARIANT_SERVINGS: Record<string, { servings: number; measure: string }> = 
   'mac-moza': { servings: 1.5, measure: '1 bowl moza' },
   'bung-2pcs': { servings: 2, measure: '2 pcs kue ikan' },
   'dim-mix': { servings: 2, measure: '4 pcs dimsum' },
+  'dim-hisikatsu': { servings: 2, measure: '4 pcs dimsum' },
   'dim-kulit-tahu': { servings: 2, measure: '4 pcs dimsum' },
+  'dim-ayam': { servings: 2, measure: '4 pcs dimsum' },
+  'dim-nori': { servings: 2, measure: '4 pcs dimsum' },
   'dim-seafood': { servings: 2, measure: '4 pcs dimsum' },
   'sosis-jumbo': { servings: 1, measure: '1 tusuk jumbo' },
 };
