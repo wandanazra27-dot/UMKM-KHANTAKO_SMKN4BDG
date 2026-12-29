@@ -1,10 +1,12 @@
 @import "tailwindcss";
 
 @theme {
-  --font-display: "Anton", Impact, sans-serif;
+  --font-display: "Bricolage Grotesque", "Plus Jakarta Sans", sans-serif;
+  --font-brand: "Dela Gothic One", "Bricolage Grotesque", sans-serif;
   --font-sans: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
   --font-serif: "Playfair Display", Georgia, serif;
   --font-mono: "JetBrains Mono", ui-monospace, monospace;
+  --font-jp: "Noto Serif JP", serif;
 
   --color-ink: #161412;
   --color-ink-soft: #241F1B;
@@ -15,6 +17,19 @@
   --color-parchment: #E9DEC9;
   --color-parchment-light: #F6EFE2;
   --color-paper: #FFFDF9;
+
+  /* Official KHANTAKO palette aliases used by Locations, FAQ & Footer (Naurah) */
+  --color-charcoal-ink: #161412;
+  --color-soft-charcoal: #241F1B;
+  --color-mustard-gold: #EAA221;
+  --color-bright-amber: #F7BE38;
+  --color-gochujang-red: #C92A2A;
+  --color-deep-crimson: #9E1B1F;
+  --color-linen-parchment: #E9DEC9;
+  --color-soft-cream: #F6EFE2;
+  --color-paper-white: #FFFDF9;
+  --color-espresso-leather: #4A2218;
+  --color-fresh-emerald: #059669;
 }
 
 @layer base {
@@ -32,7 +47,13 @@
 
 .font-display {
   font-family: var(--font-display);
-  letter-spacing: 0.02em;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+
+.font-brand {
+  font-family: var(--font-brand);
+  letter-spacing: 0.01em;
 }
 
 .font-serif-italic {
@@ -255,4 +276,55 @@
   .ambient-maple-drift {
     animation: none !important;
   }
+}
+
+/* Locations & Footer ambient + map utilities (integrated from branch Naurah) */
+.kh-ambient-lokasi {
+  background-color: var(--color-charcoal-ink);
+  background-image:
+    radial-gradient(ellipse 62% 46% at 14% 18%, rgb(158 27 31 / 0.22) 0%, transparent 68%),
+    radial-gradient(ellipse 52% 42% at 88% 20%, rgb(74 34 24 / 0.36) 0%, transparent 66%),
+    radial-gradient(ellipse 46% 36% at 50% 96%, rgb(74 34 24 / 0.42) 0%, transparent 72%);
+}
+
+.kh-kanji-watermark {
+  position: absolute;
+  z-index: 0;
+  top: 0.25rem;
+  right: 0;
+  left: 0;
+  margin: 0;
+  overflow: hidden;
+  pointer-events: none;
+  user-select: none;
+  text-align: right;
+  font-family: var(--font-jp);
+  font-weight: 900;
+  font-size: clamp(4.25rem, 12vw, 7.5rem);
+  line-height: 0.9;
+  letter-spacing: -0.04em;
+  color: rgb(201 42 42 / 0.16);
+  mask-image: linear-gradient(90deg, transparent 0%, #000 22%, #000 72%, transparent 100%);
+  -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 22%, #000 72%, transparent 100%);
+}
+
+.kh-map-frame {
+  position: absolute;
+  top: -72px;
+  left: 0;
+  width: 100%;
+  height: calc(100% + 72px);
+  border: 0;
+  filter: grayscale(0.22) saturate(0.7) brightness(0.78) contrast(0.98);
+  transition: opacity 300ms ease;
+}
+
+.kh-map-veil {
+  position: absolute;
+  inset: 0;
+  z-index: 10;
+  pointer-events: none;
+  background:
+    linear-gradient(180deg, rgb(36 31 27 / 0.42), transparent 24%),
+    linear-gradient(0deg, rgb(22 20 18 / 0.34), transparent 28%);
 }

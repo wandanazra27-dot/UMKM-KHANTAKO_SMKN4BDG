@@ -5,14 +5,17 @@ import { CartProvider, useCart } from './context/CartContext';
 import { Preloader } from './components/Preloader';
 import { Navbar } from './components/Navbar';
 import { WelcomeHeroHeader } from './components/WelcomeHeroHeader';
-import { TurntableHeroExperience } from './components/TurntableHeroExperience';
+import { SignatureStageSection } from './components/SignatureStageSection';
+import { OrderFlowSection } from './components/OrderFlowSection';
 import { TableBuilderSection } from './components/TableBuilderSection';
 import { CravingSection } from './components/CravingSection';
 import { ComboSection } from './components/ComboSection';
+import { EventCalculatorSection } from './components/EventCalculatorSection';
 import { GallerySection } from './components/GallerySection';
-import { SauceCarouselSection } from './components/SauceCarouselSection';
 import { ReviewsSection } from './components/ReviewsSection';
-import { FooterSection } from './components/FooterSection';
+import LocationsSection from './components/LocationsSection';
+import FaqSection from './components/FaqSection';
+import Footer from './components/Footer';
 import { CheckoutModal } from './components/CheckoutModal';
 import { SmartPickModal } from './components/SmartPickModal';
 import { formatRupiah } from './data/menuData';
@@ -74,15 +77,18 @@ export function App() {
         <Navbar />
         <main>
           <WelcomeHeroHeader onQuickSelectDish={(idx) => setQuickDishIdx(idx)} />
-          <TurntableHeroExperience externalDishIndex={quickDishIdx} />
-          <TableBuilderSection />
+          <SignatureStageSection externalDishIndex={quickDishIdx} />
           <CravingSection />
+          <TableBuilderSection />
           <ComboSection />
           <GallerySection />
-          <SauceCarouselSection />
+          <OrderFlowSection />
+          <EventCalculatorSection />
           <ReviewsSection />
+          <LocationsSection id="lokasi" />
+          <FaqSection id="faq" />
         </main>
-        <FooterSection />
+        <Footer id="footer" />
 
         <CheckoutModal />
         <SmartPickModal />

@@ -204,7 +204,7 @@ export const DraggablePalette: React.FC<DraggablePaletteProps> = ({
   };
 
   return (
-    <div className="flex flex-col rounded-3xl bg-[#FFFDF9]/85 p-4 shadow-sm ring-1 ring-[#161412]/10 lg:h-[670px]">
+    <div className="flex h-full min-h-0 flex-col rounded-3xl bg-[#FFFDF9]/85 p-4 shadow-sm ring-1 ring-[#161412]/10">
       {/* Header */}
       <div className="border-b border-[#161412]/10 pb-3">
         <div className="flex items-center justify-between gap-2">

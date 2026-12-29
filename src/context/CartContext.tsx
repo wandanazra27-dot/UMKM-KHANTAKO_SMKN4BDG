@@ -1,5 +1,5 @@
 import React, { createContext, useContext, useEffect, useMemo, useState } from 'react';
-import { MENU_ITEMS, PROMO_CODES, type ComboPackage, type PromoCode } from '../data/menuData';
+import { MENU_ITEMS, type ComboPackage } from '../data/menuData';
 
 export interface BoxOrderDetails {
   orderLabel: string;
@@ -29,37 +29,90 @@ export interface OrderHistoryEntry {
   createdAt: string;
   branchName: string;
   orderMode: OrderMode;
-  paymentMethod: PaymentMethod;
   total: number;
   items: CartItem[];
 }
 
 export type OrderMode = 'pickup' | 'delivery';
-export type PaymentMethod = 'qris' | 'cash' | 'transfer';
 
 export const KHANTAKO_BRANCHES = [
-  { id: 'gading', name: 'Kab. Bandung (Gading Tutuka)', hours: '15.00 – 22.00 WIB' },
-  { id: 'citylink', name: 'Festival Citylink (Jl. Peta 241)', hours: '10.00 – 22.00 WIB' },
-  { id: 'podomoro', name: 'Cabang Podomoro, Kab. Bandung', hours: '15.00 – 22.00 WIB' },
+  {
+    id: 'gading',
+    name: 'Gading Tutuka (Soreang)',
+    hours: '11.00 – 21.30 WIB',
+    whatsappNumber: '6287821053997',
+    whatsappDisplay: '0878-2105-3997',
+    deliveryZones: [
+      'Gading Tutuka & Cingcin',
+      'Soreang & Sekitar Pemkab',
+      'Katapang & Kopo Soreang',
+      'Cangkuang / Banjaran',
+    ],
+  },
+  {
+    id: 'junti',
+    name: 'Gading Junti Asri (Katapang)',
+    hours: '10.00 – 21.00 WIB',
+    whatsappNumber: '6287821053997',
+    whatsappDisplay: '0878-2105-3997',
+    deliveryZones: [
+      'Gading Junti Asri & Sangkanhurip',
+      'Katapang & Kopo Soreang',
+      'Margahayu & Sayati',
+      'Soreang Sekitar',
+    ],
+  },
+  {
+    id: 'miko',
+    name: 'Miko Mall (Jl. Kopo Raya)',
+    hours: '10.15 – 20.30 WIB',
+    whatsappNumber: '6287821053997',
+    whatsappDisplay: '0878-2105-3997',
+    deliveryZones: [
+      'Miko Mall & Kopo Permai',
+      'Cirangrang & Babakan Ciparay',
+      'Cibaduyut & Taman Kopo Indah',
+      'Margahayu & Holis',
+    ],
+  },
+  {
+    id: 'podomoro',
+    name: 'Cabang Podomoro (Bandung)',
+    hours: '11.00 – 21.00 WIB',
+    whatsappNumber: '6287821053997',
+    whatsappDisplay: '0878-2105-3997',
+    deliveryZones: [
+      'Podomoro Park & Buahbatu',
+      'Bojongsoang & Telkom Univ.',
+      'Dayeuhkolot & Baleendah',
+      'Margahayu & Ciwastra',
+    ],
+  },
+  {
+    id: 'citylink',
+    name: 'Festival Citylink (Jl. Peta 241)',
+    hours: '11.00 – 20.30 WIB',
+    whatsappNumber: '6287821053997',
+    whatsappDisplay: '0878-2105-3997',
+    deliveryZones: [
+      'Jl. Peta & Pasirkoja',
+      'Jamika & Sudirman',
+      'Kopo & Cibaduyut',
+      'Tegalega & Moh. Toha',
+    ],
+  },
 ] as const;
 
 interface CartContextValue {
   items: CartItem[];
   totalItems: number;
   subtotal: number;
-  discount: number;
   total: number;
   estimatedPrepMinutes: number;
   orderMode: OrderMode;
   setOrderMode: (mode: OrderMode) => void;
   selectedBranchId: string;
   setSelectedBranchId: (id: string) => void;
-  paymentMethod: PaymentMethod;
-  setPaymentMethod: (pm: PaymentMethod) => void;
-  appliedPromo: PromoCode | null;
-  promoError: string | null;
-  applyPromoCode: (rawCode: string) => boolean;
-  removePromoCode: () => void;
   splitCount: number;
   setSplitCount: (n: number) => void;
   orderHistory: OrderHistoryEntry[];
@@ -135,9 +188,6 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   const [orderMode, setOrderMode] = useState<OrderMode>('pickup');
   const [selectedBranchId, setSelectedBranchId] = useState<string>(KHANTAKO_BRANCHES[0].id);
-  const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>('qris');
-  const [appliedPromo, setAppliedPromo] = useState<PromoCode | null>(null);
-  const [promoError, setPromoError] = useState<string | null>(null);
   const [splitCount, setSplitCount] = useState<number>(1);
   const [isCheckoutOpen, setIsCheckoutOpen] = useState(false);
   const [isSmartPickOpen, setIsSmartPickOpen] = useState(false);
@@ -178,16 +228,7 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
     [items]
   );
 
-  const discount = useMemo(() => {
-    if (!appliedPromo) return 0;
-    if (subtotal < appliedPromo.minOrder) return 0;
-    if (appliedPromo.type === 'percent') {
-      return Math.round((subtotal * appliedPromo.value) / 100);
-    }
-    return Math.min(appliedPromo.value, subtotal);
-  }, [appliedPromo, subtotal]);
-
-  const total = Math.max(0, subtotal - discount);
+  const total = subtotal;
 
   const estimatedPrepMinutes = useMemo(() => {
     if (items.length === 0) return 0;
@@ -309,30 +350,6 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   const clearCart = () => {
     setItems([]);
-    setAppliedPromo(null);
-    setPromoError(null);
-  };
-
-  const applyPromoCode = (rawCode: string): boolean => {
-    const code = rawCode.trim().toUpperCase();
-    const found = PROMO_CODES.find((p) => p.code === code);
-    if (!found) {
-      setPromoError('Kode promo tidak ditemukan. Coba KHAN10 atau JAJANHEMAT.');
-      return false;
-    }
-    if (subtotal < found.minOrder) {
-      setPromoError(`Minimal belanja Rp ${found.minOrder.toLocaleString('id-ID')} untuk kode ini.`);
-      return false;
-    }
-    setAppliedPromo(found);
-    setPromoError(null);
-    showToast(`Promo ${found.code} aktif!`);
-    return true;
-  };
-
-  const removePromoCode = () => {
-    setAppliedPromo(null);
-    setPromoError(null);
   };
 
   const saveOrderToHistory = (orderCode: string) => {
@@ -345,7 +362,6 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
       createdAt: now.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }) + ' WIB',
       branchName: branch.name,
       orderMode,
-      paymentMethod,
       total,
       items: [...items],
     };
@@ -355,7 +371,6 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const reorderFromHistory = (entry: OrderHistoryEntry) => {
     setItems(entry.items);
     setOrderMode(entry.orderMode);
-    setPaymentMethod(entry.paymentMethod);
     showToast(`Pesanan ${entry.orderCode} dimuat kembali ke Nampan!`);
   };
 
@@ -365,19 +380,12 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
         items,
         totalItems,
         subtotal,
-        discount,
         total,
         estimatedPrepMinutes,
         orderMode,
         setOrderMode,
         selectedBranchId,
         setSelectedBranchId,
-        paymentMethod,
-        setPaymentMethod,
-        appliedPromo,
-        promoError,
-        applyPromoCode,
-        removePromoCode,
         splitCount,
         setSplitCount,
         orderHistory,

@@ -5,7 +5,7 @@ import { MENU_ITEMS, formatRupiah } from '../data/menuData';
 import { useCart } from '../context/CartContext';
 
 type BudgetOption = 'hemat' | 'sedang' | 'rame';
-type MoodOption = 'gurih' | 'lumer' | 'pedas' | 'manis';
+type MoodOption = 'lumer' | 'gurih' | 'pedas' | 'dimsum' | 'bakar' | 'manis';
 
 export const SmartPickModal: React.FC = () => {
   const { isSmartPickOpen, setIsSmartPickOpen, addItem, showToast } = useCart();
@@ -13,64 +13,230 @@ export const SmartPickModal: React.FC = () => {
   const [mood, setMood] = useState<MoodOption>('lumer');
 
   const recommendation = useMemo(() => {
-    const picks: { menuId: string; variantId: string; reason: string }[] = [];
+    const picks: { menuId: string; variantId: string; reason: string; note?: string }[] = [];
 
-    if (mood === 'pedas') {
+    if (mood === 'dimsum') {
       if (budget === 'hemat') {
-        picks.push({ menuId: 'topokki', variantId: 'topo-odeng', reason: 'Pedas gurih pas di kantong!' });
+        picks.push({
+          menuId: 'dimsum',
+          variantId: 'dim-mix',
+          reason: '4 pcs dimsum kukus hangat + Chilli Oil wangi!',
+          note: 'Saus Dimsum + Chilli Oil',
+        });
       } else if (budget === 'sedang') {
-        picks.push({ menuId: 'topokki', variantId: 'topo-moza', reason: 'Kuah gochujang + odeng + moza lumer.' });
-        picks.push({ menuId: 'corndog', variantId: 'corn-full', reason: 'Pendamping renyah penyeimbang pedas.' });
+        picks.push({
+          menuId: 'dimsum',
+          variantId: 'dim-mix',
+          reason: 'Dimsum Mix 4 Pcs padat daging.',
+          note: 'Saus Dimsum + Chilli Oil',
+        });
+        picks.push({
+          menuId: 'takoyaki',
+          variantId: 'tako-6',
+          reason: 'Pasangan gurih hangat dari pan.',
+        });
       } else {
-        picks.push({ menuId: 'topokki', variantId: 'topo-moza', reason: 'Wajib ada buat pecinta pedas Korea.' });
-        picks.push({ menuId: 'takoyaki', variantId: 'tako-15', reason: 'Porsi rame isi 15 paling hemat!' });
-        picks.push({ menuId: 'corndog', variantId: 'corn-sosis', reason: 'Sosis + moza makin puas.' });
+        picks.push({
+          menuId: 'dimsum',
+          variantId: 'dim-seafood',
+          reason: 'Varian Siomay Seafood premium 4 pcs.',
+          note: 'Saus Dimsum + Chilli Oil',
+        });
+        picks.push({
+          menuId: 'dimsum',
+          variantId: 'dim-kulit-tahu',
+          reason: 'Siomay Kulit Tahu lembut buat sharing.',
+          note: 'Saus Dimsum + Chilli Oil',
+        });
+        picks.push({
+          menuId: 'takoyaki',
+          variantId: 'tako-10',
+          reason: 'Biar makin komplit & kenyang bareng!',
+        });
+      }
+    } else if (mood === 'bakar') {
+      if (budget === 'hemat') {
+        picks.push({
+          menuId: 'sosis-bakar',
+          variantId: 'sosis-jumbo',
+          reason: 'Sosis jumbo juicy aroma bakaran cuma 15K!',
+        });
+      } else if (budget === 'sedang') {
+        picks.push({
+          menuId: 'sosis-bakar',
+          variantId: 'sosis-jumbo',
+          reason: 'Wangi smoky, saus tomat + mayo + pedas.',
+        });
+        picks.push({
+          menuId: 'dimsum',
+          variantId: 'dim-mix',
+          reason: 'Pendamping kukus lembut + Chilli Oil.',
+          note: 'Saus Dimsum + Chilli Oil',
+        });
+      } else {
+        picks.push({
+          menuId: 'sosis-bakar',
+          variantId: 'sosis-jumbo',
+          reason: 'Sosis bakar jumbo favorit nongkrong.',
+        });
+        picks.push({
+          menuId: 'takoyaki',
+          variantId: 'tako-15',
+          reason: 'Porsi isi 15 paling puas buat rame-rame.',
+        });
+        picks.push({
+          menuId: 'mac-n-cheese',
+          variantId: 'mac-moza',
+          reason: 'Tambahan creamy keju lumer.',
+        });
+      }
+    } else if (mood === 'pedas') {
+      if (budget === 'hemat') {
+        picks.push({
+          menuId: 'topokki',
+          variantId: 'topo-odeng',
+          reason: 'Pedas gurih gochujang pas di kantong!',
+        });
+      } else if (budget === 'sedang') {
+        picks.push({
+          menuId: 'topokki',
+          variantId: 'topo-odeng',
+          reason: 'Kuah gochujang pekat + odeng lembut.',
+        });
+        picks.push({
+          menuId: 'dimsum',
+          variantId: 'dim-mix',
+          reason: 'Dimsum kukus cocol Extra Chilli Oil pedas!',
+          note: 'Extra Chilli Oil (+2K)',
+        });
+      } else {
+        picks.push({
+          menuId: 'topokki',
+          variantId: 'topo-moza',
+          reason: 'Wajib ada buat pecinta pedas Korea.',
+        });
+        picks.push({
+          menuId: 'dimsum',
+          variantId: 'dim-mix',
+          reason: 'Dimsum + Chilli Oil makin nampol.',
+          note: 'Extra Chilli Oil (+2K)',
+        });
+        picks.push({
+          menuId: 'corndog',
+          variantId: 'corn-sosis',
+          reason: 'Sosis + moza penyeimbang pedas.',
+        });
       }
     } else if (mood === 'lumer') {
       if (budget === 'hemat') {
-        picks.push({ menuId: 'corndog', variantId: 'corn-full', reason: 'Full mozzarella cuma 10K!' });
-        picks.push({ menuId: 'mac-n-cheese', variantId: 'mac-ori', reason: 'Creamy keju hangat cuma 10K.' });
+        picks.push({
+          menuId: 'corndog',
+          variantId: 'corn-full',
+          reason: 'Full mozzarella cuma 10K!',
+        });
+        picks.push({
+          menuId: 'mac-n-cheese',
+          variantId: 'mac-ori',
+          reason: 'Creamy keju hangat cuma 10K.',
+        });
       } else if (budget === 'sedang') {
-        picks.push({ menuId: 'okonomiyaki', variantId: 'okono-moza', reason: 'Tebal, gurih, topping moza melimpah.' });
-        picks.push({ menuId: 'corndog', variantId: 'corn-full', reason: 'Tarikan keju wajib coba.' });
+        picks.push({
+          menuId: 'okonomiyaki',
+          variantId: 'okono-moza',
+          reason: 'Tebal, gurih, topping moza melimpah.',
+        });
+        picks.push({
+          menuId: 'corndog',
+          variantId: 'corn-full',
+          reason: 'Tarikan keju wajib coba.',
+        });
       } else {
-        picks.push({ menuId: 'okonomiyaki', variantId: 'okono-moza', reason: 'Menu sharing paling lumer.' });
-        picks.push({ menuId: 'mac-n-cheese', variantId: 'mac-moza', reason: 'Double keju super creamy.' });
-        picks.push({ menuId: 'corndog', variantId: 'corn-sosis', reason: 'Krispi hangat isi sosis + moza.' });
+        picks.push({
+          menuId: 'okonomiyaki',
+          variantId: 'okono-moza',
+          reason: 'Menu sharing paling lumer.',
+        });
+        picks.push({
+          menuId: 'mac-n-cheese',
+          variantId: 'mac-moza',
+          reason: 'Double keju super creamy.',
+        });
+        picks.push({
+          menuId: 'corndog',
+          variantId: 'corn-sosis',
+          reason: 'Krispi hangat isi sosis + moza.',
+        });
       }
     } else if (mood === 'manis') {
-      picks.push({ menuId: 'bungeoppang', variantId: 'bung-2pcs', reason: '2 pcs kue ikan hangat manis renyah!' });
+      picks.push({
+        menuId: 'bungeoppang',
+        variantId: 'bung-2pcs',
+        reason: '2 pcs kue ikan hangat manis renyah!',
+        note: 'Mix Coklat & Keju',
+      });
       if (budget !== 'hemat') {
-        picks.push({ menuId: 'takoyaki', variantId: 'tako-6', reason: 'Biar ada penyeimbang gurihnya.' });
+        picks.push({
+          menuId: 'takoyaki',
+          variantId: 'tako-6',
+          reason: 'Biar ada penyeimbang gurihnya.',
+        });
       }
       if (budget === 'rame') {
-        picks.push({ menuId: 'corndog', variantId: 'corn-full', reason: 'Cocok ditabur gula halus!' });
+        picks.push({
+          menuId: 'dimsum',
+          variantId: 'dim-mix',
+          reason: 'Tambahan dimsum hangat buat sharing.',
+        });
       }
     } else {
       // gurih
       if (budget === 'hemat') {
-        picks.push({ menuId: 'takoyaki', variantId: 'tako-10', reason: 'Isi 10 paling pas & kenyang.' });
+        picks.push({
+          menuId: 'takoyaki',
+          variantId: 'tako-10',
+          reason: 'Isi 10 paling pas & kenyang.',
+        });
       } else if (budget === 'sedang') {
-        picks.push({ menuId: 'takoyaki', variantId: 'tako-10', reason: 'Signature Khantako!' });
-        picks.push({ menuId: 'okonomiyaki', variantId: 'okono-ori', reason: 'Duet Jepang paling mantap.' });
+        picks.push({
+          menuId: 'takoyaki',
+          variantId: 'tako-10',
+          reason: 'Signature Khantako!',
+        });
+        picks.push({
+          menuId: 'okonomiyaki',
+          variantId: 'okono-ori',
+          reason: 'Duet Jepang paling mantap.',
+        });
       } else {
-        picks.push({ menuId: 'takoyaki', variantId: 'tako-15', reason: 'Isi 15 buat sharing bareng.' });
-        picks.push({ menuId: 'okonomiyaki', variantId: 'okono-moza', reason: 'Gurih + lumer bikin nagih.' });
-        picks.push({ menuId: 'bungeoppang', variantId: 'bung-2pcs', reason: 'Dessert manis penutup nongkrong.' });
+        picks.push({
+          menuId: 'takoyaki',
+          variantId: 'tako-15',
+          reason: 'Isi 15 buat sharing bareng.',
+        });
+        picks.push({
+          menuId: 'okonomiyaki',
+          variantId: 'okono-moza',
+          reason: 'Gurih + lumer bikin nagih.',
+        });
+        picks.push({
+          menuId: 'sosis-bakar',
+          variantId: 'sosis-jumbo',
+          reason: 'Sosis bakar jumbo pelengkap nongkrong.',
+        });
       }
     }
 
     return picks.map((p) => {
       const menu = MENU_ITEMS.find((m) => m.id === p.menuId)!;
       const variant = menu.variants.find((v) => v.id === p.variantId) ?? menu.variants[0];
-      return { menu, variant, reason: p.reason };
+      return { menu, variant, reason: p.reason, note: p.note };
     });
   }, [budget, mood]);
 
   const totalPrice = recommendation.reduce((sum, r) => sum + r.variant.price, 0);
 
   const addAllRecommendations = () => {
-    recommendation.forEach((r) => addItem(r.menu.id, r.variant.id, 1));
+    recommendation.forEach((r) => addItem(r.menu.id, r.variant.id, 1, r.note));
     showToast('Semua rekomendasi masuk ke Nampan!');
     setIsSmartPickOpen(false);
     const el = document.getElementById('rakit-jajan');
@@ -146,16 +312,18 @@ export const SmartPickModal: React.FC = () => {
               </div>
             </div>
 
-            {/* Step 2: Mood */}
+            {/* Step 2: Mood (All 8 Khantako Menus Covered including Dimsum & Sosis Bakar!) */}
             <div className="mt-4">
               <p className="text-[11px] font-bold tracking-widest text-[#E9DEC9]/60 uppercase">
                 2. Lagi Pengin Rasa Apa?
               </p>
-              <div className="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-4">
+              <div className="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-3">
                 {[
                   { id: 'lumer' as const, label: 'Keju Lumer' },
                   { id: 'gurih' as const, label: 'Gurih Jepang' },
                   { id: 'pedas' as const, label: 'Pedas Korea' },
+                  { id: 'dimsum' as const, label: 'Dimsum & Kukus' },
+                  { id: 'bakar' as const, label: 'Bakar & Smoky' },
                   { id: 'manis' as const, label: 'Manis Hangat' },
                 ].map((opt) => (
                   <button

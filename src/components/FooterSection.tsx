@@ -1,9 +1,10 @@
-import React, { useState } from 'react';
-import { motion } from 'framer-motion';
+import React, { useRef, useState } from 'react';
+import { motion, useScroll, useSpring, useTransform } from 'framer-motion';
 import {
   ArrowUp,
   ArrowUpRight,
   AtSign,
+  Building2,
   ChevronDown,
   Clock,
   ExternalLink,
@@ -11,7 +12,7 @@ import {
   MapPin,
   MessageCircle,
   Navigation,
-  Sparkles,
+  Phone,
   Store,
 } from 'lucide-react';
 import { KHANTAKO_INFO } from '../data/menuData';
@@ -20,20 +21,24 @@ import { KhantakoLogo } from './KhantakoLogo';
 
 const BRANCHES = [
   {
-    id: 'kab-bandung',
+    id: 'gading',
     name: 'Kab. Bandung (Gading Tutuka)',
     area: 'Gading Tutuka, Kabupaten Bandung, Jawa Barat',
     hours: 'Setiap Hari • 15.00 – 22.00 WIB',
-    note: 'Makan di tempat • Bawa pulang • Pesan antar',
+    note: 'Makan di tempat • Bawa pulang • Delivery sekitar',
+    whatsappNumber: '6287821053997',
+    whatsappDisplay: '0878-2105-3997',
     mapQuery: 'Khantako+Takoyaki+Kabupaten+Bandung+Jawa+Barat',
     mapsLink: 'https://www.google.com/maps/search/Khantako+Takoyaki+Kabupaten+Bandung+Jawa+Barat',
   },
   {
-    id: 'festival-citylink',
+    id: 'citylink',
     name: 'Festival Citylink',
     area: 'Jl. Peta No. 241, Kota Bandung, Jawa Barat',
     hours: 'Setiap Hari • 10.00 – 22.00 WIB',
     note: 'Outlet Mall • Booth Resmi Khantako',
+    whatsappNumber: '6287821053998',
+    whatsappDisplay: '0878-2105-3998',
     mapQuery: 'Khantako+Takoyaki+Festival+Citylink+Jl.+Peta+No.241+Bandung',
     mapsLink: 'https://www.google.com/maps/search/Khantako+Takoyaki+Festival+Citylink+Jl.+Peta+No.241+Bandung',
   },
@@ -42,7 +47,9 @@ const BRANCHES = [
     name: 'Cabang Podomoro',
     area: 'Podomoro, Kabupaten Bandung, Jawa Barat',
     hours: 'Setiap Hari • 15.00 – 22.00 WIB',
-    note: 'Pick-up di Booth & GoFood',
+    note: 'Pick-up di Booth & Delivery sekitar',
+    whatsappNumber: '6287821053999',
+    whatsappDisplay: '0878-2105-3999',
     mapQuery: 'Khantako+Takoyaki+Podomoro+Kabupaten+Bandung+Jawa+Barat',
     mapsLink: 'https://www.google.com/maps/search/Khantako+Takoyaki+Podomoro+Bandung+Jawa+Barat',
   },
@@ -54,25 +61,36 @@ const FAQ_ITEMS = [
     a: 'Ya, 100% bahan yang digunakan (sosis, beef, gurita, dimsum ayam/seafood, saus & keju mozzarella) menggunakan bahan halal dan dimasak dadakan.',
   },
   {
-    q: 'Bisa bayar pakai QRIS atau pesan dulu tanpa antre?',
-    a: 'Bisa banget! Rakit pesanan di web → pilih cabang & metode pembayaran (QRIS / Tunai / Transfer) → kirim format WA. Kamu langsung dapat kode antrean #KTK untuk ambil hangat di booth.',
+    q: 'Apakah di website ini ada pembayaran online? Bagaimana cara bayarnya?',
+    a: 'Tidak ada pembayaran online di web. Seluruh harga yang tampil adalah harga asli lapak (tanpa mark-up aplikasi ojol). Fitur Split Bill hanya sebagai estimasi patungan—pembayaran tetap dilakukan langsung di kasir atau saat serah terima.',
   },
   {
-    q: 'Bisa request saus dipisah atau tidak pedas?',
-    a: 'Bisa! Di bagian Rakit Nampan maupun catatan Checkout, kamu bebas pilih Saus Lengkap (Tomat + Mayo + Pedas), Tidak Pedas, Extra Pedas, atau Saus Dipisah.',
+    q: 'Bisa bebas mix isian, request saus dipisah, atau delivery?',
+    a: 'Bisa banget! Di Rakit Nampan kamu bebas mix isian dan saus secara visual (Tomat, Mayo, Pedas, Chilli Oil, atau dipisah). Tersedia juga opsi Delivery untuk area sekitar cabang (ongkir dikonfirmasi penjual via WA).',
   },
   {
-    q: 'Melayani pesanan jumlah banyak untuk acara / ulang tahun / rapat?',
-    a: 'Melayani! Untuk pesanan paket rame-rame atau event sekolah/kampus di area Bandung, bisa langsung klik tombol Pesan WhatsApp dan pilih jadwal ambilnya.',
+    q: 'Bisa pesan untuk acara ulang tahun, sekolah, atau sewa tenant booth?',
+    a: 'Bisa! Kamu bisa pilih perkiraan jumlah tamu di bagian Event & Ulang Tahun di atas, atau langsung klik tombol Pesan Sewa Tenant untuk acara sekolah, ulang tahun, arisan, maupun bazar.',
   },
 ];
 
 export const FooterSection: React.FC = () => {
-  const { setIsCheckoutOpen, setIsSmartPickOpen } = useCart();
-  const [activeBranchIdx, setActiveBranchIdx] = useState(0);
+  const { selectedBranchId, setSelectedBranchId, setIsCheckoutOpen, setIsSmartPickOpen } =
+    useCart();
   const [openFaqIdx, setOpenFaqIdx] = useState<number | null>(0);
+  const bannerRef = useRef<HTMLDivElement>(null);
 
-  const branch = BRANCHES[activeBranchIdx];
+  // Opposing horizontal scroll-parallax on the giant PANAS | LUMER split banner!
+  const { scrollYProgress: bannerProgress } = useScroll({
+    target: bannerRef,
+    offset: ['start end', 'end start'],
+  });
+  const smoothBanner = useSpring(bannerProgress, { stiffness: 65, damping: 22 });
+  const panasX = useTransform(smoothBanner, [0, 1], [-48, 32]);
+  const lumerX = useTransform(smoothBanner, [0, 1], [48, -32]);
+  const splitImgScale = useTransform(smoothBanner, [0, 1], [1.04, 1.2]);
+
+  const branch = BRANCHES.find((b) => b.id === selectedBranchId) ?? BRANCHES[0];
 
   const scrollToTop = () => {
     window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -80,54 +98,64 @@ export const FooterSection: React.FC = () => {
 
   return (
     <footer className="bg-[#FFFDF9]">
-      {/* 50/50 SPLIT VISUAL BANNER (PANAS | LUMER) */}
-      <div className="grid grid-cols-1 md:grid-cols-2">
+      {/* 50/50 SPLIT VISUAL BANNER (PANAS | LUMER) WITH OPPOSING SCROLL PARALLAX */}
+      <div ref={bannerRef} className="grid grid-cols-1 md:grid-cols-2">
         <div className="group relative flex h-[300px] items-center justify-center overflow-hidden bg-[#161412] sm:h-[380px]">
-          <img
+          <motion.img
+            style={{ scale: splitImgScale }}
             src="/images/kitchen-banner.jpg"
             alt="Panas dari Pan"
-            className="absolute inset-0 h-full w-full object-cover opacity-60 transition-transform duration-700 group-hover:scale-105"
+            className="absolute inset-0 h-full w-full object-cover opacity-60 will-change-transform"
           />
           <div className="absolute inset-0 bg-[#161412]/40" />
-          <div className="relative z-10 text-center">
+          <motion.div style={{ x: panasX }} className="relative z-10 text-center will-change-transform">
             <span className="font-mono-receipt text-xs font-bold tracking-[0.3em] text-[#F7BE38] uppercase">
               FRESHLY GRILLED
             </span>
-            <h3 className="font-display mt-1 text-6xl tracking-wider text-[#FFFDF9] sm:text-8xl">
+            <h3 className="font-brand mt-1 text-6xl tracking-wider text-[#FFFDF9] sm:text-8xl">
               PANAS
             </h3>
-          </div>
+          </motion.div>
         </div>
 
         <div className="group relative flex h-[300px] items-center justify-center overflow-hidden bg-[#161412] sm:h-[380px]">
-          <img
+          <motion.img
+            style={{ scale: splitImgScale }}
             src="/images/cheese-pull.jpg"
             alt="Keju Mozzarella Lumer"
-            className="absolute inset-0 h-full w-full object-cover opacity-65 transition-transform duration-700 group-hover:scale-105"
+            className="absolute inset-0 h-full w-full object-cover opacity-65 will-change-transform"
           />
           <div className="absolute inset-0 bg-[#161412]/40" />
-          <div className="relative z-10 text-center">
+          <motion.div style={{ x: lumerX }} className="relative z-10 text-center will-change-transform">
             <span className="font-mono-receipt text-xs font-bold tracking-[0.3em] text-[#EAA221] uppercase">
               SIGNATURE MOZZARELLA
             </span>
-            <h3 className="font-display mt-1 text-6xl tracking-wider text-[#FFFDF9] sm:text-8xl">
+            <h3 className="font-brand mt-1 text-6xl tracking-wider text-[#FFFDF9] sm:text-8xl">
               LUMER
             </h3>
-          </div>
+          </motion.div>
         </div>
       </div>
 
-      {/* GIANT MIXED FILLED + OUTLINED KINETIC MARQUEE */}
+      {/* INFORMATIVE KINETIC MARQUEE (BRANCH HOURS, HALAL & EVENT INFO) */}
       <div className="overflow-hidden border-y border-[#161412]/10 bg-[#F6EFE2] py-5">
         <div className="animate-marquee-slow flex items-center gap-10">
-          {[0, 1, 2, 3].map((i) => (
+          {[0, 1].map((i) => (
             <div key={i} className="flex shrink-0 items-center gap-10">
-              <span className="font-display text-5xl text-[#161412] uppercase sm:text-7xl">
-                DIMASAK DADAKAN
+              <span className="font-display text-4xl text-[#161412] uppercase sm:text-6xl">
+                CITYLINK 10.00–22.00
               </span>
               <span className="text-3xl text-[#C92A2A]">✦</span>
-              <span className="font-display text-stroke-crimson text-5xl italic uppercase sm:text-7xl">
-                KHANTAKO STREET FOOD
+              <span className="font-display text-stroke-crimson text-4xl italic uppercase sm:text-6xl">
+                GADING TUTUKA &amp; PODOMORO 15.00–22.00
+              </span>
+              <span className="text-3xl text-[#EAA221]">✦</span>
+              <span className="font-display text-4xl text-[#161412] uppercase sm:text-6xl">
+                100% HALAL • MULAI 10K
+              </span>
+              <span className="text-3xl text-[#C92A2A]">✦</span>
+              <span className="font-display text-stroke-crimson text-4xl italic uppercase sm:text-6xl">
+                TERIMA EVENT &amp; SEWA BOOTH
               </span>
               <span className="text-3xl text-[#EAA221]">✦</span>
             </div>
@@ -136,7 +164,7 @@ export const FooterSection: React.FC = () => {
       </div>
 
       {/* FULL-BLEED EDGE-TO-EDGE EDITORIAL BENTO FOOTER + INTERACTIVE GOOGLE MAPS */}
-      <div className="relative overflow-hidden bg-[#161412] pt-14 pb-8 text-[#FFFDF9]">
+      <div id="lokasi-booth" className="relative overflow-hidden bg-[#161412] pt-14 pb-8 text-[#FFFDF9]">
         {/* Subtle Seigaiha Japanese wave texture & warm corner glow */}
         <svg
           aria-hidden="true"
@@ -182,46 +210,57 @@ export const FooterSection: React.FC = () => {
                 </div>
 
                 <h2 className="font-display mt-5 text-4xl leading-[0.95] uppercase sm:text-5xl">
-                  YUK JAJAN HANGAT DI <span className="text-[#F7BE38]">KHANTAKO.</span>
+                  MAMPIR HANGAT KE <span className="text-[#F7BE38]">KHANTAKO.</span>
                 </h2>
 
                 <p className="mt-3 text-sm leading-relaxed text-[#FFFDF9]/85">
-                  Takoyaki, Okonomiyaki Mozarella, Topokki, Corndog, Mac n Cheese &amp; Bungeoppang
-                  — dimasak dadakan, pesan lewat web biar sampai booth langsung ambil tanpa antre!
+                  Cabang aktif sekarang: <strong>{branch.name}</strong> ({branch.hours}). Pilih
+                  cabang di peta sebelah kanan untuk langsung terhubung ke nomor WA-nya.
                 </p>
               </div>
 
-              {/* Action Buttons */}
-              <div className="mt-6 space-y-3">
-                <div className="flex flex-wrap gap-2.5">
+              {/* Action Buttons: Pesan WhatsApp (PO) & Pesan Sewa Tenant */}
+              <div className="mt-6 space-y-2.5">
+                <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
                   <button
                     type="button"
                     onClick={() => setIsCheckoutOpen(true)}
-                    className="inline-flex flex-1 items-center justify-center gap-2 rounded-full bg-[#161412] px-5 py-3 text-xs font-extrabold tracking-wider text-[#F7BE38] uppercase shadow-lg transition hover:bg-[#EAA221] hover:text-[#161412]"
+                    className="inline-flex items-center justify-center gap-2 rounded-full bg-[#161412] px-4 py-3 text-xs font-extrabold tracking-wider text-[#F7BE38] uppercase shadow-lg transition hover:bg-[#EAA221] hover:text-[#161412]"
                   >
-                    <MessageCircle className="h-4 w-4" />
-                    Pesan WhatsApp
+                    <MessageCircle className="h-4 w-4 shrink-0" />
+                    Pesan WhatsApp (PO)
                   </button>
-                  <button
-                    type="button"
-                    onClick={() => setIsSmartPickOpen(true)}
-                    className="inline-flex items-center justify-center gap-1.5 rounded-full border border-white/30 bg-white/10 px-4 py-3 text-xs font-extrabold tracking-wider text-white uppercase backdrop-blur-sm transition hover:bg-white hover:text-[#C92A2A]"
+                  <a
+                    href={`https://wa.me/${branch.whatsappNumber}?text=${encodeURIComponent(
+                      `Halo *KHANTAKO* (${branch.name})! Saya ingin menanyakan informasi *Sewa Tenant / Booth Live Cooking* untuk acara kami. Boleh minta detail paket & syaratnya? Terima kasih!`
+                    )}`}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="inline-flex items-center justify-center gap-2 rounded-full border border-white/35 bg-white/15 px-4 py-3 text-xs font-extrabold tracking-wider text-white uppercase backdrop-blur-sm transition hover:bg-white hover:text-[#C92A2A]"
                   >
-                    <Sparkles className="h-3.5 w-3.5" />
-                    Smart Pick
-                  </button>
+                    <Building2 className="h-4 w-4 shrink-0" />
+                    Pesan Sewa Tenant
+                  </a>
                 </div>
 
-                {/* Direct Contact Pills */}
-                <div className="grid grid-cols-1 gap-2 pt-2 text-xs sm:grid-cols-2">
+                <button
+                  type="button"
+                  onClick={() => setIsSmartPickOpen(true)}
+                  className="inline-flex w-full items-center justify-center gap-1.5 rounded-full border border-white/25 bg-[#161412]/25 px-4 py-2.5 text-[11px] font-bold tracking-wider text-[#FFFDF9] uppercase transition hover:bg-[#161412]/50"
+                >
+                  Masih Bingung Pilih Menu? Bantu Pilihkan →
+                </button>
+
+                {/* Direct Contact Pills (Active Branch Phone + Official IG) */}
+                <div className="grid grid-cols-1 gap-2 pt-1 text-xs sm:grid-cols-2">
                   <a
-                    href={`https://wa.me/${KHANTAKO_INFO.whatsappNumber}`}
+                    href={`https://wa.me/${branch.whatsappNumber}`}
                     target="_blank"
                     rel="noreferrer"
                     className="flex items-center gap-2 rounded-xl bg-[#161412]/35 px-3 py-2.5 font-semibold text-[#FFFDF9] ring-1 ring-white/15 transition hover:bg-[#161412]/60"
                   >
-                    <MessageCircle className="h-4 w-4 shrink-0 text-[#F7BE38]" />
-                    <span className="truncate">{KHANTAKO_INFO.whatsappDisplay}</span>
+                    <Phone className="h-4 w-4 shrink-0 text-[#F7BE38]" />
+                    <span className="truncate">{branch.whatsappDisplay}</span>
                   </a>
                   <a
                     href="https://www.instagram.com/khantako_takoyaki/"
@@ -250,18 +289,17 @@ export const FooterSection: React.FC = () => {
                   </h3>
                 </div>
 
-                {/* Branch Switcher Pills */}
+                {/* Branch Switcher Pills (Globally Synced with Navbar, Tray & Event!) */}
                 <div className="flex flex-wrap gap-1.5">
-                  {BRANCHES.map((b, idx) => (
+                  {BRANCHES.map((b) => (
                     <button
                       key={b.id}
                       type="button"
-                      onClick={() => setActiveBranchIdx(idx)}
-                      className={`rounded-full px-3 py-1.5 text-[11px] font-bold transition ${
-                        idx === activeBranchIdx
-                          ? 'bg-[#EAA221] text-[#161412] shadow-md'
-                          : 'bg-white/5 text-[#E9DEC9]/75 ring-1 ring-white/10 hover:text-white'
-                      }`}
+                      onClick={() => setSelectedBranchId(b.id)}
+                      className={`rounded-full px-3 py-1.5 text-[11px] font-bold transition ${b.id === branch.id
+                        ? 'bg-[#EAA221] text-[#161412] shadow-md'
+                        : 'bg-white/5 text-[#E9DEC9]/75 ring-1 ring-white/10 hover:text-white'
+                        }`}
                     >
                       {b.name}
                     </button>
@@ -310,10 +348,14 @@ export const FooterSection: React.FC = () => {
                   <p className="mt-1 text-xs font-semibold text-[#FFFDF9]">{branch.hours}</p>
                 </div>
                 <div className="rounded-2xl bg-white/[0.04] p-3 ring-1 ring-white/10">
-                  <p className="font-mono-receipt text-[10px] font-bold text-emerald-400 uppercase">
-                    Info Layanan
+                  <p className="flex items-center gap-1 font-mono-receipt text-[10px] font-bold text-emerald-400 uppercase">
+                    <Phone className="h-3 w-3" />
+                    WA Cabang
                   </p>
-                  <p className="mt-1 text-xs font-semibold text-[#FFFDF9]">{branch.note}</p>
+                  <p className="mt-1 font-mono-receipt text-xs font-bold text-[#FFFDF9]">
+                    {branch.whatsappDisplay}
+                  </p>
+                  <p className="mt-0.5 text-[10px] text-[#E9DEC9]/70">{branch.note}</p>
                 </div>
               </div>
             </div>
@@ -329,7 +371,7 @@ export const FooterSection: React.FC = () => {
                 </h4>
               </div>
               <span className="hidden font-mono-receipt text-[10px] font-bold tracking-widest text-[#E9DEC9]/55 uppercase sm:inline">
-                HALAL • QRIS • PRE-ORDER
+                HALAL • BAYAR DI KASIR • SEWA TENANT
               </span>
             </div>
 
@@ -348,9 +390,8 @@ export const FooterSection: React.FC = () => {
                     >
                       <span>{item.q}</span>
                       <ChevronDown
-                        className={`h-4 w-4 shrink-0 text-[#EAA221] transition-transform duration-300 ${
-                          isOpen ? 'rotate-180' : ''
-                        }`}
+                        className={`h-4 w-4 shrink-0 text-[#EAA221] transition-transform duration-300 ${isOpen ? 'rotate-180' : ''
+                          }`}
                       />
                     </button>
                     {isOpen && (
@@ -370,7 +411,7 @@ export const FooterSection: React.FC = () => {
               <a href="#beranda" className="hover:text-[#F7BE38]">
                 Beranda
               </a>
-              <a href="#meja-mutar" className="hover:text-[#F7BE38]">
+              <a href="#signature" className="hover:text-[#F7BE38]">
                 Menu Signature
               </a>
               <a href="#rakit-jajan" className="hover:text-[#F7BE38]">
@@ -381,6 +422,9 @@ export const FooterSection: React.FC = () => {
               </a>
               <a href="#paket" className="hover:text-[#F7BE38]">
                 Paket Hemat
+              </a>
+              <a href="#paket-acara" className="hover:text-[#F7BE38]">
+                Paket Acara
               </a>
               <a href="#galeri" className="hover:text-[#F7BE38]">
                 Galeri

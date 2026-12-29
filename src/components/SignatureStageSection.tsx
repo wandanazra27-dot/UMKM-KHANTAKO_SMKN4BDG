@@ -1,0 +1,680 @@
+import React, { useEffect, useRef, useState } from 'react';
+import {
+  AnimatePresence,
+  motion,
+  useAnimationFrame,
+  useMotionValue,
+  useMotionValueEvent,
+  useScroll,
+  useSpring,
+  useTransform,
+} from 'framer-motion';
+import {
+  ArrowDown,
+  ArrowLeft,
+  ArrowRight,
+  ChevronDown,
+  Clock,
+  Droplets,
+  Flame,
+  Layers,
+} from 'lucide-react';
+import { MENU_ITEMS, formatK, formatRupiah } from '../data/menuData';
+import { KhantakoLogo } from './KhantakoLogo';
+import { HeroOrnaments } from './HeroOrnaments';
+
+interface SignatureStageSectionProps {
+  externalDishIndex?: number | null;
+}
+
+const FLAVOR_KEYS = [
+  { key: 'gurih' as const, label: 'Gurih' },
+  { key: 'lumer' as const, label: 'Lumer' },
+  { key: 'pedas' as const, label: 'Pedas' },
+  { key: 'renyah' as const, label: 'Renyah' },
+];
+
+export const SignatureStageSection: React.FC<SignatureStageSectionProps> = ({
+  externalDishIndex,
+}) => {
+  const trackRef = useRef<HTMLDivElement>(null);
+
+  const [isZoomedByScroll, setIsZoomedByScroll] = useState(false);
+  const [isAutoCyclingZoomed, setIsAutoCyclingZoomed] = useState(true);
+
+  const [activeIndex, setActiveIndex] = useState(0);
+  const [inspectedDishId, setInspectedDishId] = useState<string | null>(null);
+  const [burstTick, setBurstTick] = useState(0);
+
+  const [isDesktop, setIsDesktop] = useState(true);
+  useEffect(() => {
+    const mq = window.matchMedia('(min-width: 1024px)');
+    const update = () => setIsDesktop(mq.matches);
+    update();
+    mq.addEventListener('change', update);
+    return () => mq.removeEventListener('change', update);
+  }, []);
+
+  // GPU-only MotionValues for silky 60fps rotation (ZERO React re-renders per frame!)
+  const rawRotation = useMotionValue(0);
+  const smoothRotation = useSpring(rawRotation, {
+    stiffness: 65,
+    damping: 22,
+    mass: 0.45,
+    restDelta: 0.01,
+  });
+  const counterRotation = useTransform(smoothRotation, (r) => -r);
+
+  // Balanced 265vh sticky scroll runway — smooth, unhurried, super comfortable to scroll!
+  const { scrollYProgress } = useScroll({
+    target: trackRef,
+    offset: ['start start', 'end end'],
+  });
+
+  const smoothScroll = useSpring(scrollYProgress, {
+    stiffness: 48,
+    damping: 24,
+    mass: 0.45,
+    restDelta: 0.0005,
+  });
+
+  useMotionValueEvent(smoothScroll, 'change', (latest) => {
+    const zoomed = latest >= 0.44;
+    setIsZoomedByScroll((prev) => (prev === zoomed ? prev : zoomed));
+  });
+
+  const tableScale = useTransform(
+    smoothScroll,
+    [0, 0.14, 0.64, 1],
+    [1, 1, isDesktop ? 1.72 : 1.38, isDesktop ? 1.72 : 1.38]
+  );
+  const tableX = useTransform(
+    smoothScroll,
+    [0, 0.14, 0.64, 1],
+    ['0vw', '0vw', isDesktop ? '30vw' : '0vw', isDesktop ? '30vw' : '0vw']
+  );
+  const tableY = useTransform(
+    smoothScroll,
+    [0, 0.14, 0.64, 1],
+    ['0vh', '0vh', isDesktop ? '22vh' : '30vh', isDesktop ? '22vh' : '30vh']
+  );
+
+  const centerLogoOpacity = useTransform(smoothScroll, [0, 0.14, 0.34], [1, 1, 0]);
+  const scrollCueOpacity = useTransform(smoothScroll, [0, 0.16], [1, 0]);
+  const leftPanelOpacity = useTransform(smoothScroll, [0, 0.44, 0.66], [0, 0, 1]);
+  const leftPanelX = useTransform(smoothScroll, [0.44, 0.66], [-32, 0]);
+
+  const stepAngle = 360 / MENU_ITEMS.length;
+  const targetSlotOffset = isDesktop ? -65 : 0;
+
+  useAnimationFrame((_, delta) => {
+    if (!isZoomedByScroll) {
+      const clampedDt = Math.min(delta, 50) / 1000;
+      rawRotation.set(rawRotation.get() + 10 * clampedDt);
+    }
+  });
+
+  useEffect(() => {
+    if (!isZoomedByScroll) return;
+    const desired = targetSlotOffset - activeIndex * stepAngle;
+    const current = rawRotation.get();
+    let diff = (((desired - current) % 360) + 540) % 360 - 180;
+    if (Math.abs(diff) < 0.01) diff = 0;
+    rawRotation.set(current + diff);
+  }, [isZoomedByScroll, activeIndex, stepAngle, targetSlotOffset, rawRotation]);
+
+  useEffect(() => {
+    if (!isZoomedByScroll || !isAutoCyclingZoomed) return;
+    // Give extra reading time when ingredient stickers are popped out, then auto-tuck & keep rotating
+    const delayMs = inspectedDishId ? 7000 : 4500;
+    const timer = window.setTimeout(() => {
+      setInspectedDishId(null);
+      setActiveIndex((prev) => (prev + 1) % MENU_ITEMS.length);
+    }, delayMs);
+    return () => window.clearTimeout(timer);
+  }, [isZoomedByScroll, isAutoCyclingZoomed, activeIndex, inspectedDishId]);
+
+  const scrollToStage = (target: 'table' | 'zoomed') => {
+    if (!trackRef.current) return;
+    const rect = trackRef.current.getBoundingClientRect();
+    const trackTop = window.scrollY + rect.top;
+    const scrollable = trackRef.current.offsetHeight - window.innerHeight;
+    window.scrollTo({
+      top: target === 'table' ? trackTop : trackTop + scrollable * 0.76,
+      behavior: 'smooth',
+    });
+  };
+
+  const selectDish = (idx: number, zoomIn = false) => {
+    const wrapped = (idx + MENU_ITEMS.length) % MENU_ITEMS.length;
+    setActiveIndex(wrapped);
+    setInspectedDishId(null);
+    if (zoomIn && !isZoomedByScroll) {
+      scrollToStage('zoomed');
+    }
+  };
+
+  const handlePlateClick = (idx: number) => {
+    const targetItem = MENU_ITEMS[idx];
+    if (!isZoomedByScroll) {
+      selectDish(idx, true);
+      setInspectedDishId(targetItem.id);
+      setBurstTick((t) => t + 1);
+      return;
+    }
+
+    if (idx === activeIndex) {
+      setInspectedDishId((prev) => {
+        const opening = prev !== targetItem.id;
+        if (opening) {
+          setBurstTick((t) => t + 1);
+        }
+        return opening ? targetItem.id : null;
+      });
+    } else {
+      selectDish(idx, false);
+      setInspectedDishId(targetItem.id);
+      setBurstTick((t) => t + 1);
+    }
+  };
+
+  useEffect(() => {
+    if (externalDishIndex !== null && externalDishIndex !== undefined) {
+      selectDish(externalDishIndex, false);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [externalDishIndex]);
+
+  const dish = MENU_ITEMS[activeIndex];
+  const minPrice = dish.variants[0]?.price ?? 10000;
+  const maxPrice = dish.variants[dish.variants.length - 1]?.price ?? minPrice;
+  const priceLabel =
+    minPrice === maxPrice
+      ? formatRupiah(minPrice)
+      : `${formatRupiah(minPrice)} – ${formatRupiah(maxPrice)}`;
+
+  const scrollToTrayBuilder = () => {
+    const el = document.getElementById('rakit-jajan');
+    if (el) el.scrollIntoView({ behavior: 'smooth' });
+  };
+
+  return (
+    <section id="signature" className="relative bg-[#1B0C0B] text-[#FFFDF9]">
+      {/* STICKY SCROLL PARALLAX TRACK (265vh — Golden Sweet Spot!) */}
+      <div ref={trackRef} className="relative h-[265vh]">
+        <div className="sticky top-0 flex h-screen flex-col justify-between overflow-hidden pt-20">
+          {/* Warm KHANTAKO Crimson-Amber Spotlight Backdrop */}
+          <div
+            className="pointer-events-none absolute inset-0"
+            style={{
+              background:
+                'radial-gradient(circle at 52% 50%, rgba(178, 34, 34, 0.56) 0%, rgba(96, 18, 22, 0.88) 46%, #1B0C0B 88%)',
+            }}
+          />
+
+          {/* Authentic KHANTAKO Japanese-Korean Ornaments */}
+          <div className="pointer-events-none absolute inset-0">
+            <HeroOrnaments dimmed={false} hideSideText={isZoomedByScroll} />
+          </div>
+
+          {/* Subtle oversized calligraphy watermark when zoomed */}
+          <motion.span
+            style={{ opacity: leftPanelOpacity }}
+            aria-hidden="true"
+            className="font-brand pointer-events-none absolute top-1/2 left-8 -z-0 -translate-y-1/2 select-none text-[160px] leading-none text-[#F7BE38]/[0.055] lg:text-[210px]"
+          >
+            {dish.origin === 'KOREA' ? '맛있다' : 'たこ焼'}
+          </motion.span>
+
+          {/* MAIN INTERACTIVE STAGE VIEWPORT */}
+          <div className="relative z-10 mx-auto flex w-full max-w-[1440px] flex-1 flex-col justify-center px-5 sm:px-10 lg:px-16">
+            <div className="relative flex h-full w-full items-center justify-center">
+              {/* ========================================================= */}
+              {/* LEFT PRINTED MENU CARD (HIGH-CONTRAST, SYMMETRICAL!)      */}
+              {/* ========================================================= */}
+              <motion.div
+                style={{
+                  opacity: leftPanelOpacity,
+                  x: leftPanelX,
+                }}
+                className={`relative z-30 mr-auto w-full max-w-[495px] transition-all ${
+                  isZoomedByScroll ? 'pointer-events-auto' : 'pointer-events-none'
+                }`}
+              >
+                <div className="relative overflow-hidden rounded-[28px] border-2 border-[#161412] bg-[#FFF9F0] p-5 text-[#161412] shadow-[0_28px_70px_rgba(0,0,0,0.55),8px_8px_0px_#EAA221] sm:p-6">
+                  {/* Top warm accent bar */}
+                  <div
+                    aria-hidden="true"
+                    className="pointer-events-none absolute top-0 right-0 left-0 h-1.5 bg-gradient-to-r from-[#C92A2A] via-[#EAA221] to-[#C92A2A]"
+                  />
+
+                  <AnimatePresence mode="wait">
+                    <motion.div
+                      key={dish.id}
+                      initial={{ opacity: 0, y: 12 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      exit={{ opacity: 0, y: -10 }}
+                      transition={{ duration: 0.25 }}
+                    >
+                      {/* 1. Meta Strip */}
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <div className="flex items-center gap-2">
+                          <span className="rounded-md bg-[#161412] px-2.5 py-0.5 font-mono-receipt text-[10px] font-extrabold text-[#F7BE38]">
+                            {dish.code}
+                          </span>
+                          <span className="font-mono-receipt text-[11px] font-extrabold tracking-[0.18em] text-[#9A2121] uppercase">
+                            {dish.origin}
+                          </span>
+                          {dish.isBestSeller && (
+                            <span className="inline-flex items-center gap-1 rounded-full bg-[#C92A2A] px-2.5 py-0.5 font-mono-receipt text-[9px] font-extrabold text-white">
+                              <Flame className="h-2.5 w-2.5 fill-current" />
+                              FAVORIT
+                            </span>
+                          )}
+                        </div>
+                        <span className="inline-flex items-center gap-1 rounded-full border border-[#161412]/15 bg-[#F6EFE2] px-2.5 py-0.5 font-mono-receipt text-[11px] font-bold text-[#161412]/75">
+                          <Clock className="h-3 w-3 text-[#C92A2A]" />
+                          ~{dish.prepMinutes} menit
+                        </span>
+                      </div>
+
+                      {/* 2. Full-Width Title + Balanced Price Row (Zero Overflow for Long Names!) */}
+                      <div className="mt-3">
+                        <h2 className="font-brand text-[26px] leading-tight text-[#161412] uppercase sm:text-[31px]">
+                          {dish.name}
+                        </h2>
+                        <div className="mt-1.5 flex flex-wrap items-center gap-2">
+                          <span className="inline-flex items-center rounded-lg bg-[#C92A2A]/10 px-2.5 py-0.5 font-mono-receipt text-base font-black text-[#C92A2A]">
+                            {priceLabel}
+                          </span>
+                          <span className="font-mono-receipt text-[10px] font-bold tracking-wider text-[#161412]/55 uppercase">
+                            • Harga asli lapak
+                          </span>
+                        </div>
+                      </div>
+
+                      {/* Short 1-line Flavor Summary */}
+                      <p className="mt-2 text-[13px] leading-snug font-medium text-[#4A372B]">
+                        {dish.tastingNote}
+                      </p>
+
+                      {/* 3. Spacious 2x2 Taste Profile (Instant Dot Meter — Symmetrical!) */}
+                      <div className="mt-3.5 grid grid-cols-2 gap-x-6 gap-y-2 rounded-2xl border border-[#161412]/12 bg-[#F6EFE2] px-4 py-2.5">
+                        {FLAVOR_KEYS.map((f) => {
+                          const score = dish.flavorProfile[f.key];
+                          return (
+                            <div key={f.key} className="flex items-center justify-between gap-2">
+                              <span className="text-xs font-extrabold text-[#161412]/80">
+                                {f.label}
+                              </span>
+                              <div
+                                className="flex items-center gap-1"
+                                aria-label={`${f.label} ${score} dari 5`}
+                              >
+                                {[1, 2, 3, 4, 5].map((dot) => (
+                                  <span
+                                    key={dot}
+                                    className={`h-2 w-2 rounded-full transition-colors ${
+                                      dot <= score ? 'bg-[#C92A2A]' : 'bg-[#161412]/15'
+                                    }`}
+                                  />
+                                ))}
+                              </div>
+                            </div>
+                          );
+                        })}
+                      </div>
+
+                      {/* 4. Clean Non-Repetitive Ingredients & Sauce Spec (Fixed-Width Aligned Labels!) */}
+                      <div className="mt-3 space-y-2.5 rounded-2xl border border-[#161412]/12 bg-white px-4 py-3">
+                        <div className="flex items-start gap-3">
+                          <span className="mt-0.5 inline-flex w-[74px] shrink-0 items-center justify-center gap-1 rounded-md bg-[#EAA221]/25 py-0.5 text-[10px] font-extrabold text-[#161412] uppercase">
+                            <Layers className="h-3 w-3 text-[#C92A2A]" />
+                            Bahan
+                          </span>
+                          <p className="flex-1 text-xs leading-relaxed text-[#2C211B]">
+                            {dish.filling}
+                          </p>
+                        </div>
+
+                        <div className="flex items-start gap-3 border-t border-dashed border-[#161412]/12 pt-2.5">
+                          <span className="mt-0.5 inline-flex w-[74px] shrink-0 items-center justify-center gap-1 rounded-md bg-[#C92A2A]/12 py-0.5 text-[10px] font-extrabold text-[#9A2121] uppercase">
+                            <Droplets className="h-3 w-3 text-[#C92A2A]" />
+                            Saus
+                          </span>
+                          <p className="flex-1 text-xs leading-relaxed text-[#2C211B]">
+                            {dish.sauce}
+                          </p>
+                        </div>
+                      </div>
+
+                      {/* 5. Compact Available Variants Info + Direct Jump to Rakit Nampan */}
+                      <div className="mt-3.5 flex flex-wrap items-center justify-between gap-2.5">
+                        <div className="flex flex-wrap items-center gap-1.5">
+                          {dish.variants.map((v) => (
+                            <span
+                              key={v.id}
+                              className="rounded-lg border border-[#161412]/15 bg-[#F6EFE2] px-2.5 py-1 font-mono-receipt text-[11px] font-bold text-[#161412]"
+                            >
+                              {v.label} · {formatK(v.price)}
+                            </span>
+                          ))}
+                        </div>
+
+                        <button
+                          type="button"
+                          onClick={scrollToTrayBuilder}
+                          className="inline-flex items-center gap-1.5 rounded-full border-2 border-[#161412] bg-[#EAA221] px-4 py-2 text-[11px] font-extrabold tracking-wider text-[#161412] uppercase shadow-[3px_3px_0px_#161412] transition hover:bg-[#F7BE38] active:translate-y-[1px]"
+                        >
+                          Rakit di Bawah
+                          <ArrowDown className="h-3.5 w-3.5" />
+                        </button>
+                      </div>
+                    </motion.div>
+                  </AnimatePresence>
+
+                  {/* 7. Bottom Dish Switcher Controls */}
+                  <div className="mt-4 flex items-center gap-2 border-t border-[#161412]/12 pt-3">
+                    <button
+                      type="button"
+                      onClick={() => selectDish(activeIndex - 1)}
+                      aria-label="Menu sebelumnya"
+                      className="flex h-8 w-8 items-center justify-center rounded-full border border-[#161412]/25 bg-white text-[#161412] transition hover:border-[#161412] hover:bg-[#161412] hover:text-[#F7BE38]"
+                    >
+                      <ArrowLeft className="h-3.5 w-3.5" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => selectDish(activeIndex + 1)}
+                      aria-label="Menu berikutnya"
+                      className="flex h-8 w-8 items-center justify-center rounded-full border border-[#161412]/25 bg-white text-[#161412] transition hover:border-[#161412] hover:bg-[#161412] hover:text-[#F7BE38]"
+                    >
+                      <ArrowRight className="h-3.5 w-3.5" />
+                    </button>
+
+                    <div className="ml-1 flex items-center gap-1.5">
+                      {MENU_ITEMS.map((m, idx) => (
+                        <button
+                          key={m.id}
+                          type="button"
+                          onClick={() => selectDish(idx)}
+                          aria-label={`Pilih ${m.name}`}
+                          className={`h-2 rounded-full transition-all ${
+                            idx === activeIndex
+                              ? 'w-6 bg-[#C92A2A]'
+                              : 'w-2 bg-[#161412]/20 hover:bg-[#161412]/45'
+                          }`}
+                        />
+                      ))}
+                    </div>
+
+                    <button
+                      type="button"
+                      onClick={() => setIsAutoCyclingZoomed((v) => !v)}
+                      className={`ml-auto rounded-full border px-2.5 py-0.5 font-mono-receipt text-[10px] font-extrabold tracking-wider uppercase transition ${
+                        isAutoCyclingZoomed
+                          ? 'border-[#161412]/15 bg-[#F6EFE2] text-[#161412]/75 hover:border-[#161412] hover:text-[#161412]'
+                          : 'border-[#161412] bg-[#EAA221] text-[#161412] hover:bg-[#F7BE38]'
+                      }`}
+                    >
+                      {isAutoCyclingZoomed ? '● AUTO' : '▶ PUTAR'}
+                    </button>
+                  </div>
+                </div>
+              </motion.div>
+
+              {/* ========================================================= */}
+              {/* PRECISION POINTER ARROW LOCKING ONTO ACTIVE DISH          */}
+              {/* ========================================================= */}
+              <motion.div
+                style={{ opacity: leftPanelOpacity }}
+                className="pointer-events-none absolute top-[50%] left-[41%] z-30 hidden -translate-y-1/2 items-center lg:flex"
+              >
+                <div className="h-[2px] w-10 bg-gradient-to-r from-transparent via-[#EAA221] to-[#F7BE38]" />
+                <motion.div
+                  animate={{ x: [0, 5, 0] }}
+                  transition={{ repeat: Infinity, duration: 1.6, ease: 'easeInOut' }}
+                  className="flex h-8 w-8 items-center justify-center rounded-full bg-[#C92A2A] text-white shadow-[0_0_20px_rgba(247,190,56,0.65)] ring-2 ring-[#F7BE38]"
+                >
+                  <ArrowRight className="h-4 w-4" />
+                </motion.div>
+              </motion.div>
+
+              {/* ========================================================= */}
+              {/* KHANTAKO BAMBOO-RIMMED SCROLL-MORPHING ROUND TABLE        */}
+              {/* ========================================================= */}
+              <motion.div
+                style={{
+                  scale: tableScale,
+                  x: tableX,
+                  y: tableY,
+                }}
+                className="pointer-events-auto absolute z-20 flex items-center justify-center will-change-transform"
+              >
+                <div className="pointer-events-none absolute h-[340px] w-[340px] rounded-full bg-[#EAA221]/14 blur-3xl sm:h-[520px] sm:w-[520px]" />
+
+                <motion.div
+                  style={{ rotate: smoothRotation }}
+                  className="parchment-texture relative h-[300px] w-[300px] rounded-full border-[8px] border-[#8B5A2B] shadow-[0_34px_95px_rgba(0,0,0,0.68),inset_0_4px_24px_rgba(22,20,18,0.18)] ring-4 ring-[#C92A2A]/70 will-change-transform sm:h-[460px] sm:w-[460px] lg:h-[520px] lg:w-[520px]"
+                >
+                  <div className="pointer-events-none absolute inset-2.5 rounded-full border-2 border-[#C92A2A]/40" />
+                  <div className="pointer-events-none absolute inset-4 rounded-full border border-dashed border-[#EAA221]/65" />
+
+                  <div className="pointer-events-none absolute inset-0 flex items-center justify-center opacity-[0.12] mix-blend-multiply">
+                    <KhantakoLogo className="h-44 w-auto grayscale contrast-125 sm:h-56" />
+                  </div>
+
+                  <svg
+                    viewBox="0 0 400 400"
+                    className="pointer-events-none absolute inset-0 h-full w-full opacity-55"
+                  >
+                    <defs>
+                      <path
+                        id="khantakoRoundSeal"
+                        d="M 200, 200 m -104, 0 a 104,104 0 1,1 208,0 a 104,104 0 1,1 -208,0"
+                      />
+                    </defs>
+                    <text
+                      fill="#7A241A"
+                      fontSize="9.5"
+                      fontWeight="800"
+                      letterSpacing="3.4"
+                      fontFamily="JetBrains Mono, monospace"
+                    >
+                      <textPath href="#khantakoRoundSeal">
+                        KHANTAKO BANDUNG • TAKOYAKI • OKONOMIYAKI • TOPOKKI • DIMSUM •
+                      </textPath>
+                    </text>
+                  </svg>
+
+                  {/* ALL 8 AUTHENTIC DISHES ORBITING AROUND THE TABLE */}
+                  {MENU_ITEMS.map((item, idx) => {
+                    const rad = ((-90 + idx * stepAngle) * Math.PI) / 180;
+                    const radiusPct = 38;
+                    const xPct = 50 + radiusPct * Math.cos(rad);
+                    const yPct = 50 + radiusPct * Math.sin(rad);
+                    const isFocused = isZoomedByScroll && idx === activeIndex;
+                    const isExploded = isFocused && inspectedDishId === item.id;
+
+                    const calloutAngles =
+                      item.ingredients.length >= 5
+                        ? [-90, -142, -38, 148, 32]
+                        : [-132, -48, 148, 32];
+                    const calloutRx = isDesktop ? 76 : 52;
+                    const calloutRy = isDesktop ? 66 : 46;
+
+                    return (
+                      <motion.button
+                        key={item.id}
+                        type="button"
+                        onClick={() => handlePlateClick(idx)}
+                        aria-label={`Klik ${item.name} untuk intip bahan`}
+                        style={{ left: `${xPct}%`, top: `${yPct}%`, rotate: counterRotation }}
+                        animate={{
+                          scale: isExploded ? 1.2 : isFocused ? 1.16 : 0.92,
+                        }}
+                        whileHover={{ scale: isFocused ? 1.22 : 1.04 }}
+                        whileTap={{ scale: isFocused ? 1.12 : 0.96 }}
+                        transition={{ type: 'spring', stiffness: 180, damping: 20 }}
+                        className={`group absolute -translate-x-1/2 -translate-y-1/2 rounded-full will-change-transform focus:outline-none ${
+                          isFocused ? 'z-40' : 'z-10 hover:z-20'
+                        }`}
+                      >
+                        {/* Tactile Sizzle Ripple Burst on Click */}
+                        {isExploded && (
+                          <motion.span
+                            key={`burst-${item.id}-${burstTick}`}
+                            aria-hidden="true"
+                            initial={{ scale: 0.92, opacity: 0.9 }}
+                            animate={{ scale: 1.52, opacity: 0 }}
+                            transition={{ duration: 0.65, ease: 'easeOut' }}
+                            className="pointer-events-none absolute inset-0 rounded-full border-2 border-[#F7BE38]"
+                          />
+                        )}
+
+                        <div
+                          className={`relative h-[68px] w-[68px] overflow-hidden rounded-full border-[3px] bg-[#241F1B] transition-shadow sm:h-[104px] sm:w-[104px] lg:h-[118px] lg:w-[118px] ${
+                            isExploded
+                              ? 'border-[#FFFDF9] shadow-[0_20px_48px_rgba(0,0,0,0.72),0_0_0_4px_#C92A2A,0_0_0_7px_#F7BE38]'
+                              : isFocused
+                                ? 'border-[#FFFDF9] shadow-[0_18px_40px_rgba(0,0,0,0.6),0_0_0_4px_#EAA221]'
+                                : 'border-[#FFFDF9]/90 shadow-[0_10px_24px_rgba(22,20,18,0.38)]'
+                          }`}
+                        >
+                          <img
+                            src={item.image}
+                            alt={item.name}
+                            className="h-full w-full scale-108 object-cover"
+                          />
+                        </div>
+
+                        {/* RADIAL POP-OUT INGREDIENT & FLAVOR STICKERS ON CLICK (NO POPUP MODAL!) */}
+                        <AnimatePresence>
+                          {isExploded && (
+                            <>
+                              {item.ingredients.map((ing, ingIdx) => {
+                                const deg = calloutAngles[ingIdx % calloutAngles.length];
+                                const a = (deg * Math.PI) / 180;
+                                const tx = Math.cos(a) * calloutRx;
+                                const ty = Math.sin(a) * calloutRy;
+
+                                return (
+                                  <motion.span
+                                    key={ing.label}
+                                    initial={{ x: 0, y: 0, scale: 0.2, opacity: 0 }}
+                                    animate={{
+                                      x: tx,
+                                      y: [ty, ty - 2.5, ty],
+                                      scale: 1,
+                                      opacity: 1,
+                                    }}
+                                    exit={{ x: 0, y: 0, scale: 0.2, opacity: 0 }}
+                                    transition={{
+                                      x: {
+                                        type: 'spring',
+                                        stiffness: 320,
+                                        damping: 20,
+                                        delay: ingIdx * 0.045,
+                                      },
+                                      scale: {
+                                        type: 'spring',
+                                        stiffness: 340,
+                                        damping: 20,
+                                        delay: ingIdx * 0.045,
+                                      },
+                                      opacity: { duration: 0.2, delay: ingIdx * 0.045 },
+                                      y: {
+                                        repeat: Infinity,
+                                        duration: 2.6 + ingIdx * 0.25,
+                                        ease: 'easeInOut',
+                                        delay: 0.25 + ingIdx * 0.1,
+                                      },
+                                    }}
+                                    className="pointer-events-none absolute top-1/2 left-1/2 z-50 -translate-x-1/2 -translate-y-1/2 whitespace-nowrap rounded-full border border-[#161412] bg-[#FFF9F0] px-1.5 py-0.5 font-mono-receipt text-[6.5px] font-black text-[#161412] shadow-[1.5px_1.5px_0px_#C92A2A] sm:text-[7px]"
+                                  >
+                                    <span className="mr-0.5 inline-block h-1 w-1 rounded-full bg-[#C92A2A] align-middle" />
+                                    {ing.label}
+                                  </motion.span>
+                                );
+                              })}
+
+                              {/* Compact Price & Prep Crown Chip when 4 ingredients leave top crown open */}
+                              {item.ingredients.length < 5 && (
+                                <motion.span
+                                  initial={{ x: 0, y: 0, scale: 0.2, opacity: 0 }}
+                                  animate={{ x: 0, y: -calloutRy, scale: 1, opacity: 1 }}
+                                  exit={{ x: 0, y: 0, scale: 0.2, opacity: 0 }}
+                                  transition={{ type: 'spring', stiffness: 320, damping: 20 }}
+                                  className="pointer-events-none absolute top-1/2 left-1/2 z-50 -translate-x-1/2 -translate-y-1/2 whitespace-nowrap rounded-full border border-[#F7BE38] bg-[#161412] px-2 py-0.5 font-mono-receipt text-[6.5px] font-black text-[#F7BE38] shadow-md sm:text-[7px]"
+                                >
+                                  MULAI {formatRupiah(item.variants[0].price)} · ~{item.prepMinutes} MNT
+                                </motion.span>
+                              )}
+                            </>
+                          )}
+                        </AnimatePresence>
+
+                        {isFocused && (
+                          <span
+                            className={`pointer-events-none absolute -bottom-5 left-1/2 flex -translate-x-1/2 items-center gap-1 whitespace-nowrap rounded-full border border-[#161412] px-2 py-0.5 font-mono-receipt text-[7.5px] font-black shadow transition-colors ${
+                              isExploded
+                                ? 'bg-[#C92A2A] text-[#FFFDF9]'
+                                : 'bg-[#F7BE38] text-[#161412]'
+                            }`}
+                          >
+                            {item.name}
+                            <span className="opacity-70">
+                              {isExploded ? '• TUTUP' : '• KLIK'}
+                            </span>
+                          </span>
+                        )}
+                      </motion.button>
+                    );
+                  })}
+
+                  <motion.div
+                    style={{ opacity: centerLogoOpacity, rotate: counterRotation }}
+                    className="pointer-events-none absolute top-1/2 left-1/2 z-20 flex -translate-x-1/2 -translate-y-1/2 flex-col items-center"
+                  >
+                    <div className="rounded-full border-2 border-[#C92A2A]/40 bg-[#FFFDF9] p-3 shadow-xl">
+                      <KhantakoLogo className="h-12 w-auto sm:h-16" />
+                    </div>
+                  </motion.div>
+                </motion.div>
+              </motion.div>
+
+              <motion.button
+                type="button"
+                style={{ opacity: scrollCueOpacity }}
+                onClick={() => scrollToStage('zoomed')}
+                className="absolute bottom-6 left-1/2 z-30 flex -translate-x-1/2 items-center gap-2 rounded-full border border-[#F7BE38]/40 bg-black/55 px-4 py-1.5 font-mono-receipt text-[10px] font-bold tracking-[0.2em] text-[#F7BE38] uppercase backdrop-blur-md transition hover:bg-[#EAA221] hover:text-[#161412]"
+              >
+                SCROLL KE BAWAH UNTUK ZOOM 8 MENU
+                <ChevronDown className="h-3.5 w-3.5 animate-bounce" />
+              </motion.button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Crisp Sculpted Wave Divider into Buku Panduan (#F6EFE2) */}
+      <svg
+        aria-hidden="true"
+        viewBox="0 0 1440 72"
+        preserveAspectRatio="none"
+        className="pointer-events-none absolute right-0 bottom-0 left-0 z-20 h-10 w-full sm:h-14"
+      >
+        <path
+          d="M0,46 C320,-4 1120,-4 1440,46 L1440,72 L0,72 Z"
+          fill="#F6EFE2"
+        />
+        <path
+          d="M0,46 C320,-4 1120,-4 1440,46"
+          fill="none"
+          stroke="#EAA221"
+          strokeWidth="2.5"
+        />
+      </svg>
+    </section>
+  );
+};

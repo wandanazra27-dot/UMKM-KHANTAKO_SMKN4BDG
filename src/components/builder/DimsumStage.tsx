@@ -155,14 +155,22 @@ export const DimsumStage: React.FC<DimsumStageProps> = ({
                   }
                   className={`group relative flex h-full w-full items-center justify-center rounded-full transition focus:outline-none ${
                     isHovered
-                      ? 'bg-[#F7BE38]/25 ring-2 ring-[#F7BE38]'
-                      : isSelected
-                        ? 'ring-2 ring-[#F7BE38]/90 shadow-[0_0_16px_rgba(247,190,56,0.4)]'
-                        : !token
-                          ? 'border-2 border-dashed border-[#FFF8E8]/45 bg-black/25 hover:border-[#F7BE38]'
-                          : ''
+                      ? 'bg-[#F7BE38]/25'
+                      : !token
+                        ? 'border-2 border-dashed border-[#FFF8E8]/45 bg-black/25 hover:border-[#F7BE38]'
+                        : ''
                   }`}
                 >
+                  {(isSelected || isHovered) && (
+                    <span
+                      aria-hidden="true"
+                      className={`pointer-events-none absolute inset-[6%] z-30 rounded-full border-2 border-[#F7BE38] ${
+                        isSelected
+                          ? 'shadow-[0_0_14px_rgba(247,190,56,0.55)]'
+                          : ''
+                      }`}
+                    />
+                  )}
                   <AnimatePresence mode="wait">
                     {token && imgSrc ? (
                       <motion.img

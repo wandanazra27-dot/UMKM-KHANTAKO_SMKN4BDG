@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { motion, useScroll, useTransform } from 'framer-motion';
+import { motion, useScroll, useSpring, useTransform } from 'framer-motion';
 import { ArrowUpRight, Camera, Check, Flame, Heart, Plus, Sparkles } from 'lucide-react';
 import { COMBO_PACKAGES, MENU_ITEMS, formatRupiah } from '../data/menuData';
 import { useCart } from '../context/CartContext';
@@ -97,6 +97,22 @@ const SHOPPABLE_MOMENTS: ShoppableMoment[] = [
   },
 ];
 
+const DARK_RIBBON_FACTS = [
+  '100% BAHAN HALAL',
+  'MULAI RP 10.000',
+  'DIMASAK DADAKAN 5–10 MENIT',
+  'BEBAS MIX ISIAN & SAUS DIPISAH',
+  'SPLIT BILL OTOMATIS (BAYAR DI KASIR)',
+  'RATING 4.8★ GOFOOD',
+];
+
+const GOLD_RIBBON_FACTS = [
+  '5 CABANG BANDUNG: GADING TUTUKA • GADING JUNTI ASRI',
+  'MIKO MALL KOPO • PODOMORO • FESTIVAL CITYLINK',
+  'TERIMA BOX ACARA & SEWA BOOTH LIVE',
+  '8 MENU JEPANG & KOREA • 20 VARIAN',
+];
+
 export const GallerySection: React.FC = () => {
   const { addItem, addCombo } = useCart();
   const [activeId, setActiveId] = useState(SHOPPABLE_MOMENTS[0].id);
@@ -104,13 +120,14 @@ export const GallerySection: React.FC = () => {
   const [addedMomentId, setAddedMomentId] = useState<string | null>(null);
   const ribbonRef = useRef<HTMLDivElement>(null);
 
-  // Scroll-linked opposing diagonal street-food tape ribbons!
+  // Smooth GPU scroll-linked opposing diagonal info ribbons!
   const { scrollYProgress } = useScroll({
     target: ribbonRef,
     offset: ['start end', 'end start'],
   });
-  const ribbonLeftX = useTransform(scrollYProgress, [0, 1], ['-8%', '12%']);
-  const ribbonRightX = useTransform(scrollYProgress, [0, 1], ['8%', '-12%']);
+  const smoothRibbon = useSpring(scrollYProgress, { stiffness: 70, damping: 24 });
+  const ribbonLeftX = useTransform(smoothRibbon, [0, 1], ['-10%', '10%']);
+  const ribbonRightX = useTransform(smoothRibbon, [0, 1], ['10%', '-10%']);
 
   // Gently auto-cycle gallery panels when not hovered
   useEffect(() => {
@@ -223,37 +240,39 @@ export const GallerySection: React.FC = () => {
           <line x1="30" y1="86" x2="30" y2="98" stroke="#EAA221" strokeWidth="2" />
         </svg>
       </motion.div>
-      {/* CROSSED SCROLL-PARALLAX DIAGONAL STREET-FOOD RIBBONS (Eliminates empty white gap!) */}
+      {/* CROSSED SCROLL-PARALLAX INFORMATIVE STREET-FOOD RIBBONS */}
       <div
         ref={ribbonRef}
         className="relative my-4 flex h-28 items-center justify-center overflow-hidden sm:h-32"
       >
-        {/* Ribbon 1: Dark Charcoal moving right on scroll */}
+        {/* Ribbon 1: Dark Charcoal — Real Practical Info moving right on scroll */}
         <motion.div
           style={{ x: ribbonLeftX, rotate: '-2deg' }}
-          className="absolute flex w-[140%] items-center justify-center gap-8 bg-[#161412] py-2.5 text-[#F7BE38] shadow-lg"
+          className="absolute flex w-[170%] items-center justify-center gap-6 bg-[#161412] py-2.5 text-[#F7BE38] shadow-lg will-change-transform"
         >
-          {Array.from({ length: 8 }).map((_, i) => (
+          {[...DARK_RIBBON_FACTS, ...DARK_RIBBON_FACTS].map((fact, i) => (
             <span
               key={i}
-              className="shrink-0 font-mono-receipt text-xs font-extrabold tracking-[0.26em] uppercase"
+              className="flex shrink-0 items-center gap-6 font-mono-receipt text-[11px] font-extrabold tracking-[0.2em] uppercase"
             >
-              ✦ MOMEN SERU KHANTAKO ✦ @KHANTAKO_TAKOYAKI
+              <span>{fact}</span>
+              <span className="text-[#C92A2A]">✦</span>
             </span>
           ))}
         </motion.div>
 
-        {/* Ribbon 2: Warm Mustard moving left on scroll */}
+        {/* Ribbon 2: Warm Mustard — 3 Branch Hours & Capabilities moving left on scroll */}
         <motion.div
           style={{ x: ribbonRightX, rotate: '2deg' }}
-          className="absolute flex w-[140%] items-center justify-center gap-8 bg-[#EAA221] py-2.5 text-[#161412] shadow-md"
+          className="absolute flex w-[170%] items-center justify-center gap-6 bg-[#EAA221] py-2.5 text-[#161412] shadow-md will-change-transform"
         >
-          {Array.from({ length: 8 }).map((_, i) => (
+          {[...GOLD_RIBBON_FACTS, ...GOLD_RIBBON_FACTS].map((fact, i) => (
             <span
               key={i}
-              className="shrink-0 font-display text-sm tracking-[0.22em] uppercase sm:text-base"
+              className="flex shrink-0 items-center gap-6 font-display text-xs tracking-[0.18em] uppercase sm:text-sm"
             >
-              ★ FRESH FROM THE PAN ★ KAB. BANDUNG &amp; FESTIVAL CITYLINK ★ JAJAN HANGAT
+              <span>{fact}</span>
+              <span className="text-[#C92A2A]">★</span>
             </span>
           ))}
         </motion.div>
@@ -264,14 +283,13 @@ export const GallerySection: React.FC = () => {
           <div>
             <span className="inline-flex items-center gap-1.5 rounded-full bg-[#C92A2A]/10 px-3.5 py-1 font-mono-receipt text-[11px] font-bold tracking-[0.22em] text-[#C92A2A] uppercase">
               <Camera className="h-3.5 w-3.5" />
-              MOMEN PELANGGAN &amp; SHOPPABLE GALLERY
+              SUASANA BOOTH &amp; REELS
             </span>
             <h2 className="font-display mt-2 text-4xl text-[#161412] uppercase sm:text-6xl">
               MOMEN SERU DI <span className="text-[#C92A2A]">KHANTAKO</span>
             </h2>
-            <p className="mt-2 max-w-xl text-sm text-[#161412]/70">
-              Lihat suasana jajan bareng teman, aksi food blogger, dan dapur panas Khantako —
-              tertarik sama menu di fotonya? Langsung klik <strong>Pesan Menu Ini</strong>!
+            <p className="mt-2 max-w-lg text-sm text-[#161412]/70">
+              Intip suasana booth dan tarikan keju aslinya—klik foto untuk langsung pesan menu di dalamnya.
             </p>
           </div>
 
@@ -295,162 +313,159 @@ export const GallerySection: React.FC = () => {
           <span className="pointer-events-none absolute bottom-0 left-0 h-8 w-8 rounded-bl-2xl border-b-2 border-l-2 border-[#EAA221]/70" />
           <span className="pointer-events-none absolute right-0 bottom-0 h-8 w-8 rounded-br-2xl border-r-2 border-b-2 border-[#C92A2A]/50" />
 
-        <div
-          onMouseEnter={() => setIsHovering(true)}
-          onMouseLeave={() => setIsHovering(false)}
-          className="flex h-[620px] flex-col gap-3 sm:h-[500px] md:flex-row"
-        >
-          {SHOPPABLE_MOMENTS.map((moment, idx) => {
-            const isActive = moment.id === activeId;
-            const isAdded = addedMomentId === moment.id;
+          <div
+            onMouseEnter={() => setIsHovering(true)}
+            onMouseLeave={() => setIsHovering(false)}
+            className="flex h-[620px] flex-col gap-3 sm:h-[500px] md:flex-row"
+          >
+            {SHOPPABLE_MOMENTS.map((moment, idx) => {
+              const isActive = moment.id === activeId;
+              const isAdded = addedMomentId === moment.id;
 
-            return (
-              <motion.div
-                key={moment.id}
-                role="button"
-                tabIndex={0}
-                layout
-                onClick={() => setActiveId(moment.id)}
-                onKeyDown={(e) => {
-                  if (e.key === 'Enter' || e.key === ' ') setActiveId(moment.id);
-                }}
-                onMouseEnter={() => setActiveId(moment.id)}
-                transition={{ type: 'spring', stiffness: 240, damping: 26 }}
-                className={`group relative cursor-pointer overflow-hidden rounded-[28px] text-left shadow-xl transition-all ${
-                  isActive ? 'flex-[4.5]' : 'flex-[1]'
-                }`}
-              >
-                <img
-                  src={moment.image}
-                  alt={moment.title}
-                  className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"
-                />
-                <div
-                  className={`absolute inset-0 transition-opacity duration-300 ${
-                    isActive
+              return (
+                <motion.div
+                  key={moment.id}
+                  role="button"
+                  tabIndex={0}
+                  layout
+                  onClick={() => setActiveId(moment.id)}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter' || e.key === ' ') setActiveId(moment.id);
+                  }}
+                  onMouseEnter={() => setActiveId(moment.id)}
+                  transition={{ type: 'spring', stiffness: 240, damping: 26 }}
+                  className={`group relative cursor-pointer overflow-hidden rounded-[28px] text-left shadow-xl transition-all ${isActive ? 'flex-[4.5]' : 'flex-[1]'
+                    }`}
+                >
+                  <img
+                    src={moment.image}
+                    alt={moment.title}
+                    className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"
+                  />
+                  <div
+                    className={`absolute inset-0 transition-opacity duration-300 ${isActive
                       ? 'bg-gradient-to-t from-[#161412]/95 via-[#161412]/35 to-transparent'
                       : 'bg-[#161412]/55 group-hover:bg-[#161412]/35'
-                  }`}
-                />
+                      }`}
+                  />
 
-                {/* Top Number & Location Tag */}
-                <div className="absolute top-4 right-4 left-4 flex items-center justify-between gap-2">
-                  <span className="font-mono-receipt rounded-full bg-[#161412]/80 px-2.5 py-1 text-[11px] font-bold text-[#F7BE38] backdrop-blur-sm">
-                    0{idx + 1}
-                  </span>
-                  {isActive && (
-                    <span className="inline-flex items-center gap-1 rounded-full bg-[#EAA221]/92 px-3 py-1 text-[10px] font-extrabold tracking-wider text-[#161412] uppercase shadow">
-                      <Sparkles className="h-3 w-3" />
-                      {moment.locationNote}
+                  {/* Top Number & Location Tag */}
+                  <div className="absolute top-4 right-4 left-4 flex items-center justify-between gap-2">
+                    <span className="font-mono-receipt rounded-full bg-[#161412]/80 px-2.5 py-1 text-[11px] font-bold text-[#F7BE38] backdrop-blur-sm">
+                      0{idx + 1}
                     </span>
-                  )}
-                </div>
-
-                {/* Live Floating Reels-Style Reaction Bubble + Rising Hearts on Active Card */}
-                {isActive && (
-                  <div className="pointer-events-none absolute top-16 right-4 z-20 hidden flex-col items-end gap-2 sm:flex">
-                    <motion.div
-                      initial={{ opacity: 0, x: 20, scale: 0.85 }}
-                      animate={{ opacity: 1, x: 0, scale: 1, y: [0, -4, 0] }}
-                      transition={{
-                        opacity: { duration: 0.35 },
-                        y: { repeat: Infinity, duration: 2.6, ease: 'easeInOut' },
-                      }}
-                      className="rounded-full bg-[#161412]/80 px-3.5 py-1.5 text-[11px] font-bold text-[#FFFDF9] shadow-lg ring-1 ring-white/20 backdrop-blur-md"
-                    >
-                      {moment.reactionText}
-                    </motion.div>
-
-                    <div className="relative mr-3 h-16 w-8">
-                      {[0, 0.7, 1.4].map((delay, hIdx) => (
-                        <motion.span
-                          key={hIdx}
-                          initial={{ y: 20, opacity: 0, scale: 0.6 }}
-                          animate={{
-                            y: -36,
-                            x: hIdx % 2 === 0 ? -6 : 6,
-                            opacity: [0, 1, 0],
-                            scale: [0.6, 1.1, 0.8],
-                          }}
-                          transition={{
-                            repeat: Infinity,
-                            duration: 2.2,
-                            delay,
-                            ease: 'easeOut',
-                          }}
-                          className="absolute right-0 bottom-0 text-[#C92A2A]"
-                        >
-                          <Heart className="h-4 w-4 fill-current drop-shadow" />
-                        </motion.span>
-                      ))}
-                    </div>
-                  </div>
-                )}
-
-                {/* Expanded Interactive Shoppable Footer */}
-                <div className="absolute right-0 bottom-0 left-0 p-5 text-[#FFFDF9] sm:p-6">
-                  {isActive ? (
-                    <motion.div
-                      initial={{ opacity: 0, y: 12 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      transition={{ duration: 0.28 }}
-                    >
-                      <span className="text-[11px] font-bold tracking-[0.22em] text-[#F7BE38] uppercase">
-                        {moment.tag}
+                    {isActive && (
+                      <span className="inline-flex items-center gap-1 rounded-full bg-[#EAA221]/92 px-3 py-1 text-[10px] font-extrabold tracking-wider text-[#161412] uppercase shadow">
+                        <Sparkles className="h-3 w-3" />
+                        {moment.locationNote}
                       </span>
-                      <h3 className="font-display mt-1 text-2xl leading-none tracking-wide sm:text-4xl">
-                        {moment.title}
-                      </h3>
-                      <p className="mt-2 max-w-lg text-xs leading-relaxed text-[#E9DEC9]/90 sm:text-sm">
-                        {moment.caption}
-                      </p>
+                    )}
+                  </div>
 
-                      {/* Shoppable 1-Click Order Action Bar */}
-                      <div className="mt-4 flex flex-wrap items-center gap-2.5">
-                        <button
-                          type="button"
-                          onClick={(e) => handleOrderMoment(e, moment)}
-                          className={`inline-flex items-center gap-1.5 rounded-full px-4 py-2.5 text-xs font-extrabold tracking-wider uppercase shadow-lg transition active:scale-95 ${
-                            isAdded
+                  {/* Live Floating Reels-Style Reaction Bubble + Rising Hearts on Active Card */}
+                  {isActive && (
+                    <div className="pointer-events-none absolute top-16 right-4 z-20 hidden flex-col items-end gap-2 sm:flex">
+                      <motion.div
+                        initial={{ opacity: 0, x: 20, scale: 0.85 }}
+                        animate={{ opacity: 1, x: 0, scale: 1, y: [0, -4, 0] }}
+                        transition={{
+                          opacity: { duration: 0.35 },
+                          y: { repeat: Infinity, duration: 2.6, ease: 'easeInOut' },
+                        }}
+                        className="rounded-full bg-[#161412]/80 px-3.5 py-1.5 text-[11px] font-bold text-[#FFFDF9] shadow-lg ring-1 ring-white/20 backdrop-blur-md"
+                      >
+                        {moment.reactionText}
+                      </motion.div>
+
+                      <div className="relative mr-3 h-16 w-8">
+                        {[0, 0.7, 1.4].map((delay, hIdx) => (
+                          <motion.span
+                            key={hIdx}
+                            initial={{ y: 20, opacity: 0, scale: 0.6 }}
+                            animate={{
+                              y: -36,
+                              x: hIdx % 2 === 0 ? -6 : 6,
+                              opacity: [0, 1, 0],
+                              scale: [0.6, 1.1, 0.8],
+                            }}
+                            transition={{
+                              repeat: Infinity,
+                              duration: 2.2,
+                              delay,
+                              ease: 'easeOut',
+                            }}
+                            className="absolute right-0 bottom-0 text-[#C92A2A]"
+                          >
+                            <Heart className="h-4 w-4 fill-current drop-shadow" />
+                          </motion.span>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+
+                  {/* Expanded Interactive Shoppable Footer */}
+                  <div className="absolute right-0 bottom-0 left-0 p-5 text-[#FFFDF9] sm:p-6">
+                    {isActive ? (
+                      <motion.div
+                        initial={{ opacity: 0, y: 12 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        transition={{ duration: 0.28 }}
+                      >
+                        <span className="text-[11px] font-bold tracking-[0.22em] text-[#F7BE38] uppercase">
+                          {moment.tag}
+                        </span>
+                        <h3 className="font-display mt-1 text-2xl leading-none tracking-wide sm:text-4xl">
+                          {moment.title}
+                        </h3>
+                        <p className="mt-2 max-w-lg text-xs leading-relaxed text-[#E9DEC9]/90 sm:text-sm">
+                          {moment.caption}
+                        </p>
+
+                        {/* Shoppable 1-Click Order Action Bar */}
+                        <div className="mt-4 flex flex-wrap items-center gap-2.5">
+                          <button
+                            type="button"
+                            onClick={(e) => handleOrderMoment(e, moment)}
+                            className={`inline-flex items-center gap-1.5 rounded-full px-4 py-2.5 text-xs font-extrabold tracking-wider uppercase shadow-lg transition active:scale-95 ${isAdded
                               ? 'bg-emerald-500 text-white'
                               : 'bg-[#EAA221] text-[#161412] hover:bg-[#F7BE38]'
-                          }`}
-                        >
-                          {isAdded ? (
-                            <>
-                              <Check className="h-3.5 w-3.5" />
-                              Masuk Nampan!
-                            </>
-                          ) : (
-                            <>
-                              <Plus className="h-3.5 w-3.5" />
-                              {moment.ctaLabel} • {moment.priceLabel}
-                            </>
-                          )}
-                        </button>
+                              }`}
+                          >
+                            {isAdded ? (
+                              <>
+                                <Check className="h-3.5 w-3.5" />
+                                Masuk Nampan!
+                              </>
+                            ) : (
+                              <>
+                                <Plus className="h-3.5 w-3.5" />
+                                {moment.ctaLabel} • {moment.priceLabel}
+                              </>
+                            )}
+                          </button>
 
-                        <a
-                          href="https://www.instagram.com/khantako_takoyaki/"
-                          target="_blank"
-                          rel="noreferrer"
-                          onClick={(e) => e.stopPropagation()}
-                          className="inline-flex items-center gap-1 rounded-full border border-white/25 bg-[#161412]/60 px-3.5 py-2.5 text-[11px] font-bold text-[#FFFDF9] backdrop-blur-sm transition hover:border-[#EAA221] hover:text-[#F7BE38]"
-                        >
-                          Reels Asli IG
-                          <ArrowUpRight className="h-3.5 w-3.5" />
-                        </a>
-                      </div>
-                    </motion.div>
-                  ) : (
-                    <p className="font-display truncate text-base tracking-wider text-[#FFFDF9]/90 uppercase md:-rotate-90 md:origin-bottom-left md:translate-x-5 md:whitespace-nowrap">
-                      {moment.title}
-                    </p>
-                  )}
-                </div>
-              </motion.div>
-            );
-          })}
-        </div>
+                          <a
+                            href="https://www.instagram.com/khantako_takoyaki/"
+                            target="_blank"
+                            rel="noreferrer"
+                            onClick={(e) => e.stopPropagation()}
+                            className="inline-flex items-center gap-1 rounded-full border border-white/25 bg-[#161412]/60 px-3.5 py-2.5 text-[11px] font-bold text-[#FFFDF9] backdrop-blur-sm transition hover:border-[#EAA221] hover:text-[#F7BE38]"
+                          >
+                            Reels Asli IG
+                            <ArrowUpRight className="h-3.5 w-3.5" />
+                          </a>
+                        </div>
+                      </motion.div>
+                    ) : (
+                      <p className="font-display truncate text-base tracking-wider text-[#FFFDF9]/90 uppercase md:-rotate-90 md:origin-bottom-left md:translate-x-5 md:whitespace-nowrap">
+                        {moment.title}
+                      </p>
+                    )}
+                  </div>
+                </motion.div>
+              );
+            })}
+          </div>
         </div>
       </div>
     </section>
