@@ -7,16 +7,7 @@ import {
   useSpring,
   useTransform,
 } from 'framer-motion';
-import {
-  ArrowDown,
-  ArrowRight,
-  ArrowUpRight,
-  Flame,
-  MapPin,
-  Star,
-  UtensilsCrossed,
-} from 'lucide-react';
-import { MENU_ITEMS, formatK, formatRupiah } from '../data/menuData';
+import { ArrowDown, ArrowRight, Flame, MapPin, Sparkles, Star } from 'lucide-react';
 import { KhantakoLogo } from './KhantakoLogo';
 
 interface WelcomeHeroHeaderProps {
@@ -35,103 +26,97 @@ const NOREN_PANELS = [
   { jp: '旨い', sub: 'LUMER', bg: 'bg-[#B91C1C]', text: 'text-[#FFF9EE]' },
 ];
 
-interface HeroFeatureDish {
-  code: string;
-  dishIdx: number;
-  name: string;
-  origin: string;
-  badge: string;
-  hook: string;
-  price: number;
+interface BrandScene {
+  id: string;
+  num: string;
+  label: string;
+  headline: string;
+  caption: string;
   image: string;
-  thumb: string;
+  leftPolaroid: { image: string; note: string };
+  rightPolaroid: { image: string; note: string };
 }
 
-const HERO_SPOTLIGHTS: HeroFeatureDish[] = [
+const BRAND_SCENES: BrandScene[] = [
   {
-    code: '01',
-    dishIdx: 3,
-    name: 'CORNDOG MOZA',
-    origin: 'KOREA',
-    badge: 'BEST SELLER',
-    hook: 'Krispi renyah, tarikan keju molor panjang.',
-    price: MENU_ITEMS[3].variants[0].price,
+    id: 'pan',
+    num: '01',
+    label: 'Dari Pan Panas',
+    headline: 'DIMASAK DADAKAN, SELALU HANGAT',
+    caption: 'Bukan stok dingin—setiap porsi baru naik ke pan panas begitu pesananmu masuk.',
+    image: '/images/kitchen-banner.jpg',
+    leftPolaroid: {
+      image: '/images/moment-friends.jpg',
+      note: 'Nongkrong Sore • Bandung',
+    },
+    rightPolaroid: {
+      image: '/images/cheese-pull.jpg',
+      note: 'Hangat & Lumer • 10K+',
+    },
+  },
+  {
+    id: 'craft',
+    num: '02',
+    label: 'Osaka × Seoul',
+    headline: 'DUA STREET FOOD, SATU BOOTH',
+    caption: 'Gurih panggang khas Jepang bertemu pedas-lumer street food Korea dengan 100% bahan halal.',
     image: '/images/cheese-pull.jpg',
-    thumb: '/images/corndog.jpg',
+    leftPolaroid: {
+      image: '/images/khantako-hero-scene.jpg',
+      note: 'Suasana Booth Merah',
+    },
+    rightPolaroid: {
+      image: '/images/moment-blogger.jpg',
+      note: 'Favorit Food Reviewer',
+    },
   },
   {
-    code: '02',
-    dishIdx: 0,
-    name: 'TAKOYAKI',
-    origin: 'JEPANG',
-    badge: 'SIGNATURE',
-    hook: 'Tako gurita, keju, beef, atau mix sesuka hati.',
-    price: MENU_ITEMS[0].variants[0].price,
-    image: '/images/takoyaki.jpg',
-    thumb: '/images/takoyaki.jpg',
-  },
-  {
-    code: '03',
-    dishIdx: 1,
-    name: 'OKONOMIYAKI',
-    origin: 'JEPANG',
-    badge: 'PORSI PADAT',
-    hook: 'Martabak Jepang tebal wangi panggang + moza.',
-    price: MENU_ITEMS[1].variants[0].price,
-    image: '/images/okonomiyaki.jpg',
-    thumb: '/images/okonomiyaki.jpg',
-  },
-  {
-    code: '04',
-    dishIdx: 2,
-    name: 'TOPOKKI',
-    origin: 'KOREA',
-    badge: 'PEDAS SEOUL',
-    hook: 'Tteok kenyal kuah gochujang pekat + odeng.',
-    price: MENU_ITEMS[2].variants[0].price,
-    image: '/images/topokki.jpg',
-    thumb: '/images/topokki.jpg',
-  },
-  {
-    code: '05',
-    dishIdx: 6,
-    name: 'DIMSUM 4 PCS',
-    origin: 'DIMSUM',
-    badge: 'CHILLI OIL',
-    hook: 'Kukus hangat padat daging + minyak cabai wangi.',
-    price: MENU_ITEMS[6].variants[0].price,
-    image: '/images/dimsum.jpg',
-    thumb: '/images/dimsum.jpg',
+    id: 'vibe',
+    num: '03',
+    label: '5 Cabang Bandung',
+    headline: 'HARGA ASLI LAPAK, BEBAS MIX',
+    caption: 'Temukan kami di Gading Tutuka, Gading Junti Asri, Miko Mall, Podomoro & Festival Citylink—tanpa biaya aplikasi ojol.',
+    image: '/images/khantako-hero-scene.jpg',
+    leftPolaroid: {
+      image: '/images/kitchen-banner.jpg',
+      note: 'Fresh From The Pan',
+    },
+    rightPolaroid: {
+      image: '/images/moment-friends.jpg',
+      note: 'Serunya Jajan Ramean',
+    },
   },
 ];
 
-const HERO_MARQUEE = [
-  'TAKOYAKI たこ焼 • 15K',
-  'OKONOMIYAKI MOZA • 20K',
-  'TOPOKKI GOCHUJANG • 10K',
-  'CORNDOG MOZZARELLA • 10K',
-  'MAC N CHEESE • 10K',
-  'BUNGEOPPANG 2 PCS • 15K',
-  'DIMSUM CHILLI OIL • 20K',
-  'SOSIS BAKAR JUMBO • 15K',
+const BRAND_TICKER = [
+  'JAPANESE & KOREAN STREET FOOD',
+  'DIMASAK DADAKAN DARI PAN',
+  '100% BAHAN HALAL',
+  'HARGA ASLI LAPAK MULAI RP 10.000',
+  '5 CABANG BANDUNG: GADING TUTUKA • JUNTI ASRI • MIKO MALL • PODOMORO • CITYLINK',
+  'RATING 4.8★ GOFOOD',
 ];
 
 export const WelcomeHeroHeader: React.FC<WelcomeHeroHeaderProps> = ({
   onQuickSelectDish,
 }) => {
+  void onQuickSelectDish;
   const heroRef = useRef<HTMLElement>(null);
-  const [activeIdx, setActiveIdx] = useState(0);
-  const [isHoveringBoard, setIsHoveringBoard] = useState(false);
+  const [sceneIdx, setSceneIdx] = useState(0);
+  const [isHoveringStage, setIsHoveringStage] = useState(false);
 
-  // Subtle 3D tilt parallax on the center food spotlight
+  // Silky 3D cursor parallax across the cinematic opening collage
   const mouseX = useMotionValue(0);
   const mouseY = useMotionValue(0);
-  const smoothX = useSpring(mouseX, { stiffness: 90, damping: 20 });
-  const smoothY = useSpring(mouseY, { stiffness: 90, damping: 20 });
-  const cardRotateY = useTransform(smoothX, [-0.5, 0.5], [-7, 7]);
-  const cardRotateX = useTransform(smoothY, [-0.5, 0.5], [6, -6]);
-  const stampX = useTransform(smoothX, [-0.5, 0.5], [-10, 10]);
-  const stampY = useTransform(smoothY, [-0.5, 0.5], [-8, 8]);
+  const smoothX = useSpring(mouseX, { stiffness: 75, damping: 20 });
+  const smoothY = useSpring(mouseY, { stiffness: 75, damping: 20 });
+
+  const centerRotateY = useTransform(smoothX, [-0.5, 0.5], [-4.5, 4.5]);
+  const centerRotateX = useTransform(smoothY, [-0.5, 0.5], [3.5, -3.5]);
+  const leftPolaroidMouseX = useTransform(smoothX, [-0.5, 0.5], [16, -16]);
+  const leftPolaroidMouseY = useTransform(smoothY, [-0.5, 0.5], [12, -12]);
+  const rightPolaroidMouseX = useTransform(smoothX, [-0.5, 0.5], [-16, 16]);
+  const rightPolaroidMouseY = useTransform(smoothY, [-0.5, 0.5], [-12, 12]);
 
   const handleMouseMove = (e: React.MouseEvent<HTMLElement>) => {
     const rect = e.currentTarget.getBoundingClientRect();
@@ -144,36 +129,33 @@ export const WelcomeHeroHeader: React.FC<WelcomeHeroHeaderProps> = ({
     mouseY.set(0);
   };
 
-  // Gently cycle featured spotlight dish unless user is inspecting a plaque
+  // Smooth auto-story crossfade every 5s unless hovering
   useEffect(() => {
-    if (isHoveringBoard) return;
+    if (isHoveringStage) return;
     const timer = window.setInterval(() => {
-      setActiveIdx((prev) => (prev + 1) % HERO_SPOTLIGHTS.length);
-    }, 4400);
+      setSceneIdx((prev) => (prev + 1) % BRAND_SCENES.length);
+    }, 5200);
     return () => clearInterval(timer);
-  }, [isHoveringBoard]);
+  }, [isHoveringStage]);
 
-  // Scroll parallax into Meja Bundar
+  // Dramatic scroll parallax: Polaroids gently fan outward as you descend into Meja Bundar!
   const { scrollYProgress } = useScroll({
     target: heroRef,
     offset: ['start start', 'end start'],
   });
-  const smoothScroll = useSpring(scrollYProgress, { stiffness: 65, damping: 22 });
-  const mastheadY = useTransform(smoothScroll, [0, 1], [0, -45]);
-  const stageY = useTransform(smoothScroll, [0, 1], [0, -75]);
-  const norenY = useTransform(smoothScroll, [0, 1], [0, -28]);
+  const smoothScroll = useSpring(scrollYProgress, { stiffness: 60, damping: 22 });
+  const mastheadY = useTransform(smoothScroll, [0, 1], [0, -40]);
+  const norenY = useTransform(smoothScroll, [0, 1], [0, -32]);
+  const stageScale = useTransform(smoothScroll, [0, 1], [1, 1.05]);
+  const leftFanX = useTransform(smoothScroll, [0, 1], [0, -64]);
+  const rightFanX = useTransform(smoothScroll, [0, 1], [0, 64]);
 
   const scrollToSection = (id: string) => {
     const el = document.getElementById(id);
     if (el) el.scrollIntoView({ behavior: 'smooth' });
   };
 
-  const handleJumpToDish = (dishIdx: number) => {
-    onQuickSelectDish?.(dishIdx);
-    scrollToSection('signature');
-  };
-
-  const currentDish = HERO_SPOTLIGHTS[activeIdx];
+  const scene = BRAND_SCENES[sceneIdx];
 
   return (
     <section
@@ -183,7 +165,7 @@ export const WelcomeHeroHeader: React.FC<WelcomeHeroHeaderProps> = ({
       onMouseLeave={handleMouseLeave}
       className="relative flex min-h-screen w-full flex-col justify-between overflow-hidden bg-gradient-to-b from-[#FFF9EE] via-[#FBF1DD] to-[#F3E4C6] pt-[74px] text-[#161412]"
     >
-      {/* 1. SUBTLE JAPANESE SEIGAIHA WAVE PAPER TEXTURE */}
+      {/* 1. SUBTLE SEIGAIHA PAPER TEXTURE + WARM GOLDEN AMBIENCE */}
       <svg
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 h-full w-full opacity-[0.06]"
@@ -202,29 +184,62 @@ export const WelcomeHeroHeader: React.FC<WelcomeHeroHeaderProps> = ({
         <rect width="100%" height="100%" fill="url(#brightHeroWave)" />
       </svg>
 
-      {/* Subtle oversized Risograph Japanese-Korean watermark behind poster */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute top-1/3 left-1/2 h-[440px] w-[620px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[#EAA221]/22 blur-3xl"
+      />
+
+      {/* Giant Quiet Risograph Background Calligraphy */}
       <span
         aria-hidden="true"
-        className="font-brand pointer-events-none absolute top-[22%] -left-6 hidden select-none text-[180px] leading-none text-[#C92A2A]/[0.045] xl:block"
+        className="font-brand pointer-events-none absolute top-[20%] left-4 hidden select-none text-[170px] leading-none text-[#C92A2A]/[0.045] xl:block"
       >
         たこ焼
       </span>
       <span
         aria-hidden="true"
-        className="font-brand pointer-events-none absolute right-2 bottom-[14%] hidden select-none text-[160px] leading-none text-[#161412]/[0.04] xl:block"
+        className="font-brand pointer-events-none absolute right-4 bottom-[14%] hidden select-none text-[155px] leading-none text-[#161412]/[0.04] xl:block"
       >
         맛있다
       </span>
 
+      {/* Gently Drifting Sakura Petals */}
+      <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
+        {[
+          { left: '9%', top: '28%', delay: 0, dur: 7.2 },
+          { left: '89%', top: '26%', delay: 1.1, dur: 8.1 },
+          { left: '16%', top: '72%', delay: 0.6, dur: 7.8 },
+          { left: '84%', top: '68%', delay: 1.8, dur: 8.4 },
+        ].map((p, idx) => (
+          <motion.div
+            key={idx}
+            animate={{
+              y: [0, 20, 0],
+              x: [0, idx % 2 === 0 ? 12 : -12, 0],
+              rotate: [0, 50, 0],
+            }}
+            transition={{ repeat: Infinity, duration: p.dur, delay: p.delay, ease: 'easeInOut' }}
+            style={{ left: p.left, top: p.top }}
+            className="absolute hidden opacity-55 lg:block"
+          >
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
+              <path
+                d="M12 2C15 6 20 9 19 15C18 19 14 21 12 22C10 21 6 19 5 15C4 9 9 6 12 2Z"
+                fill="#E88B9C"
+              />
+            </svg>
+          </motion.div>
+        ))}
+      </div>
+
       {/* ================================================================== */}
-      {/* 2. AUTHENTIC SWAYING JAPANESE NOREN STALL CURTAIN (TOP CANOPY)     */}
+      {/* 2. AUTHENTIC SWAYING JAPANESE NOREN STALL CURTAIN                  */}
       {/* ================================================================== */}
       <motion.div
         aria-hidden="true"
         style={{ y: norenY }}
         className="pointer-events-none relative z-20 mx-auto hidden w-full max-w-[1380px] px-6 sm:block"
       >
-        {/* Bamboo Stall Rod */}
         <div className="h-[5px] w-full rounded-full border border-[#161412] bg-gradient-to-r from-[#5A3921] via-[#8B5A2B] to-[#5A3921] shadow-sm" />
         <div className="mx-auto grid max-w-5xl grid-cols-7 gap-2 px-4">
           {NOREN_PANELS.map((panel, idx) => (
@@ -232,7 +247,7 @@ export const WelcomeHeroHeader: React.FC<WelcomeHeroHeaderProps> = ({
               key={panel.sub}
               animate={{
                 rotateX: [0, idx % 2 === 0 ? 7 : -6, 0],
-                skewX: [0, idx % 2 === 0 ? 1.5 : -1.5, 0],
+                skewX: [0, idx % 2 === 0 ? 1.4 : -1.4, 0],
               }}
               transition={{
                 repeat: Infinity,
@@ -240,9 +255,9 @@ export const WelcomeHeroHeader: React.FC<WelcomeHeroHeaderProps> = ({
                 ease: 'easeInOut',
               }}
               style={{ transformOrigin: 'top center' }}
-              className={`flex h-11 flex-col items-center justify-center rounded-b-xl border-x-2 border-b-2 border-[#161412] shadow-[0_6px_12px_rgba(22,20,18,0.14)] ${panel.bg} ${panel.text}`}
+              className={`flex h-10 flex-col items-center justify-center rounded-b-xl border-x-2 border-b-2 border-[#161412] shadow-[0_6px_12px_rgba(22,20,18,0.14)] ${panel.bg} ${panel.text}`}
             >
-              <span className="font-brand text-sm leading-none">{panel.jp}</span>
+              <span className="font-brand text-xs leading-none sm:text-sm">{panel.jp}</span>
               <span className="mt-0.5 font-mono-receipt text-[8px] font-black tracking-[0.2em] opacity-80">
                 {panel.sub}
               </span>
@@ -252,368 +267,279 @@ export const WelcomeHeroHeader: React.FC<WelcomeHeroHeaderProps> = ({
       </motion.div>
 
       {/* ================================================================== */}
-      {/* 3. MONUMENTAL STREET-FOOD POSTER MASTHEAD + 3-PART YATAI STAGE     */}
+      {/* 3. GRAND BRAND MASTHEAD + CINEMATIC STORY COLLAGE (NO MENU DUMP!)  */}
       {/* ================================================================== */}
-      <div className="relative z-20 mx-auto flex w-full max-w-[1380px] flex-1 flex-col justify-center px-4 py-4 sm:px-8 lg:px-10">
-        {/* TOP POSTER MASTHEAD (FULL-WIDTH — ZERO GENERIC LEFT/RIGHT SPLIT!) */}
+      <div className="relative z-20 mx-auto flex w-full max-w-[1320px] flex-1 flex-col items-center justify-center px-4 py-4 sm:px-8">
+        {/* MASTHEAD */}
         <motion.div
           style={{ y: mastheadY }}
           className="flex flex-col items-center text-center will-change-transform"
         >
-          {/* Balanced Top Editorial Meta Bar */}
-          <div className="flex flex-wrap items-center justify-center gap-2 sm:gap-3">
-            <span className="inline-flex items-center gap-1.5 rounded-full border-2 border-[#161412] bg-[#FFFDF9] px-3 py-1 font-mono-receipt text-[10px] font-black tracking-wider text-[#161412] shadow-[2px_2px_0px_#161412]">
+          {/* Clean Single Editorial Ribbon (Zero Overlap!) */}
+          <div className="inline-flex flex-wrap items-center justify-center gap-2 rounded-full border-2 border-[#161412] bg-[#FFFDF9] px-3.5 py-1 text-[10px] font-black tracking-wider text-[#161412] shadow-[3px_3px_0px_#161412] sm:gap-3">
+            <span className="inline-flex items-center gap-1 text-[#C92A2A]">
               <Star className="h-3 w-3 fill-[#EAA221] text-[#C92A2A]" />
               4.8 GOFOOD
             </span>
-            <span className="rounded-full border-2 border-[#161412] bg-[#161412] px-3.5 py-1 font-mono-receipt text-[10px] font-extrabold tracking-[0.2em] text-[#F7BE38] uppercase">
-              JAPANESE &amp; KOREAN STREET FOOD
-            </span>
-            <span className="inline-flex items-center gap-1 rounded-full border-2 border-[#161412] bg-[#FFFDF9] px-3 py-1 font-mono-receipt text-[10px] font-black tracking-wider text-[#C92A2A] shadow-[2px_2px_0px_#161412]">
+            <span className="text-[#161412]/30">•</span>
+            <span>JAPANESE &amp; KOREAN STREET FOOD</span>
+            <span className="hidden text-[#161412]/30 sm:inline">•</span>
+            <span className="hidden items-center gap-1 text-[#9A2121] sm:inline-flex">
               <MapPin className="h-3 w-3" />
-              3 CABANG BANDUNG
+              BANDUNG
             </span>
           </div>
 
-          {/* Sculptural Full-Width KHANTAKO Poster Title + Red Hanko Stamp */}
-          <div className="relative mt-2.5 flex items-center justify-center gap-3">
+          {/* Monumental KHANTAKO Wordmark + Hanko Stamp */}
+          <div className="mt-3 flex items-center justify-center gap-3">
             <h1
               aria-label="KHANTAKO"
               className="flex flex-nowrap items-center justify-center whitespace-nowrap"
             >
-              {TITLE_LETTERS.map((char, idx) => {
-                const isLast = idx === TITLE_LETTERS.length - 1;
-                return (
-                  <motion.span
-                    key={idx}
-                    initial={{ opacity: 0, y: 28, scale: 0.78 }}
-                    animate={{ opacity: 1, y: 0, scale: 1 }}
-                    transition={{
-                      type: 'spring',
-                      stiffness: 240,
-                      damping: 16,
-                      delay: 0.04 + idx * 0.04,
-                    }}
-                    whileHover={{
-                      y: -8,
-                      scale: 1.08,
-                      transition: { type: 'spring', stiffness: 420, damping: 14 },
-                    }}
-                    style={{
-                      textShadow: '3px 3px 0px #EAA221, 6px 6px 0px #161412',
-                      fontSize: 'clamp(2.65rem, 6.2vw, 5.15rem)',
-                    }}
-                    className="font-brand relative inline-block cursor-default leading-none text-[#C92A2A] select-none"
-                  >
-                    {char}
-                    {isLast && (
-                      <motion.span
-                        animate={{ y: [0, -5, 0], rotate: [-6, 6, -6] }}
-                        transition={{ repeat: Infinity, duration: 1.5, ease: 'easeInOut' }}
-                        className="pointer-events-none absolute -top-5 left-1/2 -translate-x-1/2"
-                      >
-                        <Flame className="h-5 w-5 fill-[#EAA221] text-[#C92A2A] sm:h-6 sm:w-6" />
-                      </motion.span>
-                    )}
-                  </motion.span>
-                );
-              })}
+              {TITLE_LETTERS.map((char, idx) => (
+                <motion.span
+                  key={idx}
+                  initial={{ opacity: 0, y: 26, scale: 0.8 }}
+                  animate={{ opacity: 1, y: 0, scale: 1 }}
+                  transition={{
+                    type: 'spring',
+                    stiffness: 230,
+                    damping: 16,
+                    delay: 0.04 + idx * 0.04,
+                  }}
+                  whileHover={{
+                    y: -8,
+                    scale: 1.08,
+                    transition: { type: 'spring', stiffness: 420, damping: 14 },
+                  }}
+                  style={{
+                    textShadow: '3px 3px 0px #EAA221, 6px 6px 0px #161412',
+                    fontSize: 'clamp(2.8rem, 6.4vw, 5.4rem)',
+                  }}
+                  className="font-brand inline-block cursor-default leading-none text-[#C92A2A] select-none"
+                >
+                  {char}
+                </motion.span>
+              ))}
             </h1>
 
-            {/* Authentic Tilted Red Hanko Seal Stamp */}
             <motion.div
               initial={{ scale: 1.5, opacity: 0, rotate: -18 }}
               animate={{ scale: 1, opacity: 1, rotate: -6 }}
-              transition={{ type: 'spring', stiffness: 260, damping: 18, delay: 0.4 }}
-              className="hidden shrink-0 flex-col items-center justify-center rounded-xl border-2 border-[#C92A2A] bg-[#FFFDF9]/90 px-2 py-1 text-center shadow-[2px_2px_0px_#C92A2A] md:flex"
+              transition={{ type: 'spring', stiffness: 260, damping: 18, delay: 0.35 }}
+              className="hidden shrink-0 flex-col items-center justify-center rounded-xl border-2 border-[#C92A2A] bg-[#FFFDF9] px-2 py-1 text-center shadow-[2px_2px_0px_#C92A2A] md:flex"
             >
               <span className="font-brand text-sm leading-none text-[#C92A2A]">味</span>
               <span className="mt-0.5 font-mono-receipt text-[8px] leading-none font-black text-[#C92A2A]">
-                100% HALAL
+                HALAL
               </span>
             </motion.div>
           </div>
+
+          <p className="mt-2.5 max-w-xl text-sm font-semibold text-[#3A2B22] sm:text-base">
+            Hangat dari pan, 100% halal, dan{' '}
+            <strong className="text-[#C92A2A]">harga asli lapak mulai Rp 10.000</strong> — nikmati
+            vibe jajanan Osaka &amp; Seoul di Bandung.
+          </p>
         </motion.div>
 
         {/* ================================================================ */}
-        {/* MAIN 3-PART ASYMMETRIC YATAI POSTER STAGE (NON-PASARAN!)         */}
+        {/* CINEMATIC BRAND COLLAGE STAGE (WIDE STORY WINDOW + 2 POLAROIDS)  */}
         {/* ================================================================ */}
-        <motion.div
-          style={{ y: stageY }}
-          className="mt-5 grid grid-cols-1 items-center gap-5 will-change-transform lg:mt-6 lg:grid-cols-12 lg:gap-6"
+        <div
+          onMouseEnter={() => setIsHoveringStage(true)}
+          onMouseLeave={() => setIsHoveringStage(false)}
+          className="relative mt-5 flex w-full max-w-5xl items-center justify-center py-2"
+          style={{ perspective: '1400px' }}
         >
-          {/* COL 1 (4 Cols): TACTILE STREET-FOOD BOOTH TICKET + CTAs */}
-          <div className="order-2 lg:order-1 lg:col-span-4">
-            <motion.div
-              initial={{ opacity: 0, x: -24 }}
-              animate={{ opacity: 1, x: 0 }}
-              transition={{ duration: 0.55, delay: 0.15 }}
-              whileHover={{ rotate: 0 }}
-              className="relative rounded-[26px] border-2 border-[#161412] bg-[#FFFDF9] p-5 shadow-[7px_7px_0px_#C92A2A] transition-transform lg:-rotate-[1deg]"
-            >
-              {/* Top ticket stub strip */}
-              <div className="flex items-center justify-between border-b-2 border-dashed border-[#161412]/15 pb-3">
-                <div className="flex items-center gap-2">
-                  <KhantakoLogo variant="icon" className="h-8 w-8" />
-                  <span className="font-mono-receipt text-[10px] font-black tracking-[0.18em] text-[#C92A2A] uppercase">
-                    BOOTH TICKET • 2026
-                  </span>
-                </div>
-                <span className="rounded-md bg-[#EAA221]/25 px-2 py-0.5 font-mono-receipt text-[10px] font-black text-[#8A5400]">
-                  HARGA LAPAK
-                </span>
-              </div>
-
-              <p className="mt-3.5 text-base leading-snug font-extrabold text-[#161412] sm:text-lg">
-                Dimasak dadakan dari pan — mulai{' '}
-                <span className="text-[#C92A2A]">Rp 10.000</span>, bebas mix isian &amp; saus.
-              </p>
-
-              {/* Compact 3-Metric Ticket Stub */}
-              <div className="mt-4 grid grid-cols-3 divide-x divide-[#161412]/15 rounded-2xl border border-[#161412]/15 bg-[#F6EFE2] py-2.5 text-center">
-                <div>
-                  <p className="font-display text-2xl leading-none text-[#C92A2A]">8</p>
-                  <p className="mt-0.5 font-mono-receipt text-[9px] font-bold text-[#161412]/70 uppercase">
-                    Menu Utama
-                  </p>
-                </div>
-                <div>
-                  <p className="font-display text-2xl leading-none text-[#161412]">17</p>
-                  <p className="mt-0.5 font-mono-receipt text-[9px] font-bold text-[#161412]/70 uppercase">
-                    Varian Porsi
-                  </p>
-                </div>
-                <div>
-                  <p className="font-display text-2xl leading-none text-[#161412]">3</p>
-                  <p className="mt-0.5 font-mono-receipt text-[9px] font-bold text-[#161412]/70 uppercase">
-                    Cabang BDG
-                  </p>
-                </div>
-              </div>
-
-              {/* Bold Tactile CTAs */}
-              <div className="mt-4 space-y-2.5">
-                <motion.button
-                  type="button"
-                  whileHover={{ scale: 1.02, y: -1 }}
-                  whileTap={{ scale: 0.97 }}
-                  onClick={() => scrollToSection('signature')}
-                  className="flex w-full items-center justify-center gap-2 rounded-full border-2 border-[#161412] bg-[#C92A2A] px-5 py-3 text-xs font-extrabold tracking-wider text-[#FFFDF9] uppercase shadow-[4px_4px_0px_#161412] transition hover:bg-[#161412] hover:text-[#F7BE38]"
-                >
-                  <UtensilsCrossed className="h-4 w-4" />
-                  Putar Meja 8 Menu
-                  <ArrowDown className="h-4 w-4" />
-                </motion.button>
-
-                <motion.button
-                  type="button"
-                  whileHover={{ scale: 1.02, y: -1 }}
-                  whileTap={{ scale: 0.97 }}
-                  onClick={() => scrollToSection('rakit-jajan')}
-                  className="flex w-full items-center justify-center gap-2 rounded-full border-2 border-[#161412] bg-[#EAA221] px-5 py-3 text-xs font-extrabold tracking-wider text-[#161412] uppercase shadow-[4px_4px_0px_#161412] transition hover:bg-[#F7BE38]"
-                >
-                  Rakit Nampan &amp; Patungan
-                  <ArrowRight className="h-4 w-4" />
-                </motion.button>
-              </div>
-            </motion.div>
-          </div>
-
-          {/* COL 2 (4 Cols): INTERACTIVE 3D-TILT HERO FOOD SPOTLIGHT */}
-          <div
-            className="order-1 flex justify-center lg:order-2 lg:col-span-4"
-            style={{ perspective: '1200px' }}
+          {/* LEFT FLOATING TACTILE POLAROID (Desktop) */}
+          <motion.div
+            style={{ x: leftFanX }}
+            className="pointer-events-none absolute -left-2 z-20 hidden lg:block xl:-left-8"
           >
             <motion.div
-              style={{ rotateX: cardRotateX, rotateY: cardRotateY }}
-              onMouseEnter={() => setIsHoveringBoard(true)}
-              onMouseLeave={() => setIsHoveringBoard(false)}
-              className="relative w-full max-w-[360px] will-change-transform"
+              style={{ x: leftPolaroidMouseX, y: leftPolaroidMouseY }}
+              animate={{ rotate: [-6, -4.5, -6] }}
+              transition={{ repeat: Infinity, duration: 5.5, ease: 'easeInOut' }}
+              className="relative w-[190px] rounded-2xl border-2 border-[#161412] bg-[#FFFDF9] p-2 pb-3.5 shadow-[6px_6px_0px_#161412]"
             >
-              {/* Floating Live Price Wax Stamp */}
-              <motion.div
-                style={{ x: stampX, y: stampY }}
-                animate={{ rotate: [-6, -2, -6] }}
-                transition={{ repeat: Infinity, duration: 4, ease: 'easeInOut' }}
-                className="pointer-events-none absolute -top-4 -right-3 z-30 flex h-18 w-18 flex-col items-center justify-center rounded-full border-2 border-[#161412] bg-[#EAA221] text-center shadow-[4px_4px_0px_#161412]"
-              >
-                <span className="font-mono-receipt text-[8px] font-black text-[#161412]/75 uppercase">
-                  MULAI
-                </span>
-                <span className="font-display text-xl leading-none text-[#161412]">
-                  {formatK(currentDish.price)}
-                </span>
-              </motion.div>
-
-              {/* Sculpted Arch Spotlight Frame */}
-              <div
-                role="button"
-                tabIndex={0}
-                onClick={() => handleJumpToDish(currentDish.dishIdx)}
-                onKeyDown={(e) => {
-                  if (e.key === 'Enter' || e.key === ' ') handleJumpToDish(currentDish.dishIdx);
-                }}
-                className="group relative h-[320px] w-full cursor-pointer overflow-hidden rounded-t-[140px] rounded-b-[28px] border-[3px] border-[#161412] bg-[#161412] shadow-[10px_10px_0px_#161412] sm:h-[365px]"
-              >
+              {/* Washi Tape Accent */}
+              <span
+                aria-hidden="true"
+                className="absolute -top-2.5 left-1/2 h-4 w-12 -translate-x-1/2 rotate-3 rounded-xs bg-[#C92A2A]/85 shadow-xs"
+              />
+              <div className="h-[140px] w-full overflow-hidden rounded-xl bg-[#161412]">
                 <AnimatePresence mode="wait">
                   <motion.img
-                    key={currentDish.code}
-                    src={currentDish.image}
-                    alt={currentDish.name}
-                    initial={{ opacity: 0, scale: 1.12 }}
-                    animate={{ opacity: 1, scale: 1.03 }}
-                    exit={{ opacity: 0, scale: 0.98 }}
-                    transition={{ duration: 0.42, ease: [0.22, 1, 0.36, 1] }}
-                    className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 group-hover:scale-110"
+                    key={`left-${scene.id}`}
+                    src={scene.leftPolaroid.image}
+                    alt={scene.leftPolaroid.note}
+                    initial={{ opacity: 0, scale: 1.08 }}
+                    animate={{ opacity: 1, scale: 1 }}
+                    exit={{ opacity: 0 }}
+                    transition={{ duration: 0.4 }}
+                    className="h-full w-full object-cover"
                   />
                 </AnimatePresence>
-
-                <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#161412]/95 via-[#161412]/20 to-transparent" />
-
-                {/* Bottom Dish Info Overlay */}
-                <div className="absolute right-0 bottom-0 left-0 p-5 text-[#FFFDF9]">
-                  <AnimatePresence mode="wait">
-                    <motion.div
-                      key={currentDish.code}
-                      initial={{ opacity: 0, y: 10 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      exit={{ opacity: 0, y: -8 }}
-                      transition={{ duration: 0.25 }}
-                    >
-                      <div className="flex items-center gap-1.5">
-                        <span className="rounded-full bg-[#C92A2A] px-2.5 py-0.5 font-mono-receipt text-[9px] font-black text-white">
-                          {currentDish.badge}
-                        </span>
-                        <span className="rounded-full bg-white/15 px-2 py-0.5 font-mono-receipt text-[9px] font-bold text-[#F7BE38] backdrop-blur-sm">
-                          {currentDish.origin}
-                        </span>
-                      </div>
-                      <div className="mt-1.5 flex items-baseline justify-between gap-2">
-                        <h2 className="font-display text-3xl leading-none tracking-wide uppercase">
-                          {currentDish.name}
-                        </h2>
-                        <span className="inline-flex shrink-0 items-center gap-0.5 font-mono-receipt text-[10px] font-extrabold text-[#F7BE38] group-hover:underline">
-                          Intip
-                          <ArrowUpRight className="h-3.5 w-3.5" />
-                        </span>
-                      </div>
-                      <p className="mt-1 text-xs text-[#E9DEC9]/85">{currentDish.hook}</p>
-                    </motion.div>
-                  </AnimatePresence>
-
-                  {/* Spotlight Progress Indicators */}
-                  <div className="mt-3 flex items-center gap-1.5">
-                    {HERO_SPOTLIGHTS.map((d, idx) => (
-                      <button
-                        key={d.code}
-                        type="button"
-                        aria-label={`Lihat ${d.name}`}
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          setActiveIdx(idx);
-                        }}
-                        className={`h-1.5 rounded-full transition-all ${
-                          idx === activeIdx
-                            ? 'w-7 bg-[#EAA221]'
-                            : 'w-2 bg-white/35 hover:bg-white/70'
-                        }`}
-                      />
-                    ))}
-                  </div>
-                </div>
               </div>
+              <p className="mt-2 text-center font-mono-receipt text-[10px] font-extrabold text-[#161412]">
+                {scene.leftPolaroid.note}
+              </p>
             </motion.div>
-          </div>
+          </motion.div>
 
-          {/* COL 3 (4 Cols): INTERACTIVE OSAKA "KIFUDA" HANGING MENU PLAQUES */}
-          <div
-            onMouseEnter={() => setIsHoveringBoard(true)}
-            onMouseLeave={() => setIsHoveringBoard(false)}
-            className="order-3 lg:col-span-4"
+          {/* CENTER CINEMATIC BRAND WINDOW */}
+          <motion.div
+            style={{
+              rotateX: centerRotateX,
+              rotateY: centerRotateY,
+              scale: stageScale,
+            }}
+            className="relative z-10 w-full max-w-[660px] will-change-transform"
           >
-            <motion.div
-              initial={{ opacity: 0, x: 24 }}
-              animate={{ opacity: 1, x: 0 }}
-              transition={{ duration: 0.55, delay: 0.22 }}
-              className="rounded-[26px] border-2 border-[#161412] bg-[#1B1614] p-4 text-[#FFFDF9] shadow-[7px_7px_0px_#EAA221]"
-            >
-              <div className="mb-3 flex items-center justify-between border-b border-white/12 pb-2.5">
-                <span className="font-mono-receipt text-[10px] font-extrabold tracking-[0.2em] text-[#F7BE38] uppercase">
-                  PAPAN MENU HARI INI
-                </span>
-                <span className="font-mono-receipt text-[9px] font-bold text-[#E9DEC9]/65">
-                  ARAHKAN / KLIK
-                </span>
+            {/* Floating Official Logo Badge Top-Left */}
+            <div className="pointer-events-none absolute -top-4 -left-3 z-30 hidden items-center gap-2 rounded-full border-2 border-[#161412] bg-[#FFFDF9] py-1 pr-3.5 pl-1.5 shadow-[4px_4px_0px_#EAA221] sm:flex">
+              <KhantakoLogo variant="icon" className="h-7 w-7" />
+              <span className="font-mono-receipt text-[10px] font-black text-[#161412]">
+                FRESH FROM THE PAN
+              </span>
+            </div>
+
+            {/* Wide Cinema Frame */}
+            <div className="relative h-[270px] w-full overflow-hidden rounded-[32px] border-[3px] border-[#161412] bg-[#161412] shadow-[10px_10px_0px_#C92A2A] sm:h-[325px]">
+              <AnimatePresence mode="wait">
+                <motion.img
+                  key={scene.id}
+                  src={scene.image}
+                  alt={scene.headline}
+                  initial={{ opacity: 0, scale: 1.09 }}
+                  animate={{ opacity: 1, scale: 1.02 }}
+                  exit={{ opacity: 0, scale: 0.98 }}
+                  transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
+                  className="absolute inset-0 h-full w-full object-cover"
+                />
+              </AnimatePresence>
+
+              {/* Warm Editorial Scrim */}
+              <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#161412]/92 via-[#161412]/28 to-transparent" />
+
+              {/* Top-Right Scene Indicator */}
+              <div className="absolute top-4 right-4 z-20 inline-flex items-center gap-1.5 rounded-full border border-white/25 bg-[#161412]/65 px-3 py-1 font-mono-receipt text-[10px] font-bold text-[#F7BE38] backdrop-blur-md">
+                <Flame className="h-3 w-3 fill-current text-[#EAA221]" />
+                CERITA {scene.num} / 03
               </div>
 
-              <div className="space-y-2">
-                {HERO_SPOTLIGHTS.map((item, idx) => {
-                  const isActive = idx === activeIdx;
-                  return (
-                    <motion.button
-                      key={item.code}
-                      type="button"
-                      onMouseEnter={() => setActiveIdx(idx)}
-                      onFocus={() => setActiveIdx(idx)}
-                      onClick={() => handleJumpToDish(item.dishIdx)}
-                      whileHover={{ x: 4 }}
-                      transition={{ type: 'spring', stiffness: 400, damping: 24 }}
-                      className={`group flex w-full items-center gap-3 rounded-xl border-2 px-3 py-2 text-left transition ${
-                        isActive
-                          ? 'border-[#EAA221] bg-[#FFF9EE] text-[#161412] shadow-[3px_3px_0px_#C92A2A]'
-                          : 'border-white/10 bg-white/[0.05] text-[#FFFDF9] hover:border-white/30'
-                      }`}
-                    >
-                      {/* Hanging Brass Eyelet Dot */}
-                      <span
-                        className={`h-2 w-2 shrink-0 rounded-full ${
-                          isActive ? 'bg-[#C92A2A]' : 'bg-[#EAA221]/50'
-                        }`}
-                      />
-                      <img
-                        src={item.thumb}
-                        alt={item.name}
-                        className="h-9 w-9 shrink-0 rounded-lg border border-[#161412]/25 object-cover"
-                      />
-                      <div className="min-w-0 flex-1">
-                        <div className="flex items-center gap-1.5">
-                          <span
-                            className={`font-mono-receipt text-[9px] font-black ${
-                              isActive ? 'text-[#C92A2A]' : 'text-[#F7BE38]/75'
-                            }`}
-                          >
-                            {item.code}
-                          </span>
-                          <p className="truncate text-xs font-extrabold">{item.name}</p>
-                        </div>
-                        <p
-                          className={`truncate text-[10px] ${
-                            isActive ? 'text-[#161412]/70' : 'text-[#E9DEC9]/60'
-                          }`}
-                        >
-                          {item.badge}
-                        </p>
-                      </div>
-                      <span
-                        className={`shrink-0 font-mono-receipt text-xs font-black ${
-                          isActive ? 'text-[#C92A2A]' : 'text-[#F7BE38]'
+              {/* Bottom Editorial Caption + Interactive 3-Scene Tabs */}
+              <div className="absolute right-0 bottom-0 left-0 z-20 p-5 text-[#FFFDF9] sm:p-6">
+                <AnimatePresence mode="wait">
+                  <motion.div
+                    key={scene.id}
+                    initial={{ opacity: 0, y: 10 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: -8 }}
+                    transition={{ duration: 0.28 }}
+                  >
+                    <h2 className="font-display text-2xl leading-none tracking-wide uppercase sm:text-4xl">
+                      {scene.headline}
+                    </h2>
+                    <p className="mt-1.5 max-w-lg text-xs leading-relaxed text-[#E9DEC9]/90 sm:text-sm">
+                      {scene.caption}
+                    </p>
+                  </motion.div>
+                </AnimatePresence>
+
+                {/* Tactile 3-Chapter Story Switcher (Brand Vibe — NOT Menu List!) */}
+                <div className="mt-3.5 flex flex-wrap items-center gap-2">
+                  {BRAND_SCENES.map((s, idx) => {
+                    const active = idx === sceneIdx;
+                    return (
+                      <button
+                        key={s.id}
+                        type="button"
+                        onClick={() => setSceneIdx(idx)}
+                        className={`rounded-full border px-3 py-1 font-mono-receipt text-[10px] font-extrabold tracking-wider uppercase transition ${
+                          active
+                            ? 'border-[#EAA221] bg-[#EAA221] text-[#161412]'
+                            : 'border-white/25 bg-black/40 text-white/80 backdrop-blur-sm hover:border-white/60 hover:text-white'
                         }`}
                       >
-                        {formatRupiah(item.price)}
-                      </span>
-                    </motion.button>
-                  );
-                })}
+                        {s.num} • {s.label}
+                      </button>
+                    );
+                  })}
+                </div>
               </div>
+            </div>
+          </motion.div>
+
+          {/* RIGHT FLOATING TACTILE POLAROID (Desktop) */}
+          <motion.div
+            style={{ x: rightFanX }}
+            className="pointer-events-none absolute -right-2 z-20 hidden lg:block xl:-right-8"
+          >
+            <motion.div
+              style={{ x: rightPolaroidMouseX, y: rightPolaroidMouseY }}
+              animate={{ rotate: [6, 4.5, 6] }}
+              transition={{ repeat: Infinity, duration: 5.9, ease: 'easeInOut' }}
+              className="relative w-[190px] rounded-2xl border-2 border-[#161412] bg-[#FFFDF9] p-2 pb-3.5 shadow-[6px_6px_0px_#EAA221]"
+            >
+              {/* Washi Tape Accent */}
+              <span
+                aria-hidden="true"
+                className="absolute -top-2.5 left-1/2 h-4 w-12 -translate-x-1/2 -rotate-3 rounded-xs bg-[#EAA221] shadow-xs"
+              />
+              <div className="h-[140px] w-full overflow-hidden rounded-xl bg-[#161412]">
+                <AnimatePresence mode="wait">
+                  <motion.img
+                    key={`right-${scene.id}`}
+                    src={scene.rightPolaroid.image}
+                    alt={scene.rightPolaroid.note}
+                    initial={{ opacity: 0, scale: 1.08 }}
+                    animate={{ opacity: 1, scale: 1 }}
+                    exit={{ opacity: 0 }}
+                    transition={{ duration: 0.4 }}
+                    className="h-full w-full object-cover"
+                  />
+                </AnimatePresence>
+              </div>
+              <p className="mt-2 text-center font-mono-receipt text-[10px] font-extrabold text-[#161412]">
+                {scene.rightPolaroid.note}
+              </p>
             </motion.div>
-          </div>
-        </motion.div>
+          </motion.div>
+        </div>
+
+        {/* CLEAN OPENING CALL-TO-ACTION ROW */}
+        <div className="mt-5 flex flex-wrap items-center justify-center gap-3">
+          <motion.button
+            type="button"
+            whileHover={{ scale: 1.03, y: -2 }}
+            whileTap={{ scale: 0.97 }}
+            onClick={() => scrollToSection('signature')}
+            className="inline-flex items-center gap-2 rounded-full border-2 border-[#161412] bg-[#C92A2A] px-7 py-3 text-xs font-extrabold tracking-wider text-[#FFFDF9] uppercase shadow-[4px_4px_0px_#161412] transition hover:bg-[#161412] hover:text-[#F7BE38]"
+          >
+            <Sparkles className="h-4 w-4" />
+            Jelajahi Meja Menu
+            <ArrowDown className="h-4 w-4" />
+          </motion.button>
+
+          <motion.button
+            type="button"
+            whileHover={{ scale: 1.03, y: -2 }}
+            whileTap={{ scale: 0.97 }}
+            onClick={() => scrollToSection('rakit-jajan')}
+            className="inline-flex items-center gap-2 rounded-full border-2 border-[#161412] bg-[#EAA221] px-6 py-3 text-xs font-extrabold tracking-wider text-[#161412] uppercase shadow-[4px_4px_0px_#161412] transition hover:bg-[#F7BE38]"
+          >
+            Langsung Rakit Nampan
+            <ArrowRight className="h-4 w-4" />
+          </motion.button>
+        </div>
       </div>
 
-      {/* 4. CRISP BOTTOM STREET-FOOD MARQUEE RIBBON */}
-      <div className="relative z-20 mt-4 overflow-hidden border-t-2 border-[#161412] bg-[#C92A2A] py-2.5 text-[#FFFDF9]">
+      {/* 4. CRISP BOTTOM BRAND RIBBON (ZERO MENU LIST — PURE IDENTITY!) */}
+      <div className="relative z-20 mt-2 overflow-hidden border-t-2 border-[#161412] bg-[#C92A2A] py-2.5 text-[#FFFDF9]">
         <div className="animate-marquee-slow flex items-center gap-8 whitespace-nowrap">
-          {[...HERO_MARQUEE, ...HERO_MARQUEE].map((text, idx) => (
+          {[...BRAND_TICKER, ...BRAND_TICKER].map((text, idx) => (
             <span
               key={idx}
               className="flex shrink-0 items-center gap-8 font-mono-receipt text-[11px] font-extrabold tracking-[0.22em] uppercase"

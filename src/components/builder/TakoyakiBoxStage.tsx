@@ -45,7 +45,7 @@ export const TAKOYAKI_BOX_PRESETS: Record<6 | 10 | 15, TakoyakiBoxPreset> = {
       { left: 66.5, top: 57.2, size: 17.2, scaleY: 0.72 },
       { left: 29.8, top: 74.0, size: 18.2, scaleY: 0.74 },
       { left: 52.0, top: 70.9, size: 18.2, scaleY: 0.74 },
-      { left: 73.2, top: 67.6, size: 18.2, scaleY: 0.74 },
+      { left: 73.5, top: 67.5, size: 18.2, scaleY: 0.74 },
     ],
   },
   10: {
@@ -257,8 +257,9 @@ export const TakoyakiBoxStage: React.FC<TakoyakiBoxStageProps> = ({
       style={{
         background:
           'radial-gradient(circle at 50% 35%, rgba(247, 190, 56, 0.22) 0%, rgba(58, 37, 24, 0.96) 52%, #1C120C 100%)',
+        containerType: 'size',
       }}
-      className="relative flex h-full w-full items-center justify-center overflow-hidden p-2"
+      className="relative flex h-full min-h-[320px] w-full items-center justify-center overflow-hidden p-2 lg:min-h-0"
     >
       {/* Subtle warm wooden counter grain lines */}
       <div
@@ -278,7 +279,11 @@ export const TakoyakiBoxStage: React.FC<TakoyakiBoxStageProps> = ({
 
       <div
         ref={stageContainerRef}
-        className="relative aspect-square h-full max-h-full w-auto max-w-full overflow-visible rounded-xl drop-shadow-[0_18px_28px_rgba(0,0,0,0.55)]"
+        style={{
+          width: 'min(calc(100cqw - 16px), calc(100cqh - 16px))',
+          height: 'min(calc(100cqw - 16px), calc(100cqh - 16px))',
+        }}
+        className="relative overflow-visible rounded-xl drop-shadow-[0_18px_28px_rgba(0,0,0,0.55)]"
       >
         {/* Interactive Free-Position Toppings Overlay */}
         {placedToppings.length > 0 && (
@@ -388,6 +393,9 @@ export const TakoyakiBoxStage: React.FC<TakoyakiBoxStageProps> = ({
               const isHovered = hoveredSlot === idx;
               const isSelectedInDebug = isDebugUrl && safeSlotIdx === idx;
               const scaleYVal = coord.scaleY ?? 0.8;
+              // Exact oval hugging the visible takoyaki ball contour (takoyaki-plain-*.png: 93.8% W x 85.8% H inside 1:1)
+              const slotWidthPct = Number((coord.size * 0.95).toFixed(3));
+              const slotHeightPct = Number((coord.size * scaleYVal * 0.865).toFixed(3));
 
               return (
                 <button
@@ -438,25 +446,25 @@ export const TakoyakiBoxStage: React.FC<TakoyakiBoxStageProps> = ({
                   style={{
                     left: `${coord.left}%`,
                     top: `${coord.top}%`,
-                    width: `${coord.size}%`,
-                    aspectRatio: '1 / 1',
-                    transform: `translate(-50%, -50%) skewY(${preset.rowSkewY}deg) scaleY(${scaleYVal})`,
+                    width: `${slotWidthPct}%`,
+                    height: `${slotHeightPct}%`,
+                    transform: `translate(-50%, -50%)${preset.rowSkewY ? ` skewY(${preset.rowSkewY}deg)` : ''}`,
                     cursor: isDebugUrl ? 'grab' : 'pointer',
                   }}
                   title={
                     isDebugUrl
                       ? `Debug Slot #${idx + 1}: drag atau pilih lalu geser`
                       : fillingToken
-                        ? `${fillingToken.label} (klik untuk hapus)`
+                        ? `${fillingToken.label} (klik untuk pilih/ganti)`
                         : `Slot #${idx + 1} kosong — drag/klik isian`
                   }
-                  className={`absolute flex items-center justify-center rounded-full transition-all active:opacity-90 ${
+                  className={`absolute flex items-center justify-center rounded-full transition-all active:opacity-90 focus:outline-none ${
                     selectedSlotIndex === idx
-                      ? 'z-20 ring-[3px] ring-[#F7BE38] shadow-[0_0_18px_rgba(247,190,56,0.75)]'
+                      ? 'z-20'
                       : isHovered
-                        ? 'bg-[#F7BE38]/35 ring-2 ring-[#C92A2A]'
+                        ? 'z-20 bg-[#F7BE38]/30 ring-2 ring-[#C92A2A]'
                         : !fillingToken
-                          ? 'bg-[#3B210B]/20 ring-1 ring-dashed ring-[#FFF8E8]/80 hover:bg-[#FFF8DB]/30'
+                          ? 'border border-dashed border-[#FFF8E8]/80 bg-[#3B210B]/22 hover:bg-[#FFF8DB]/30'
                           : ''
                   } ${
                     isSelectedInDebug
@@ -468,8 +476,12 @@ export const TakoyakiBoxStage: React.FC<TakoyakiBoxStageProps> = ({
                 >
                   {fillingToken ? (
                     <div
-                      style={{ width: `${activeFillPct}%`, height: `${activeFillPct}%` }}
-                      className="relative flex items-center justify-center overflow-hidden rounded-full"
+                      style={{
+                        width: `${(activeFillPct / 0.95).toFixed(2)}%`,
+                        aspectRatio: '1 / 1',
+                        transform: `translate(-50%, -50%) scaleY(${scaleYVal})`,
+                      }}
+                      className="pointer-events-none absolute top-1/2 left-1/2 flex items-center justify-center overflow-hidden rounded-full"
                     >
                       {/* LAYER 2: Plain Takoyaki Ball (varied per slot for natural look) */}
                       <img
@@ -532,8 +544,15 @@ export const TakoyakiBoxStage: React.FC<TakoyakiBoxStageProps> = ({
                       {idx + 1}
                     </span>
                   )}
+                  {/* Precision Uniform-Stroke Selection Ring hugging the exact ball silhouette */}
+                  {selectedSlotIndex === idx && (
+                    <span
+                      aria-hidden="true"
+                      className="pointer-events-none absolute -inset-[1px] z-30 rounded-full border-[2.5px] border-[#F7BE38] shadow-[0_0_14px_rgba(247,190,56,0.75),inset_0_0_4px_rgba(247,190,56,0.28)]"
+                    />
+                  )}
                   {isDebugUrl && (
-                    <span className="pointer-events-none rounded bg-black/75 px-1 text-[8px] font-bold text-cyan-300">
+                    <span className="pointer-events-none relative z-30 rounded bg-black/75 px-1 text-[8px] font-bold text-cyan-300">
                       #{idx + 1}
                     </span>
                   )}

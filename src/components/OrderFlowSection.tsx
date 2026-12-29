@@ -40,8 +40,8 @@ const WALKIN_STEPS: WalkinStep[] = [
     shortLabel: 'Cek Lokasi',
     kicker: 'TITIK 01 / CEK OUTLET',
     title: 'Pilih Cabang Terdekat & Jam Buka',
-    desc: 'Lihat dulu lokasi 3 cabang Khantako dan rute petanya sebelum jalan, biar datangnya pas booth sudah buka.',
-    footnote: 'Festival Citylink 10.00–22.00 • Kab. Bandung 15.00–22.00 WIB',
+    desc: 'Lihat dulu lokasi 5 cabang resmi Khantako di Bandung dan rute petanya sebelum jalan, biar datangnya pas booth sudah buka.',
+    footnote: '5 Outlet Bandung • Umumnya buka 10.00–21.30 WIB',
     icon: MapPin,
     pinX: 90,
     pinY: 68,
@@ -98,7 +98,7 @@ const PREORDER_STEPS = [
     num: '02',
     kicker: 'PILIH CABANG',
     title: 'Tentukan Outlet & Ambil / Delivery',
-    desc: 'Setiap cabang memakai nomor WhatsApp berbeda. Pilih ambil langsung di booth atau delivery khusus area sekitar cabang.',
+    desc: 'Pilih salah satu dari 5 cabang resmi Bandung untuk ambil langsung di booth atau delivery khusus area sekitar cabang.',
     footnote: 'Ongkir delivery dikonfirmasi penjual lewat WhatsApp',
     icon: Truck,
   },
@@ -137,23 +137,25 @@ const WalkinStoryboard: React.FC<{ stepIdx: number }> = ({ stepIdx }) => {
             backgroundSize: '24px 24px',
           }}
         />
-        <div className="relative z-10 flex flex-wrap items-center justify-center gap-2.5">
+        <div className="relative z-10 flex flex-wrap items-center justify-center gap-2">
           {[
-            { name: 'Gading Tutuka', hrs: '15–22 WIB', type: 'BOOTH' },
-            { name: 'Festival Citylink', hrs: '10–22 WIB', type: 'MALL' },
-            { name: 'Podomoro', hrs: '15–22 WIB', type: 'BOOTH' },
+            { name: 'Gading Tutuka', hrs: '11–21.30', type: 'BOOTH' },
+            { name: 'Gading Junti Asri', hrs: '10–21', type: 'BOOTH' },
+            { name: 'Miko Mall', hrs: '10.15–20.30', type: 'MALL' },
+            { name: 'Podomoro', hrs: '11–21', type: 'BOOTH' },
+            { name: 'Festival Citylink', hrs: '11–20.30', type: 'MALL' },
           ].map((b, i) => (
             <motion.div
               key={b.name}
               initial={{ y: 10, opacity: 0 }}
               animate={{ y: 0, opacity: 1 }}
-              transition={{ delay: i * 0.1 }}
-              className="flex items-center gap-2 rounded-xl border-2 border-[#161412] bg-[#FFFDF9] px-3 py-2 shadow-[3px_3px_0px_#161412]"
+              transition={{ delay: i * 0.08 }}
+              className="flex items-center gap-1.5 rounded-xl border-2 border-[#161412] bg-[#FFFDF9] px-2.5 py-1.5 shadow-[3px_3px_0px_#161412]"
             >
-              <MapPin className="h-4 w-4 shrink-0 text-[#C92A2A]" />
+              <MapPin className="h-3.5 w-3.5 shrink-0 text-[#C92A2A]" />
               <div className="text-left">
-                <p className="text-[11px] font-extrabold text-[#161412]">{b.name}</p>
-                <p className="font-mono-receipt text-[9px] font-bold text-[#4A2218]/70">
+                <p className="text-[10px] font-extrabold text-[#161412]">{b.name}</p>
+                <p className="font-mono-receipt text-[8.5px] font-bold text-[#4A2218]/70">
                   {b.type} • {b.hrs}
                 </p>
               </div>
@@ -348,15 +350,17 @@ const PreorderSlipPreview: React.FC<{ stepIdx: number }> = ({ stepIdx }) => {
                   <p className="text-xs font-extrabold">Pilih Outlet Tujuan</p>
                 </div>
 
-                <div className="space-y-2">
+                <div className="space-y-1.5">
                   {[
                     { name: 'Gading Tutuka', wa: '0878-2105-3997', active: true },
-                    { name: 'Festival Citylink', wa: '0878-2105-3998', active: false },
-                    { name: 'Cabang Podomoro', wa: '0878-2105-3999', active: false },
+                    { name: 'Gading Junti Asri', wa: '0878-2105-3997', active: false },
+                    { name: 'Miko Mall', wa: '0878-2105-3997', active: false },
+                    { name: 'Podomoro', wa: '0878-2105-3997', active: false },
+                    { name: 'Festival Citylink', wa: '0878-2105-3997', active: false },
                   ].map((b) => (
                     <div
                       key={b.name}
-                      className={`flex items-center justify-between rounded-xl border-2 px-3 py-2 text-[11px] ${
+                      className={`flex items-center justify-between rounded-xl border-2 px-2.5 py-1.5 text-[10px] ${
                         b.active
                           ? 'border-[#161412] bg-[#EAA221] font-extrabold text-[#161412] shadow-[2px_2px_0px_#161412]'
                           : 'border-[#161412]/12 bg-[#FFFDF9] text-[#161412]/70'
@@ -760,7 +764,7 @@ export const OrderFlowSection: React.FC = () => {
                       <ArrowRight className="h-3.5 w-3.5" />
                     </a>
                     <a
-                      href="#lokasi-booth"
+                      href="#lokasi"
                       className="inline-flex items-center gap-1.5 rounded-full border-2 border-[#161412] bg-[#FFFDF9] px-4 py-2.5 text-xs font-extrabold text-[#161412] uppercase transition hover:bg-[#161412] hover:text-white"
                     >
                       Peta Cabang

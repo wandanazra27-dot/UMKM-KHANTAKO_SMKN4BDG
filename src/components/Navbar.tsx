@@ -35,7 +35,7 @@ const NAV_LINKS: NavLinkItem[] = [
   { id: 'paket', label: 'PAKET' },
   { id: 'alur-pesan', label: 'ALUR' },
   { id: 'paket-acara', label: 'EVENT' },
-  { id: 'lokasi-booth', label: 'LOKASI' },
+  { id: 'lokasi', label: 'LOKASI' },
 ];
 
 // Full ordered section map so every scroll position maps cleanly to the right nav pill
@@ -49,13 +49,16 @@ const SECTION_SPY_MAP: { sectionId: string; navId: string | null }[] = [
   { sectionId: 'alur-pesan', navId: 'alur-pesan' },
   { sectionId: 'paket-acara', navId: 'paket-acara' },
   { sectionId: 'ulasan', navId: null },
-  { sectionId: 'lokasi-booth', navId: 'lokasi-booth' },
+  { sectionId: 'lokasi', navId: 'lokasi' },
+  { sectionId: 'faq', navId: 'lokasi' },
 ];
 
 const BRANCH_META: Record<string, { shortName: string; openHour: number; closeHour: number }> = {
-  gading: { shortName: 'Gading Tutuka', openHour: 15, closeHour: 22 },
-  citylink: { shortName: 'Citylink Mall', openHour: 10, closeHour: 22 },
-  podomoro: { shortName: 'Podomoro', openHour: 15, closeHour: 22 },
+  gading: { shortName: 'Gading Tutuka', openHour: 11, closeHour: 22 },
+  junti: { shortName: 'Gading Junti Asri', openHour: 10, closeHour: 21 },
+  miko: { shortName: 'Miko Mall', openHour: 10, closeHour: 21 },
+  podomoro: { shortName: 'Podomoro', openHour: 11, closeHour: 21 },
+  citylink: { shortName: 'Citylink Mall', openHour: 11, closeHour: 21 },
 };
 
 const QUICK_SEARCH_CHIPS = ['Mozarella', 'Pedas', 'Manis', 'Dimsum', '10K', 'Paket'];
@@ -147,7 +150,7 @@ export const Navbar: React.FC = () => {
         window.innerHeight + window.scrollY >=
         document.documentElement.scrollHeight - 80
       ) {
-        resolved = 'lokasi-booth';
+        resolved = 'lokasi';
       }
 
       setActiveNav(resolved);
@@ -494,7 +497,7 @@ export const Navbar: React.FC = () => {
               <div className="flex items-center justify-between border-b border-white/12 pb-3">
                 <div>
                   <span className="font-mono-receipt text-[10px] font-extrabold tracking-[0.2em] text-[#F7BE38] uppercase">
-                    PILIH CABANG AKTIF • 3 OUTLET
+                    PILIH CABANG AKTIF • 5 OUTLET
                   </span>
                   <p className="mt-0.5 text-[11px] text-[#E9DEC9]/75">
                     Otomatis tersambung ke nomor WhatsApp &amp; Nampanmu
@@ -506,7 +509,7 @@ export const Navbar: React.FC = () => {
                 </span>
               </div>
 
-              <div className="mt-3 space-y-2">
+              <div className="mt-3 max-h-[58vh] space-y-2 overflow-y-auto pr-0.5">
                 {KHANTAKO_BRANCHES.map((branch) => {
                   const meta = BRANCH_META[branch.id] ?? BRANCH_META.gading;
                   const isOpen = wibTime.hour >= meta.openHour && wibTime.hour < meta.closeHour;
@@ -576,11 +579,11 @@ export const Navbar: React.FC = () => {
                 </span>
                 <button
                   type="button"
-                  onClick={() => scrollToSection('lokasi-booth')}
+                  onClick={() => scrollToSection('lokasi')}
                   className="inline-flex items-center gap-1 text-[11px] font-extrabold text-[#F7BE38] hover:underline"
                 >
                   <MapPin className="h-3.5 w-3.5" />
-                  Buka Peta &amp; Rute 3 Cabang
+                  Buka Peta &amp; Rute Cabang
                   <ExternalLink className="h-3 w-3" />
                 </button>
               </div>

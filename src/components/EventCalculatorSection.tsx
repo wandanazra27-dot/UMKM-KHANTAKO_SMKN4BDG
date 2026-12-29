@@ -1283,15 +1283,19 @@ export const EventCalculatorSection: React.FC = () => {
                         {selectedBranch.hours}
                       </span>
                     </div>
-                    <div className="mt-2 grid grid-cols-1 gap-1.5 sm:grid-cols-3">
+                    <div className="mt-2 grid grid-cols-2 gap-1.5 sm:grid-cols-3">
                       {KHANTAKO_BRANCHES.map((b) => {
                         const isPicked = b.id === selectedBranch.id;
                         const shortTitle =
                           b.id === 'gading'
                             ? 'Gading Tutuka'
-                            : b.id === 'citylink'
-                              ? 'Festival Citylink'
-                              : 'Podomoro';
+                            : b.id === 'junti'
+                              ? 'Gading Junti Asri'
+                              : b.id === 'miko'
+                                ? 'Miko Mall'
+                                : b.id === 'citylink'
+                                  ? 'Festival Citylink'
+                                  : 'Podomoro';
                         return (
                           <button
                             key={b.id}

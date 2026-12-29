@@ -890,6 +890,22 @@ export const ReviewsSection: React.FC = () => {
         </div>
       </div>
 
+      {/* Crisp Sculpted Wave Transition into Lokasi & Cabang Kami (#22100E) */}
+      <svg
+        aria-hidden="true"
+        viewBox="0 0 1440 72"
+        preserveAspectRatio="none"
+        className="pointer-events-none absolute right-0 bottom-0 left-0 z-20 h-10 w-full sm:h-14"
+      >
+        <path d="M0,48 C360,-4 1080,-4 1440,48 L1440,72 L0,72 Z" fill="#22100E" />
+        <path
+          d="M0,48 C360,-4 1080,-4 1440,48"
+          fill="none"
+          stroke="#EAA221"
+          strokeWidth="2.5"
+        />
+      </svg>
+
       {/* LIVE GUESTBOOK MODAL: TEMPEL ULASAN KE DINDING KHANTAKO */}
       <AnimatePresence>
         {writeOpen && (

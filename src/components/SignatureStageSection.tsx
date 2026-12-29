@@ -125,11 +125,14 @@ export const SignatureStageSection: React.FC<SignatureStageSectionProps> = ({
 
   useEffect(() => {
     if (!isZoomedByScroll || !isAutoCyclingZoomed) return;
-    const timer = setInterval(() => {
+    // Give extra reading time when ingredient stickers are popped out, then auto-tuck & keep rotating
+    const delayMs = inspectedDishId ? 7000 : 4500;
+    const timer = window.setTimeout(() => {
+      setInspectedDishId(null);
       setActiveIndex((prev) => (prev + 1) % MENU_ITEMS.length);
-    }, 4800);
-    return () => clearInterval(timer);
-  }, [isZoomedByScroll, isAutoCyclingZoomed]);
+    }, delayMs);
+    return () => window.clearTimeout(timer);
+  }, [isZoomedByScroll, isAutoCyclingZoomed, activeIndex, inspectedDishId]);
 
   const scrollToStage = (target: 'table' | 'zoomed') => {
     if (!trackRef.current) return;
@@ -156,7 +159,6 @@ export const SignatureStageSection: React.FC<SignatureStageSectionProps> = ({
     if (!isZoomedByScroll) {
       selectDish(idx, true);
       setInspectedDishId(targetItem.id);
-      setIsAutoCyclingZoomed(false);
       setBurstTick((t) => t + 1);
       return;
     }
@@ -165,7 +167,6 @@ export const SignatureStageSection: React.FC<SignatureStageSectionProps> = ({
       setInspectedDishId((prev) => {
         const opening = prev !== targetItem.id;
         if (opening) {
-          setIsAutoCyclingZoomed(false);
           setBurstTick((t) => t + 1);
         }
         return opening ? targetItem.id : null;
@@ -173,7 +174,6 @@ export const SignatureStageSection: React.FC<SignatureStageSectionProps> = ({
     } else {
       selectDish(idx, false);
       setInspectedDishId(targetItem.id);
-      setIsAutoCyclingZoomed(false);
       setBurstTick((t) => t + 1);
     }
   };
@@ -411,9 +411,13 @@ export const SignatureStageSection: React.FC<SignatureStageSectionProps> = ({
                     <button
                       type="button"
                       onClick={() => setIsAutoCyclingZoomed((v) => !v)}
-                      className="ml-auto rounded-full border border-[#161412]/15 bg-[#F6EFE2] px-2.5 py-0.5 font-mono-receipt text-[10px] font-extrabold tracking-wider text-[#161412]/75 uppercase transition hover:border-[#161412] hover:text-[#161412]"
+                      className={`ml-auto rounded-full border px-2.5 py-0.5 font-mono-receipt text-[10px] font-extrabold tracking-wider uppercase transition ${
+                        isAutoCyclingZoomed
+                          ? 'border-[#161412]/15 bg-[#F6EFE2] text-[#161412]/75 hover:border-[#161412] hover:text-[#161412]'
+                          : 'border-[#161412] bg-[#EAA221] text-[#161412] hover:bg-[#F7BE38]'
+                      }`}
                     >
-                      {isAutoCyclingZoomed ? '● AUTO' : '❚❚ JEDA'}
+                      {isAutoCyclingZoomed ? '● AUTO' : '▶ PUTAR'}
                     </button>
                   </div>
                 </div>

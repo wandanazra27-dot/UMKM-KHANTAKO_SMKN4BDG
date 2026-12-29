@@ -766,10 +766,10 @@ export const TableBuilderSection: React.FC = () => {
           </div>
         </div>
 
-        {/* 3-Column Interactive Street-Food Counter */}
-        <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-12">
+        {/* 3-Column Interactive Street-Food Counter (All 3 Columns Locked Equal Height on Desktop!) */}
+        <div className="grid grid-cols-1 gap-5 lg:grid-cols-12 lg:items-stretch">
           {/* STAGE (Center on Desktop, First/Top on Mobile) */}
-          <div className="order-1 space-y-3 lg:order-2 lg:col-span-5">
+          <div className="order-1 flex flex-col gap-3 lg:order-2 lg:col-span-5 lg:h-[760px]">
             <BoxCanvas
               key={`${activeDraft.id}_r${resetVersion}`}
               config={config}
@@ -802,7 +802,7 @@ export const TableBuilderSection: React.FC = () => {
             />
 
             {/* Multi-Order Action Bar */}
-            <div className="grid grid-cols-1 gap-2 rounded-2xl bg-[#FFFDF9] p-3 shadow-sm ring-1 ring-[#161412]/10 sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2">
+            <div className="grid shrink-0 grid-cols-1 gap-2 rounded-2xl bg-[#FFFDF9] p-3 shadow-sm ring-1 ring-[#161412]/10 sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2">
               <button
                 type="button"
                 onClick={handleSaveOrder}
@@ -837,7 +837,7 @@ export const TableBuilderSection: React.FC = () => {
           </div>
 
           {/* PALETTE (Left on Desktop, Second on Mobile) */}
-          <div className="order-2 lg:order-1 lg:col-span-4">
+          <div className="order-2 flex flex-col lg:order-1 lg:col-span-4 lg:h-[760px]">
             <DraggablePalette
               config={config}
               variantId={activeVariant.id}
@@ -864,7 +864,7 @@ export const TableBuilderSection: React.FC = () => {
           </div>
 
           {/* RECEIPT (Right on Desktop, Third on Mobile) */}
-          <div className="order-3 lg:order-3 lg:col-span-3">
+          <div className="order-3 flex flex-col lg:order-3 lg:col-span-3 lg:h-[760px]">
             <OrderReceiptPanel onEditBoxOrder={handleEditBoxOrder} />
           </div>
         </div>

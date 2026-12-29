@@ -13,7 +13,9 @@ import { ComboSection } from './components/ComboSection';
 import { EventCalculatorSection } from './components/EventCalculatorSection';
 import { GallerySection } from './components/GallerySection';
 import { ReviewsSection } from './components/ReviewsSection';
-import { FooterSection } from './components/FooterSection';
+import LocationsSection from './components/LocationsSection';
+import FaqSection from './components/FaqSection';
+import Footer from './components/Footer';
 import { CheckoutModal } from './components/CheckoutModal';
 import { SmartPickModal } from './components/SmartPickModal';
 import { formatRupiah } from './data/menuData';
@@ -83,8 +85,10 @@ export function App() {
           <OrderFlowSection />
           <EventCalculatorSection />
           <ReviewsSection />
+          <LocationsSection id="lokasi" />
+          <FaqSection id="faq" />
         </main>
-        <FooterSection />
+        <Footer id="footer" />
 
         <CheckoutModal />
         <SmartPickModal />

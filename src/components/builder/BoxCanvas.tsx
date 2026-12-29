@@ -187,7 +187,7 @@ export const BoxCanvas: React.FC<BoxCanvasProps> = ({
   const activeToppings = config.toppings.filter((t) => toppingIds.includes(t.id));
 
   return (
-    <div className="flex flex-col justify-between rounded-3xl bg-[#161412] p-4 text-[#FFFDF9] shadow-2xl sm:p-5 lg:h-[670px]">
+    <div className="flex min-h-[540px] flex-1 flex-col justify-between rounded-3xl bg-[#161412] p-4 text-[#FFFDF9] shadow-2xl sm:p-5 lg:min-h-0">
       {/* Header */}
       <div className="flex items-start justify-between gap-2">
         <div>
@@ -263,7 +263,7 @@ export const BoxCanvas: React.FC<BoxCanvasProps> = ({
         onDragOver={handleBoxDragOver}
         onDragLeave={() => setIsBoxDragOver(false)}
         onDrop={handleBoxDrop}
-        className={`relative my-2.5 flex-1 overflow-hidden rounded-2xl border transition-all ${
+        className={`relative my-2.5 min-h-0 flex-1 overflow-hidden rounded-2xl border transition-all ${
           isBoxDragOver
             ? 'border-[#F7BE38] ring-4 ring-[#F7BE38]/55'
             : 'border-white/15'

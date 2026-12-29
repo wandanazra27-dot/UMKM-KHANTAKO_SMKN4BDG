@@ -38,12 +38,12 @@ export const OrderReceiptPanel: React.FC<OrderReceiptPanelProps> = ({ onEditBoxO
     KHANTAKO_BRANCHES.find((b) => b.id === selectedBranchId) ?? KHANTAKO_BRANCHES[0];
 
   return (
-    <div className="lg:sticky lg:top-24">
-      <div className="relative drop-shadow-[0_18px_35px_rgba(22,20,18,0.14)]">
+    <div className="flex h-full flex-col">
+      <div className="relative flex h-full flex-col drop-shadow-[0_18px_35px_rgba(22,20,18,0.14)]">
         {/* Top zigzag paper edge */}
-        <div className="receipt-edge-top h-3.5 w-full" />
+        <div className="receipt-edge-top h-3.5 w-full shrink-0" />
 
-        <div className="bg-[#FFFDF9] px-5 py-5 text-[#161412] sm:px-6">
+        <div className="flex min-h-0 flex-1 flex-col bg-[#FFFDF9] px-5 py-5 text-[#161412] sm:px-6">
           {/* Receipt Header */}
           <div className="border-b-2 border-dashed border-[#161412]/20 pb-4 text-center">
             <div className="mx-auto mb-1 flex justify-center">
@@ -86,7 +86,7 @@ export const OrderReceiptPanel: React.FC<OrderReceiptPanelProps> = ({ onEditBoxO
           </div>
 
           {/* Itemized List */}
-          <div className="menu-scroll my-4 max-h-[260px] space-y-3 overflow-y-auto pr-1">
+          <div className="menu-scroll my-4 min-h-[120px] flex-1 space-y-3 overflow-y-auto pr-1">
             {items.length === 0 ? (
               <p className="font-mono-receipt py-6 text-center text-xs text-[#161412]/50">
                 — Belum ada item di struk —
@@ -269,7 +269,7 @@ export const OrderReceiptPanel: React.FC<OrderReceiptPanelProps> = ({ onEditBoxO
         </div>
 
         {/* Bottom zigzag paper edge */}
-        <div className="receipt-edge-bottom h-3.5 w-full" />
+        <div className="receipt-edge-bottom h-3.5 w-full shrink-0" />
       </div>
     </div>
   );
