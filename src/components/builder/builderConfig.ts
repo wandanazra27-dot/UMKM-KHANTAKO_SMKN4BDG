@@ -406,7 +406,7 @@ function getSaucesForMenu(menu: MenuItem): BuilderToken[] {
 function getToppingsForMenu(menu: MenuItem): BuilderToken[] {
   switch (menu.id) {
     case 'takoyaki':
-      return [TOPPING_CATALOG.katsuobushi, TOPPING_CATALOG.nori];
+      return [TOPPING_CATALOG.katsuobushi];
     case 'okonomiyaki':
       return [TOPPING_CATALOG.katsuobushi, TOPPING_CATALOG.nori].map((token) => ({
         ...token,
@@ -567,9 +567,9 @@ export function getMenuBoxConfig(menuId: string): MenuBoxConfig {
   };
 }
 
-export const ALL_MENU_BOX_CONFIGS: MenuBoxConfig[] = MENU_ITEMS.map((m) =>
-  getMenuBoxConfig(m.id)
-);
+export const ALL_MENU_BOX_CONFIGS: MenuBoxConfig[] = MENU_ITEMS.filter(
+  (m) => m.id !== 'sosis-bakar'
+).map((m) => getMenuBoxConfig(m.id));
 
 export function summarizeSlots(slots: string[]): string {
   const filled = slots.filter(Boolean);

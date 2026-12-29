@@ -6,8 +6,8 @@ import type { BuilderToken } from './builderConfig';
 import { parseDragPayload, type DragPayload } from './BoxCanvas';
 
 const BUNGEOPPANG_SLOTS = [
-  { leftPct: 33, topPct: 44, widthPct: 44, rotateDeg: -12 },
-  { leftPct: 67, topPct: 49, widthPct: 44, rotateDeg: 10 },
+  { leftPct: 37, topPct: 38, widthPct: 55, rotateDeg: -12 },
+  { leftPct: 67, topPct: 49, widthPct: 55, rotateDeg: -12 },
 ] as const;
 
 interface BungeoppangStageProps {

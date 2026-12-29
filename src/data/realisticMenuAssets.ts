@@ -87,7 +87,6 @@ export const TAKOYAKI_V3_ASSETS = {
   } as Record<string, string>,
   toppings: {
     katsuobushi: '/assets/rakit-box/takoyaki/v3/toppings/topping-katsuobushi.png',
-    nori: '/assets/rakit-box/takoyaki/v3/toppings/topping-nori.png',
   } as Record<string, string>,
   badges: {
     tako: '/assets/rakit-box/takoyaki/v3/badges/badge-tako.png',

@@ -6,10 +6,10 @@ import type { BuilderToken } from './builderConfig';
 import { parseDragPayload, type DragPayload } from './BoxCanvas';
 
 const DIMSUM_SLOTS = [
-  { leftPct: 37, topPct: 26, widthPct: 34, zIndex: 20 },
-  { leftPct: 65, topPct: 28, widthPct: 34, zIndex: 21 },
-  { leftPct: 34, topPct: 45, widthPct: 34, zIndex: 22 },
-  { leftPct: 64, topPct: 47, widthPct: 34, zIndex: 23 },
+  { leftPct: 39, topPct: 26, widthPct: 27, scale: 0.9, zIndex: 20 },
+  { leftPct: 60, topPct: 28, widthPct: 27, scale: 0.9, zIndex: 21 },
+  { leftPct: 37, topPct: 45, widthPct: 27, scale: 0.9, zIndex: 22 },
+  { leftPct: 60, topPct: 47, widthPct: 27, scale: 0.9, zIndex: 23 },
 ] as const;
 
 const SAUCE_ORDER = [
@@ -70,7 +70,7 @@ export const DimsumStage: React.FC<DimsumStageProps> = ({
         background:
           'radial-gradient(circle at 50% 34%, rgba(247, 190, 56, 0.20) 0%, rgba(56, 35, 20, 0.96) 54%, #17100B 100%)',
       }}
-      className="relative flex h-full w-full flex-col items-center justify-center gap-3 overflow-hidden px-3 pt-3 pb-10 sm:gap-4 sm:px-4"
+      className="relative flex h-full w-full flex-col items-center justify-center gap-1.5 overflow-hidden px-3 pt-7 pb-12 sm:gap-2 sm:px-4"
     >
       {/* Subtle warm wood counter lines */}
       <div
@@ -91,7 +91,7 @@ export const DimsumStage: React.FC<DimsumStageProps> = ({
       {/* Bamboo Steamer Container — native 620x580 aspect ratio */}
       <div
         data-dimsum-steamer="true"
-        className="relative w-full max-w-[290px] shrink-0 select-none sm:max-w-[310px]"
+        className="relative w-full max-w-[290px] shrink-0 select-none sm:max-w-[325px] lg:max-w-[355px]"
         style={{ aspectRatio: '620 / 580' }}
       >
         {/* LAYER 1 (z-10): Bamboo Steamer Base */}
@@ -174,16 +174,16 @@ export const DimsumStage: React.FC<DimsumStageProps> = ({
                   <AnimatePresence mode="wait">
                     {token && imgSrc ? (
                       <motion.img
-                        key={`${idx}-${token.id}`}
-                        src={imgSrc}
-                        alt={token.label}
-                        initial={{ opacity: 0, scale: 0.88, y: -5 }}
-                        animate={{ opacity: 1, scale: 1, y: 0 }}
-                        exit={{ opacity: 0, scale: 0.88 }}
-                        transition={{ duration: 0.2, ease: 'easeOut' }}
-                        draggable={false}
-                        className="h-full w-full object-contain drop-shadow-[0_6px_8px_rgba(0,0,0,0.48)]"
-                      />
+                      key={`${idx}-${token.id}`}
+                      src={imgSrc}
+                      alt={token.label}
+                      initial={{ opacity: 0, scale: 0.88, y: -5 }}
+                      animate={{ opacity: 1, scale: coord.scale, y: 0 }}
+                      exit={{ opacity: 0, scale: 0.88 }}
+                      transition={{ duration: 0.2, ease: 'easeOut' }}
+                      draggable={false}
+                      className="h-full w-full object-contain drop-shadow-[0_6px_8px_rgba(0,0,0,0.48)]"
+                    />
                     ) : (
                       <span className="font-mono-receipt text-[9px] font-bold text-[#FFF8E8]/85">
                         +{idx + 1}
@@ -218,7 +218,7 @@ export const DimsumStage: React.FC<DimsumStageProps> = ({
       {/* LAYER 3 (z-30): Dipping Sauce Bowls neatly lined BELOW the bamboo steamer */}
       <div
         data-layer="dimsum-dipping-sauces"
-        className="relative z-30 flex min-h-[76px] w-full items-center justify-center gap-2 px-1 sm:gap-3"
+        className="relative z-30 -mt-3 flex min-h-[76px] w-full items-center justify-center gap-2 px-1 sm:-mt-4 sm:gap-3"
       >
         <AnimatePresence>
           {activeSauces.map((sauceId) => {

@@ -548,143 +548,34 @@ export const TableBuilderSection: React.FC = () => {
                         : 'Pilih tab menu, atur ukuran box, lalu drag badge isian, saus, & topping ke dalam box. Simpan beberapa box sekaligus dan kirim struk rapi langsung ke WhatsApp!'}
             </p>
 
-            {/* Step Progress Indicator (Takoyaki Experience) */}
-            {config.menu.id === 'takoyaki' && (
-              <div className="mt-4 flex flex-wrap items-center gap-2 text-xs font-extrabold">
-                {[
-                  { label: '1. Isi Setiap Bola', done: filledCount > 0 },
-                  { label: '2. Siram Saus', done: activeDraft.sauceIds.length > 0 },
-                  { label: '3. Tabur Topping', done: activeDraft.toppingIds.length > 0 },
-                  { label: '4. Simpan Pesanan', done: activeDraft.isSaved },
-                ].map((step, idx, arr) => (
-                  <React.Fragment key={step.label}>
-                    <span
-                      className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 tracking-wide transition ${
-                        step.done
-                          ? 'bg-[#161412] text-[#F7BE38] shadow-md ring-1 ring-[#F7BE38]/35'
-                          : 'bg-[#FFFDF9] text-[#161412]/75 shadow-sm ring-1 ring-[#5A3921]/20'
-                      }`}
-                    >
-                      {step.done && <CheckCircle2 className="h-3.5 w-3.5 shrink-0" />}
-                      {step.label}
+            {/* Unified Step Progress Indicator (All Menus) */}
+            <div className="mt-4 flex flex-wrap items-center gap-2 text-xs font-extrabold">
+              {[
+                { label: '1. Pilih Menu', done: true },
+                { label: '2. Pilih Saus', done: activeDraft.sauceIds.length > 0 },
+                { label: '3. Tabur Topping', done: activeDraft.toppingIds.length > 0 },
+                { label: '4. Simpan Pesanan', done: activeDraft.isSaved },
+                { label: '5. Tambah Pesanan / Cek Struk', done: totalItems > 0 },
+              ].map((step, idx, arr) => (
+                <React.Fragment key={step.label}>
+                  <span
+                    className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 tracking-wide transition ${
+                      step.done
+                        ? 'bg-[#161412] text-[#F7BE38] shadow-md ring-1 ring-[#F7BE38]/35'
+                        : 'bg-[#FFFDF9] text-[#161412]/75 shadow-sm ring-1 ring-[#5A3921]/20'
+                    }`}
+                  >
+                    {step.done && <CheckCircle2 className="h-3.5 w-3.5 shrink-0" />}
+                    {step.label}
+                  </span>
+                  {idx < arr.length - 1 && (
+                    <span aria-hidden="true" className="text-xs font-bold text-[#C92A2A]/70">
+                      →
                     </span>
-                    {idx < arr.length - 1 && (
-                      <span aria-hidden="true" className="text-xs font-bold text-[#C92A2A]/70">
-                        →
-                      </span>
-                    )}
-                  </React.Fragment>
-                ))}
-              </div>
-            )}
-
-            {/* Step Progress Indicator (Okonomiyaki Experience) */}
-            {config.menu.id === 'okonomiyaki' && (
-              <div className="mt-4 flex flex-wrap items-center gap-2 text-xs font-extrabold">
-                {[
-                  { label: '1. Pilih Base', done: true },
-                  { label: '2. Siram Saus', done: activeDraft.sauceIds.length > 0 },
-                  {
-                    label: '3. Katsuobushi',
-                    done: activeDraft.toppingIds.includes('katsuobushi'),
-                  },
-                  {
-                    label: '4. Nori',
-                    done: activeDraft.toppingIds.includes('nori'),
-                  },
-                ].map((step, idx, arr) => (
-                  <React.Fragment key={step.label}>
-                    <span
-                      className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 tracking-wide transition ${
-                        step.done
-                          ? 'bg-[#161412] text-[#F7BE38] shadow-md ring-1 ring-[#F7BE38]/35'
-                          : 'bg-[#FFFDF9] text-[#161412]/75 shadow-sm ring-1 ring-[#5A3921]/20'
-                      }`}
-                    >
-                      {step.done && <CheckCircle2 className="h-3.5 w-3.5 shrink-0" />}
-                      {step.label}
-                    </span>
-                    {idx < arr.length - 1 && (
-                      <span aria-hidden="true" className="text-xs font-bold text-[#C92A2A]/70">
-                        →
-                      </span>
-                    )}
-                  </React.Fragment>
-                ))}
-              </div>
-            )}
-            {/* Step Progress Indicator (Toppoki Experience) */}
-            {config.menu.id === 'topokki' && (
-              <div className="mt-4 flex flex-wrap items-center gap-2 text-xs font-extrabold">
-                {[
-                  { label: '1. Pilih Base', done: true },
-                  {
-                    label:
-                      activeDraft.sauceIds.length > 0
-                        ? `2. ${config.sauces.find((s) => s.id === activeDraft.sauceIds[0])?.shortLabel ?? 'Saus'}`
-                        : '2. Pilih Saus',
-                    done: activeDraft.sauceIds.length > 0,
-                  },
-                  {
-                    label: '3. Wijen / D. Bawang',
-                    done: activeDraft.toppingIds.length > 0,
-                  },
-                ].map((step, idx, arr) => (
-                  <React.Fragment key={step.label}>
-                    <span
-                      className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 tracking-wide transition ${
-                        step.done
-                          ? 'bg-[#161412] text-[#F7BE38] shadow-md ring-1 ring-[#F7BE38]/35'
-                          : 'bg-[#FFFDF9] text-[#161412]/75 shadow-sm ring-1 ring-[#5A3921]/20'
-                      }`}
-                    >
-                      {step.done && <CheckCircle2 className="h-3.5 w-3.5 shrink-0" />}
-                      {step.label}
-                    </span>
-                    {idx < arr.length - 1 && (
-                      <span aria-hidden="true" className="text-xs font-bold text-[#C92A2A]/70">
-                        →
-                      </span>
-                    )}
-                  </React.Fragment>
-                ))}
-              </div>
-            )}
-
-            {/* Step Progress Indicator (Mac n Cheese Experience) */}
-            {config.menu.id === 'mac-n-cheese' && (
-              <div className="mt-4 flex flex-wrap items-center gap-2 text-xs font-extrabold">
-                {[
-                  { label: '1. Pilih Base', done: true },
-                  {
-                    label: '2. Parsley',
-                    done: activeDraft.toppingIds.includes('parsley'),
-                  },
-                  {
-                    label: '3. Chili Flakes',
-                    done: activeDraft.toppingIds.includes('chili-flakes'),
-                  },
-                ].map((step, idx, arr) => (
-                  <React.Fragment key={step.label}>
-                    <span
-                      className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 tracking-wide transition ${
-                        step.done
-                          ? 'bg-[#161412] text-[#F7BE38] shadow-md ring-1 ring-[#F7BE38]/35'
-                          : 'bg-[#FFFDF9] text-[#161412]/75 shadow-sm ring-1 ring-[#5A3921]/20'
-                      }`}
-                    >
-                      {step.done && <CheckCircle2 className="h-3.5 w-3.5 shrink-0" />}
-                      {step.label}
-                    </span>
-                    {idx < arr.length - 1 && (
-                      <span aria-hidden="true" className="text-xs font-bold text-[#C92A2A]/70">
-                        →
-                      </span>
-                    )}
-                  </React.Fragment>
-                ))}
-              </div>
-            )}
+                  )}
+                </React.Fragment>
+              ))}
+            </div>
           </div>
 
           <div className="flex items-center gap-2 rounded-2xl bg-[#FFFDF9] px-4 py-2 text-xs shadow-sm ring-1 ring-[#161412]/10">
