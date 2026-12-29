@@ -10,7 +10,7 @@
  * - Ganti BrandMark jika ada logo SVG/PNG.
  * - Samakan email, Instagram, dan TikTok dengan akun resmi.
  * - Deep link GoFood di bawah ini terkonfirmasi untuk outlet Gading Tutuka
- *   (https://gofood.link/a/yM9AQis). GrabFood masih tautan pencarian merek.
+ *   (https://gofood.link/a/yM9AQis). GrabFood dinonaktifkan karena belum semua cabang aktif.
  */
 
 export interface BrandInfo {
@@ -85,7 +85,7 @@ export const footerContact: ContactInfo = {
   email: 'halo@khantako.id',
   emailHref: 'mailto:halo@khantako.id',
   gofoodUrl: 'https://gofood.link/a/yM9AQis',
-  grabfoodUrl: 'https://food.grab.com/id/id/restaurants?search=Khantako%20Takoyaki',
+  grabfoodUrl: '',
 };
 
 export const footerSocials: SocialLinkItem[] = [

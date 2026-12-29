@@ -11,6 +11,7 @@ import {
   type SocialLinkItem,
 } from '../data/siteConfig';
 import { InstagramGlyph, TikTokGlyph } from './BrandMarks';
+import { ScrollReveal } from './ScrollReveal';
 
 export interface FooterProps {
   id?: string;
@@ -31,10 +32,10 @@ function renderSocialIcon(socialId: SocialLinkItem['id']) {
 }
 
 const columnTitleClass =
-  'mb-3 text-xs font-bold tracking-[0.12em] text-[#EAA221] uppercase sm:text-[13px]';
+  'mb-2 text-[10px] font-bold tracking-[0.12em] text-[#EAA221] uppercase sm:mb-2.5 sm:text-[11px]';
 
 const textLinkClass =
-  'rounded text-xs font-semibold text-[#FFFDF9] transition-colors duration-200 hover:text-[#EAA221] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-bright-amber sm:text-sm';
+  'rounded text-[11px] font-semibold text-[#FFFDF9] transition-colors duration-200 hover:text-[#EAA221] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-bright-amber sm:text-xs';
 
 export default function Footer({
   id = 'footer',
@@ -56,15 +57,15 @@ export default function Footer({
     >
       <p
         aria-hidden="true"
-        className="pointer-events-none absolute right-4 bottom-1 font-display text-[3.5rem] leading-none font-black tracking-[0.06em] text-soft-cream/[0.03] uppercase select-none sm:right-8 sm:text-[5rem]"
+        className="pointer-events-none absolute right-4 bottom-1 font-display text-[2.5rem] leading-none font-black tracking-[0.06em] text-soft-cream/[0.03] uppercase select-none sm:right-8 sm:text-[4rem]"
       >
         KHANTAKO
       </p>
 
-      <div className="relative z-10 mx-auto w-full max-w-[1320px] px-5 pt-8 pb-5 sm:px-8 lg:px-10">
+      <div className="relative z-10 mx-auto w-full max-w-[1320px] px-4 pt-5 pb-20 sm:px-8 sm:pt-7 md:pb-5 lg:px-10">
         {/* Top bar: Emblem + tagline di kiri, CTA GoFood & WhatsApp di kanan */}
-        <div className="flex flex-col justify-between gap-4 border-b border-espresso-leather pb-6 sm:flex-row sm:items-center">
-          <div className="flex items-center gap-3.5">
+        <div className="flex flex-col justify-between gap-3 border-b border-espresso-leather pb-4 sm:flex-row sm:items-center sm:pb-5">
+          <ScrollReveal direction="up" distance={34} className="flex items-center gap-2.5 sm:gap-3">
             <a
               href="#beranda"
               aria-label={brand.name}
@@ -73,25 +74,25 @@ export default function Footer({
               <img
                 src="/khantako-logo.png"
                 alt={brand.name}
-                className="h-11 w-auto object-contain sm:h-12"
+                className="h-9 w-auto object-contain sm:h-11"
               />
             </a>
             <div className="min-w-0">
-              <p className="text-xs font-bold tracking-[0.12em] text-[#EAA221] uppercase">
+              <p className="text-[10px] font-bold tracking-[0.12em] text-[#EAA221] uppercase sm:text-[11px]">
                 {brand.tagline}
               </p>
-              <p className="mt-0.5 max-w-md text-xs leading-relaxed text-[#E9DEC9] sm:text-[13px]">
+              <p className="mt-0.5 max-w-md text-[10.5px] leading-snug text-[#E9DEC9] sm:text-xs">
                 Takoyaki &amp; street food hangat dari Bandung — dimasak segar setiap pesanan.
               </p>
             </div>
-          </div>
+          </ScrollReveal>
 
-          <div className="flex flex-wrap items-center gap-2.5">
+          <ScrollReveal direction="right" delay={0.08} className="flex flex-wrap items-center gap-2">
             <a
               href={contact.gofoodUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex min-h-9 items-center justify-center gap-2 rounded-full bg-[#EAA221] px-4 py-1.5 text-xs font-extrabold tracking-[0.06em] text-[#161412] uppercase transition-colors duration-200 hover:bg-[#F7BE38] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-bright-amber"
+              className="inline-flex min-h-8 items-center justify-center gap-1.5 rounded-full bg-[#EAA221] px-3.5 py-1 text-[10.5px] font-extrabold tracking-[0.06em] text-[#161412] uppercase transition-colors duration-200 hover:bg-[#F7BE38] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-bright-amber sm:min-h-9 sm:px-4 sm:text-[11px]"
             >
               <img
                 src="/gofood.jfif"
@@ -106,16 +107,17 @@ export default function Footer({
               href={contact.whatsappHref}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex min-h-9 items-center justify-center gap-2 rounded-full border border-linen-parchment/70 bg-soft-charcoal px-4 py-1.5 text-xs font-extrabold tracking-[0.06em] text-paper-white uppercase transition-colors duration-200 hover:border-bright-amber hover:text-bright-amber focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-bright-amber"
+              className="inline-flex min-h-8 items-center justify-center gap-1.5 rounded-full border border-linen-parchment/70 bg-soft-charcoal px-3.5 py-1 text-[10.5px] font-extrabold tracking-[0.06em] text-paper-white uppercase transition-colors duration-200 hover:border-bright-amber hover:text-bright-amber focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-bright-amber sm:min-h-9 sm:px-4 sm:text-[11px]"
             >
               <MessageCircle className="h-3.5 w-3.5 shrink-0" strokeWidth={2.2} />
               <span>WhatsApp</span>
             </a>
-          </div>
+          </ScrollReveal>
         </div>
 
-        {/* Grid utama 3 blok */}
-        <div className="grid grid-cols-1 gap-7 py-6 md:grid-cols-3 lg:gap-10">
+        {/* Grid utama 3 blok — 2 kolom compact di HP biar tidak tinggi */}
+        <ScrollReveal direction="up" distance={46} delay={0.14}>
+        <div className="grid grid-cols-2 gap-x-3 gap-y-4 py-4 md:grid-cols-3 md:gap-6 md:py-5 lg:gap-8">
           {/* Blok (a): Navigasi list vertikal editorial */}
           <nav aria-label="Navigasi Footer">
             <h3 className={columnTitleClass}>Navigasi</h3>
@@ -124,7 +126,7 @@ export default function Footer({
                 <li key={link.label}>
                   <a
                     href={link.href}
-                    className="group inline-flex items-center gap-1.5 whitespace-nowrap rounded text-sm font-medium text-soft-cream transition-colors duration-200 hover:text-[#EAA221] focus-visible:text-[#EAA221] focus-visible:ring-1 focus-visible:ring-[#EAA221] focus-visible:outline-none motion-reduce:transition-none"
+                    className="group inline-flex items-center gap-1 whitespace-nowrap rounded text-[11px] font-medium text-soft-cream transition-colors duration-200 hover:text-[#EAA221] focus-visible:text-[#EAA221] focus-visible:ring-1 focus-visible:ring-[#EAA221] focus-visible:outline-none motion-reduce:transition-none sm:text-xs"
                   >
                     <span
                       aria-hidden="true"
@@ -158,7 +160,7 @@ export default function Footer({
                   <a
                     href="#lokasi"
                     onClick={() => selectBranch(branch.id)}
-                    className="group relative flex items-center justify-between overflow-hidden rounded-lg border border-espresso-leather/80 bg-soft-charcoal/50 px-3 py-1.5 text-xs font-medium text-[#F6EFE2] transition-all duration-300 hover:-translate-y-0.5 hover:border-[#EAA221]/60 hover:bg-[#EAA221]/[0.06] hover:shadow-[0_6px_18px_rgb(234_162_33/0.12)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-bright-amber motion-reduce:transition-none sm:text-sm"
+                    className="group relative flex items-center justify-between overflow-hidden rounded-lg border border-espresso-leather/80 bg-soft-charcoal/50 px-2.5 py-1 text-[10.5px] font-medium text-[#F6EFE2] transition-all duration-300 hover:-translate-y-0.5 hover:border-[#EAA221]/60 hover:bg-[#EAA221]/[0.06] hover:shadow-[0_6px_18px_rgb(234_162_33/0.12)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-bright-amber motion-reduce:transition-none sm:px-3 sm:py-1.5 sm:text-xs"
                   >
                     <span
                       aria-hidden="true"
@@ -186,10 +188,10 @@ export default function Footer({
           </div>
 
           {/* Blok (c): Jam buka, WA, Email, Ikon Sosial */}
-          <div>
+          <div className="col-span-2 md:col-span-1">
             <h3 className={columnTitleClass}>Kontak Pusat</h3>
             <ul className="flex flex-col gap-2.5">
-              <li className="flex items-start gap-2.5 text-xs leading-relaxed text-[#F6EFE2] sm:text-sm">
+              <li className="flex items-start gap-2 text-[11px] leading-snug text-[#F6EFE2] sm:text-xs">
                 <span
                   aria-hidden="true"
                   className="grid h-7 w-7 shrink-0 place-items-center rounded-md border border-linen-parchment/60 bg-espresso-leather text-bright-amber"
@@ -255,11 +257,12 @@ export default function Footer({
             </p>
           </div>
         </div>
+        </ScrollReveal>
 
         {/* Bottom bar */}
-        <div className="flex flex-col items-start justify-between gap-2 border-t border-espresso-leather pt-4 sm:flex-row sm:items-center">
-          <p className="text-[11px] text-[#F6EFE2] sm:text-xs">{brand.copyright}</p>
-          <span className="text-[11px] font-semibold tracking-[0.08em] text-[#E9DEC9] uppercase sm:text-xs">
+        <div className="flex flex-col items-start justify-between gap-1.5 border-t border-espresso-leather pt-3 sm:flex-row sm:items-center">
+          <p className="text-[10px] text-[#F6EFE2] sm:text-[11px]">{brand.copyright}</p>
+          <span className="text-[10px] font-semibold tracking-[0.08em] text-[#E9DEC9] uppercase sm:text-[11px]">
             {brand.cityLabel}
           </span>
         </div>

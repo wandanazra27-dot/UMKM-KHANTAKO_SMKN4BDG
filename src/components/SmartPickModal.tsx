@@ -5,7 +5,7 @@ import { MENU_ITEMS, formatRupiah } from '../data/menuData';
 import { useCart } from '../context/CartContext';
 
 type BudgetOption = 'hemat' | 'sedang' | 'rame';
-type MoodOption = 'lumer' | 'gurih' | 'pedas' | 'dimsum' | 'bakar' | 'manis';
+type MoodOption = 'lumer' | 'gurih' | 'pedas' | 'dimsum' | 'manis';
 
 export const SmartPickModal: React.FC = () => {
   const { isSmartPickOpen, setIsSmartPickOpen, addItem, showToast } = useCart();
@@ -52,42 +52,6 @@ export const SmartPickModal: React.FC = () => {
           menuId: 'takoyaki',
           variantId: 'tako-10',
           reason: 'Biar makin komplit & kenyang bareng!',
-        });
-      }
-    } else if (mood === 'bakar') {
-      if (budget === 'hemat') {
-        picks.push({
-          menuId: 'sosis-bakar',
-          variantId: 'sosis-jumbo',
-          reason: 'Sosis jumbo juicy aroma bakaran cuma 15K!',
-        });
-      } else if (budget === 'sedang') {
-        picks.push({
-          menuId: 'sosis-bakar',
-          variantId: 'sosis-jumbo',
-          reason: 'Wangi smoky, saus tomat + mayo + pedas.',
-        });
-        picks.push({
-          menuId: 'dimsum',
-          variantId: 'dim-mix',
-          reason: 'Pendamping kukus lembut + Chilli Oil.',
-          note: 'Saus Dimsum + Chilli Oil',
-        });
-      } else {
-        picks.push({
-          menuId: 'sosis-bakar',
-          variantId: 'sosis-jumbo',
-          reason: 'Sosis bakar jumbo favorit nongkrong.',
-        });
-        picks.push({
-          menuId: 'takoyaki',
-          variantId: 'tako-15',
-          reason: 'Porsi isi 15 paling puas buat rame-rame.',
-        });
-        picks.push({
-          menuId: 'mac-n-cheese',
-          variantId: 'mac-moza',
-          reason: 'Tambahan creamy keju lumer.',
         });
       }
     } else if (mood === 'pedas') {
@@ -219,9 +183,10 @@ export const SmartPickModal: React.FC = () => {
           reason: 'Gurih + lumer bikin nagih.',
         });
         picks.push({
-          menuId: 'sosis-bakar',
-          variantId: 'sosis-jumbo',
-          reason: 'Sosis bakar jumbo pelengkap nongkrong.',
+          menuId: 'dimsum',
+          variantId: 'dim-mix',
+          reason: 'Dimsum kukus hangat pelengkap nongkrong.',
+          note: 'Saus Dimsum + Chilli Oil',
         });
       }
     }
@@ -312,7 +277,7 @@ export const SmartPickModal: React.FC = () => {
               </div>
             </div>
 
-            {/* Step 2: Mood (All 8 Khantako Menus Covered including Dimsum & Sosis Bakar!) */}
+            {/* Step 2: Mood (All 7 Khantako Menus Covered!) */}
             <div className="mt-4">
               <p className="text-[11px] font-bold tracking-widest text-[#E9DEC9]/60 uppercase">
                 2. Lagi Pengin Rasa Apa?
@@ -323,7 +288,6 @@ export const SmartPickModal: React.FC = () => {
                   { id: 'gurih' as const, label: 'Gurih Jepang' },
                   { id: 'pedas' as const, label: 'Pedas Korea' },
                   { id: 'dimsum' as const, label: 'Dimsum & Kukus' },
-                  { id: 'bakar' as const, label: 'Bakar & Smoky' },
                   { id: 'manis' as const, label: 'Manis Hangat' },
                 ].map((opt) => (
                   <button

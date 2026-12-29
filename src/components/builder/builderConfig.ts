@@ -5,7 +5,6 @@ import {
   DIMSUM_V1_ASSETS,
   MAC_N_CHEESE_V1_ASSETS,
   OKONOMIYAKI_V1_ASSETS,
-  SOSIS_BAKAR_V1_ASSETS,
   TOPPOKI_V1_ASSETS,
 } from '../../data/realisticMenuAssets';
 
@@ -370,15 +369,6 @@ function getSaucesForMenu(menu: MenuItem): BuilderToken[] {
         ...token,
         imageSrc: CORNDOG_V1_ASSETS.sauces[token.id] ?? token.imageSrc,
       }));
-    case 'sosis-bakar':
-      return [
-        SAUCE_CATALOG['saus-tomat'],
-        SAUCE_CATALOG['saus-pedas'],
-        SAUCE_CATALOG.mayonnaise,
-      ].map((token) => ({
-        ...token,
-        imageSrc: SOSIS_BAKAR_V1_ASSETS.sauces[token.id] ?? token.imageSrc,
-      }));
     case 'mac-n-cheese':
       return [];
     case 'bungeoppang':
@@ -406,7 +396,7 @@ function getSaucesForMenu(menu: MenuItem): BuilderToken[] {
 function getToppingsForMenu(menu: MenuItem): BuilderToken[] {
   switch (menu.id) {
     case 'takoyaki':
-      return [TOPPING_CATALOG.katsuobushi, TOPPING_CATALOG.nori];
+      return [TOPPING_CATALOG.katsuobushi];
     case 'okonomiyaki':
       return [TOPPING_CATALOG.katsuobushi, TOPPING_CATALOG.nori].map((token) => ({
         ...token,
@@ -435,15 +425,6 @@ function getToppingsForMenu(menu: MenuItem): BuilderToken[] {
       return [];
     case 'dimsum':
       return [];
-    case 'sosis-bakar':
-      return [
-        {
-          ...TOPPING_CATALOG['chili-flakes'],
-          label: 'Bubuk Cabai',
-          shortLabel: 'Bubuk Cabai',
-          imageSrc: SOSIS_BAKAR_V1_ASSETS.toppings['chili-flakes'],
-        },
-      ];
     default:
       return [TOPPING_CATALOG.katsuobushi, TOPPING_CATALOG.nori];
   }
@@ -496,8 +477,6 @@ function getPackagingForMenu(menuId: string): { type: PackagingType; label: stri
       return { type: 'skillet-tray', label: 'Baked Ceramic Mac n Cheese' };
     case 'corndog':
       return { type: 'skewer-tray', label: 'Plate Studio' };
-    case 'sosis-bakar':
-      return { type: 'skewer-tray', label: 'Grill Counter Sosis Bakar' };
     default:
       return { type: 'takoyaki-box', label: 'Box Khantako' };
   }
@@ -517,7 +496,6 @@ function getSlotShape(menuId: string): MenuBoxConfig['slotShape'] {
     case 'mac-n-cheese':
       return 'bowl';
     case 'corndog':
-    case 'sosis-bakar':
       return 'skewer';
     default:
       return 'plate';
@@ -528,8 +506,6 @@ function getTabLabel(menu: MenuItem): string {
   switch (menu.id) {
     case 'mac-n-cheese':
       return 'Mac n Cheese';
-    case 'sosis-bakar':
-      return 'Sosis Bakar';
     default:
       return menu.name
         .toLowerCase()

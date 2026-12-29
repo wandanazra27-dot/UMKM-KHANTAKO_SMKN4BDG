@@ -23,7 +23,6 @@ import { CornDogStage } from './CornDogStage';
 import { MacNCheeseStage } from './MacNCheeseStage';
 import { BungeoppangStage } from './BungeoppangStage';
 import { DimsumStage } from './DimsumStage';
-import { SosisBakarStage } from './SosisBakarStage';
 import type { PlacedTopping } from '../TableBuilderSection';
 
 export interface DragPayload {
@@ -114,7 +113,7 @@ export const BoxCanvas: React.FC<BoxCanvasProps> = ({
     config.menu.id === 'topokki' && variantId === 'topo-moza';
 
   const dishSauceIdsForOverlay =
-    config.menu.id === 'corndog' || config.menu.id === 'sosis-bakar'
+    config.menu.id === 'corndog'
       ? []
       : config.menu.id === 'topokki'
         ? sauceIds.filter((id) => id !== 'gochujang')
@@ -187,35 +186,41 @@ export const BoxCanvas: React.FC<BoxCanvasProps> = ({
   const activeToppings = config.toppings.filter((t) => toppingIds.includes(t.id));
 
   return (
-    <div className="flex min-h-[540px] flex-1 flex-col justify-between rounded-3xl bg-[#161412] p-4 text-[#FFFDF9] shadow-2xl sm:p-5 lg:min-h-0">
+    <div className="flex h-[410px] min-w-0 flex-1 flex-col justify-between rounded-2xl bg-[#161412] p-2.5 text-[#FFFDF9] shadow-2xl sm:h-[460px] sm:rounded-3xl sm:p-4 lg:h-auto lg:min-h-0 lg:p-5">
       {/* Header */}
-      <div className="flex items-start justify-between gap-2">
-        <div>
-          <p className="font-mono-receipt text-[10px] tracking-[0.22em] text-[#EAA221] uppercase">
-            {config.packagingLabel} • {orderLabel}
+      <div className="flex items-start justify-between gap-1.5">
+        <div className="min-w-0">
+          <p className="truncate font-mono-receipt text-[9px] tracking-[0.14em] text-[#EAA221] uppercase sm:text-[10px] sm:tracking-[0.22em]">
+            <span className="sm:hidden">{orderLabel}</span>
+            <span className="hidden sm:inline">
+              {config.packagingLabel} • {orderLabel}
+            </span>
           </p>
-          <h3 className="font-display text-2xl leading-tight tracking-wide text-[#FFFDF9]">
+          <h3 className="truncate font-display text-lg leading-tight tracking-wide text-[#FFFDF9] sm:text-xl lg:text-2xl">
             {config.menu.name}{' '}
-            <span className="text-base text-[#F7BE38]">({variantLabel})</span>
+            <span className="text-xs text-[#F7BE38] sm:text-sm lg:text-base">
+              ({variantLabel})
+            </span>
           </h3>
         </div>
-        <div className="flex items-center gap-1.5">
+        <div className="flex shrink-0 items-center gap-1">
           {config.supportsSlotFillings && (
             <button
               type="button"
               onClick={onAutoFillMix}
               title="Isi otomatis semua slot dengan varian rasa"
-              className="flex items-center gap-1 rounded-full bg-[#EAA221]/20 px-2.5 py-1.5 text-[10px] font-bold text-[#F7BE38] transition hover:bg-[#EAA221] hover:text-[#161412]"
+              className="flex items-center gap-1 rounded-full bg-[#EAA221]/20 px-2 py-1 text-[9.5px] font-bold text-[#F7BE38] transition hover:bg-[#EAA221] hover:text-[#161412] sm:px-2.5 sm:py-1.5 sm:text-[10px]"
             >
               <Sparkles className="h-3 w-3" />
-              Isi Mix
+              <span className="hidden sm:inline">Isi Mix</span>
+              <span className="sm:hidden">Mix</span>
             </button>
           )}
           <button
             type="button"
             onClick={onClearBox}
             title="Reset ke kondisi polos"
-            className="flex items-center gap-1 rounded-full bg-white/10 px-2.5 py-1.5 text-[10px] font-semibold text-[#E9DEC9] transition hover:bg-[#C92A2A] hover:text-white"
+            className="flex items-center gap-1 rounded-full bg-white/10 p-1.5 text-[10px] font-semibold text-[#E9DEC9] transition hover:bg-[#C92A2A] hover:text-white sm:px-2.5"
           >
             <RotateCcw className="h-3 w-3" />
           </button>
@@ -223,11 +228,11 @@ export const BoxCanvas: React.FC<BoxCanvasProps> = ({
       </div>
 
       {/* Status Line */}
-      <div className="mt-2 flex items-center justify-between gap-2 text-[11px]">
-        <span className="font-mono-receipt text-[#E9DEC9]/75">
+      <div className="mt-1.5 flex items-center justify-between gap-2 text-[10px] sm:mt-2 sm:text-[11px]">
+        <span className="truncate font-mono-receipt text-[#E9DEC9]/75">
           {config.supportsSlotFillings ? (
             <>
-              Slot terisi:{' '}
+              Slot:{' '}
               <strong className={filledCount === slotCount ? 'text-emerald-400' : 'text-[#F7BE38]'}>
                 {filledCount}/{slotCount}
               </strong>
@@ -235,12 +240,12 @@ export const BoxCanvas: React.FC<BoxCanvasProps> = ({
           ) : (
             <span className="text-[#F7BE38]">
               {!hasSauceOrTopping
-                ? 'State polos (belum ada saus/topping)'
-                : `${activeSauces.length} saus • ${activeToppings.length} topping`}
+                ? 'Polos'
+                : `${activeSauces.length} saus • ${activeToppings.length} top`}
             </span>
           )}
         </span>
-        <span className="truncate font-mono-receipt text-[9.5px] text-[#E9DEC9]/50">
+        <span className="hidden truncate font-mono-receipt text-[9.5px] text-[#E9DEC9]/50 sm:inline">
           {config.menu.id === 'bungeoppang'
             ? 'Klik/drag rasa ke Slot #1 & #2'
             : config.menu.id === 'dimsum'
@@ -321,8 +326,6 @@ export const BoxCanvas: React.FC<BoxCanvasProps> = ({
               else if (payload.kind === 'sauce') onToggleSauce(payload.tokenId, true);
             }}
           />
-        ) : config.menu.id === 'sosis-bakar' ? (
-          <SosisBakarStage sauceIds={sauceIds} toppingIds={toppingIds} />
         ) : !config.supportsSlotFillings ? (
           <div className="relative flex h-full w-full items-center justify-center bg-[#EDE3D2] p-2">
             <div className="relative aspect-square h-full max-h-full w-auto max-w-full">

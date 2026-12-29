@@ -61,13 +61,12 @@ const VARIANT_SERVINGS: Record<string, { servings: number; measure: string }> = 
   'dim-ayam': { servings: 2, measure: '4 pcs dimsum' },
   'dim-nori': { servings: 2, measure: '4 pcs dimsum' },
   'dim-seafood': { servings: 2, measure: '4 pcs dimsum' },
-  'sosis-jumbo': { servings: 1, measure: '1 tusuk jumbo' },
 };
 
 const EVENT_TIERS: { id: EventTier; label: string; tagline: string }[] = [
-  { id: 'hemat', label: 'Sekolah / OSIS', tagline: 'Takoyaki + Corndog + Bungeo' },
-  { id: 'komplit', label: 'Ulang Tahun / Arisan', tagline: 'Takoyaki + Dimsum + Bungeo' },
-  { id: 'spesial', label: 'Bazar & Event Besar', tagline: 'Full Mix + Okono + Topokki' },
+  { id: 'hemat', label: 'Sekolah / OSIS', tagline: 'Tako · Corndog · Bungeo' },
+  { id: 'komplit', label: 'Ultah / Arisan', tagline: 'Tako · Dimsum · Bungeo' },
+  { id: 'spesial', label: 'Bazar / Event', tagline: 'Mix · Okono · Topokki' },
 ];
 
 const GUEST_PRESETS = [15, 30, 50, 100, 200, 500];
@@ -198,6 +197,8 @@ export const EventCalculatorSection: React.FC = () => {
   const [customLines, setCustomLines] = useState<EventLineItem[] | null>(null);
   const [catalogOpen, setCatalogOpen] = useState<boolean>(false);
   const [catalogFilter, setCatalogFilter] = useState<CatalogFilter>('semua');
+  const [mobileEventTab, setMobileEventTab] = useState<'form' | 'slip'>('form');
+  const [showOptionalBrief, setShowOptionalBrief] = useState<boolean>(false);
 
   const [eventName, setEventName] = useState('');
   const [eventDate, setEventDate] = useState('');
@@ -345,7 +346,7 @@ export const EventCalculatorSection: React.FC = () => {
       if (catalogFilter === 'korea') return m.origin === 'KOREA';
       if (catalogFilter === 'moza') return m.categories.includes('moza');
       if (catalogFilter === 'dimsum-manis')
-        return m.category === 'dimsum' || m.category === 'manis' || m.id === 'sosis-bakar';
+        return m.category === 'dimsum' || m.category === 'manis';
       return true;
     });
   }, [catalogFilter]);
@@ -558,17 +559,17 @@ export const EventCalculatorSection: React.FC = () => {
     <section
       ref={sectionRef}
       id="paket-acara"
-      className="relative overflow-hidden bg-[#F6EFE2] pt-24 pb-20 text-[#161412]"
+      className="relative overflow-hidden bg-[#F6EFE2] pt-12 pb-10 text-[#161412] sm:pt-24 sm:pb-20"
     >
       {/* Crisp Sculpted Wave Divider from OrderFlowSection (#161412) — ZERO muddy smear! */}
       <svg
         aria-hidden="true"
         viewBox="0 0 1440 72"
         preserveAspectRatio="none"
-        className="pointer-events-none absolute top-0 right-0 left-0 z-10 h-10 w-full sm:h-14"
+        className="pointer-events-none absolute -top-[2px] right-0 left-0 z-10 block h-10 w-full sm:h-14"
       >
         <path
-          d="M0,0 L1440,0 L1440,26 C1120,76 320,76 0,26 Z"
+          d="M0,-2 L1440,-2 L1440,26 C1120,76 320,76 0,26 Z"
           fill="#161412"
         />
         <path
@@ -586,7 +587,7 @@ export const EventCalculatorSection: React.FC = () => {
           whileInView={{ opacity: 1, scale: 1 }}
           viewport={{ once: false, amount: 0.1 }}
           transition={{ duration: 0.5 }}
-          className="relative rounded-[28px] border-2 border-[#161412] bg-[#FFFDF9] p-5 shadow-[10px_10px_0px_#161412] will-change-transform sm:p-9"
+          className="relative rounded-[20px] border-2 border-[#161412] bg-[#FFFDF9] p-3.5 shadow-[5px_5px_0px_#161412] will-change-transform sm:rounded-[28px] sm:p-9 sm:shadow-[10px_10px_0px_#161412]"
         >
           {/* Animated Red Vintage Hanko Booking Stamp */}
           <motion.div
@@ -600,17 +601,49 @@ export const EventCalculatorSection: React.FC = () => {
             OPEN BOOKING • EVENT &amp; TENANT
           </motion.div>
 
-          <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-start">
+          {/* Mobile 2-Tab Switcher (< lg): Prevents stacking Form + Dark Slip vertically */}
+          <div className="mb-5 grid grid-cols-2 gap-1.5 rounded-2xl border-2 border-[#161412] bg-[#F6EFE2] p-1.5 lg:hidden">
+            <button
+              type="button"
+              onClick={() => setMobileEventTab('form')}
+              className={`rounded-xl py-2 text-xs font-extrabold transition ${
+                mobileEventTab === 'form'
+                  ? 'bg-[#161412] text-[#F7BE38] shadow-sm'
+                  : 'text-[#161412]/75'
+              }`}
+            >
+              1. Detail Acara
+            </button>
+            <button
+              type="button"
+              onClick={() => setMobileEventTab('slip')}
+              className={`rounded-xl py-2 text-xs font-extrabold transition ${
+                mobileEventTab === 'slip'
+                  ? 'bg-[#C92A2A] text-white shadow-sm'
+                  : 'text-[#161412]/75'
+              }`}
+            >
+              2. Paket ({formatK(summary.totalPrice)})
+            </button>
+          </div>
+
+          <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-start lg:gap-8">
             {/* LEFT: INTERACTIVE EVENT BRIEF FORM (5 Cols) */}
-            <div className="lg:col-span-5">
+            <motion.div
+              initial={{ opacity: 0, x: -28, y: 32, scale: 0.97 }}
+              whileInView={{ opacity: 1, x: 0, y: 0, scale: 1 }}
+              viewport={{ once: false, amount: 'some' }}
+              transition={{ duration: 0.72, ease: [0.16, 1, 0.3, 1] }}
+              className={`lg:col-span-5 lg:block ${mobileEventTab === 'form' ? 'block' : 'hidden'}`}
+            >
               <span className="inline-flex items-center gap-1.5 font-mono-receipt text-[11px] font-extrabold tracking-[0.22em] text-[#C92A2A] uppercase">
                 <Cake className="h-3.5 w-3.5" />
                 ULANG TAHUN • SEKOLAH • ARISAN • BAZAR
               </span>
-              <h2 className="font-display mt-2 text-4xl leading-[0.94] text-[#161412] uppercase sm:text-5xl">
+              <h2 className="font-display mt-1.5 text-[24px] leading-[0.98] text-[#161412] uppercase sm:mt-2 sm:text-5xl">
                 ACARA RAME? <span className="text-[#C92A2A]">BAWA BOOTH KHANTAKO.</span>
               </h2>
-              <p className="mt-2 text-sm leading-relaxed text-[#161412]/75">
+              <p className="mt-1.5 text-xs leading-relaxed text-[#161412]/75 sm:mt-2 sm:text-sm">
                 Rakit paket dari <strong>{totalVariantsCount} varian menu</strong>, cek budget,
                 lalu kirim WA cabang atau salin ke grup panitia.
               </p>
@@ -644,7 +677,7 @@ export const EventCalculatorSection: React.FC = () => {
               </div>
 
               {/* 2. UNRESTRICTED GUEST COUNT */}
-              <div className="mt-4 rounded-2xl border-2 border-[#161412] bg-[#F6EFE2] p-4">
+              <div className="mt-3 rounded-2xl border-2 border-[#161412] bg-[#F6EFE2] p-3 sm:mt-4 sm:p-4">
                 <div className="flex flex-wrap items-center justify-between gap-2.5">
                   <div>
                     <label
@@ -713,11 +746,11 @@ export const EventCalculatorSection: React.FC = () => {
               </div>
 
               {/* 3. QUICK TEMPLATES */}
-              <div className="mt-4">
-                <p className="mb-1.5 font-mono-receipt text-[10px] font-extrabold tracking-wider text-[#161412]/65 uppercase">
-                  Paket Awal Cepat (Semua Bisa Diedit di Kanan)
+              <div className="mt-3 sm:mt-4">
+                <p className="mb-1 font-mono-receipt text-[9.5px] font-extrabold tracking-wider text-[#161412]/65 uppercase sm:mb-1.5 sm:text-[10px]">
+                  Paket Awal Cepat
                 </p>
-                <div className="grid grid-cols-3 gap-2">
+                <div className="grid grid-cols-3 gap-1.5 sm:gap-2">
                   {EVENT_TIERS.map((t) => {
                     const active = tier === t.id && customLines === null;
                     return (
@@ -725,15 +758,17 @@ export const EventCalculatorSection: React.FC = () => {
                         key={t.id}
                         type="button"
                         onClick={() => handleSelectTier(t.id)}
-                        className={`rounded-xl border-2 p-2.5 text-left transition ${
+                        className={`flex flex-col items-center justify-center rounded-xl border-2 px-1.5 py-2.5 text-center transition sm:px-2.5 ${
                           active
                             ? 'border-[#161412] bg-[#C92A2A] text-white shadow-[3px_3px_0px_#161412]'
                             : 'border-[#161412]/20 bg-[#FFFDF9] text-[#161412] hover:border-[#161412]'
                         }`}
                       >
-                        <p className="text-[11px] leading-tight font-extrabold">{t.label}</p>
+                        <p className="whitespace-nowrap text-[10px] leading-tight font-extrabold sm:text-[11px]">
+                          {t.label}
+                        </p>
                         <p
-                          className={`mt-1 text-[9px] leading-snug ${
+                          className={`mt-1 text-[8.5px] leading-tight sm:text-[9px] ${
                             active ? 'text-white/85' : 'text-[#161412]/60'
                           }`}
                         >
@@ -745,8 +780,25 @@ export const EventCalculatorSection: React.FC = () => {
                 </div>
               </div>
 
-              {/* 4. OPTIONAL PRACTICAL EVENT BRIEF */}
-              <div className="mt-4 grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+              {/* 4. OPTIONAL PRACTICAL EVENT BRIEF (Collapsible on mobile to keep form compact!) */}
+              <div className="mt-3 lg:hidden">
+                <button
+                  type="button"
+                  onClick={() => setShowOptionalBrief((v) => !v)}
+                  className="flex w-full items-center justify-between rounded-xl border border-dashed border-[#161412]/30 bg-[#F6EFE2]/70 px-3 py-2 text-[10.5px] font-extrabold text-[#161412]"
+                >
+                  <span>+ Nama Acara, Tanggal &amp; Budget (Opsional)</span>
+                  <ChevronDown
+                    className={`h-3.5 w-3.5 transition-transform ${showOptionalBrief ? 'rotate-180' : ''}`}
+                  />
+                </button>
+              </div>
+
+              <div
+                className={`mt-3 grid-cols-1 gap-2 sm:grid-cols-2 lg:mt-4 lg:grid lg:gap-2.5 ${
+                  showOptionalBrief ? 'grid' : 'hidden lg:grid'
+                }`}
+              >
                 <div className="sm:col-span-2">
                   <label
                     htmlFor="event-name"
@@ -867,12 +919,26 @@ export const EventCalculatorSection: React.FC = () => {
                   ))}
                 </select>
               </div>
-            </div>
+              {/* Mobile Quick-Jump to Proposal Slip */}
+              <button
+                type="button"
+                onClick={() => setMobileEventTab('slip')}
+                className="mt-4 flex w-full items-center justify-center gap-2 rounded-full bg-[#C92A2A] py-2.5 text-xs font-extrabold tracking-wider text-white uppercase shadow-md lg:hidden"
+              >
+                Lihat Paket &amp; Estimasi ({formatRupiah(summary.totalPrice)}) →
+              </button>
+            </motion.div>
 
             {/* RIGHT: FULL-FUNCTIONAL EVENT ORDER BUILDER SLIP (7 Cols) */}
             <motion.div
               style={{ y: slipY }}
-              className="rounded-2xl border-2 border-[#161412] bg-[#1A1614] p-5 text-[#FFFDF9] shadow-[6px_6px_0px_#EAA221] will-change-transform sm:p-6 lg:col-span-7"
+              initial={{ opacity: 0, x: 28, y: 40, scale: 0.96 }}
+              whileInView={{ opacity: 1, x: 0, y: 0, scale: 1 }}
+              viewport={{ once: false, amount: 'some' }}
+              transition={{ duration: 0.78, delay: 0.12, ease: [0.16, 1, 0.3, 1] }}
+              className={`rounded-2xl border-2 border-[#161412] bg-[#1A1614] p-4 text-[#FFFDF9] shadow-[6px_6px_0px_#EAA221] will-change-transform sm:p-6 lg:col-span-7 lg:block ${
+                mobileEventTab === 'slip' ? 'block' : 'hidden'
+              }`}
             >
               {/* Slip Header */}
               <div className="flex flex-wrap items-start justify-between gap-2 border-b-2 border-dashed border-white/20 pb-3.5">
@@ -1069,7 +1135,7 @@ export const EventCalculatorSection: React.FC = () => {
                 )}
               </div>
 
-              {/* EXPANDABLE FULL CATALOG: ALL 8 MENUS & ALL 17 REAL VARIANTS */}
+              {/* EXPANDABLE FULL CATALOG: ALL 7 MENUS & ALL REAL VARIANTS */}
               <div className="mt-3 border-t border-white/12 pt-3">
                 <button
                   type="button"
@@ -1078,7 +1144,7 @@ export const EventCalculatorSection: React.FC = () => {
                 >
                   <span className="flex items-center gap-2 text-xs font-extrabold text-[#F7BE38]">
                     <Plus className="h-4 w-4" />
-                    Tambah dari Semua 8 Menu &amp; {totalVariantsCount} Varian Khantako
+                    Tambah dari Semua 7 Menu &amp; {totalVariantsCount} Varian Khantako
                   </span>
                   <ChevronDown
                     className={`h-4 w-4 text-[#F7BE38] transition-transform ${
@@ -1099,11 +1165,11 @@ export const EventCalculatorSection: React.FC = () => {
                       <div className="mt-2.5 flex flex-wrap gap-1.5">
                         {(
                           [
-                            { id: 'semua', label: 'Semua (8)' },
+                            { id: 'semua', label: 'Semua (7)' },
                             { id: 'jepang', label: 'Jepang' },
                             { id: 'korea', label: 'Korea' },
                             { id: 'moza', label: 'Serba Moza' },
-                            { id: 'dimsum-manis', label: 'Dimsum, Manis & Sosis' },
+                            { id: 'dimsum-manis', label: 'Dimsum & Manis' },
                           ] as const
                         ).map((cat) => (
                           <button

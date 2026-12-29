@@ -14,9 +14,7 @@ import {
   ChevronDown,
   ExternalLink,
   MapPin,
-  Pause,
   PenLine,
-  Play,
   Plus,
   Quote,
   Send,
@@ -161,13 +159,13 @@ const VERIFIED_REVIEWS: VerifiedReview[] = [
     platform: 'GoFood',
     rating: 5,
     dateLabel: 'Best Seller',
-    menuOrdered: 'Sosis Bakar Jumbo',
-    menuId: 'sosis-bakar',
-    variantId: 'sosis-jumbo',
-    price: 15000,
-    proofImage: '/images/sosis-bakar.jpg',
+    menuOrdered: 'Mac n Cheese Mozarella',
+    menuId: 'mac-n-cheese',
+    variantId: 'mac-moza',
+    price: 20000,
+    proofImage: '/images/mac-n-cheese.jpg',
     quote:
-      'Sosis bakar jumbo & Mac n Cheese Mozarella-nya pas banget buat nemenin nongkrong. Enak sekarang bisa racik & hitung total dulu dari rumah biar cepat!',
+      'Mac n Cheese Mozarella-nya creamy banget buat nemenin nongkrong. Enak sekarang bisa racik & hitung total dulu dari rumah biar cepat!',
     highlightTag: 'Anti Antre',
     verifyUrl: 'https://www.google.com/search?q=GoFood+Khantako+Takoyaki+Bandung',
     verifyLabel: 'GoFood',
@@ -282,7 +280,6 @@ export const ReviewsSection: React.FC = () => {
   const heroScoreRef = useRef<HTMLSpanElement>(null);
 
   const [platformFilter, setPlatformFilter] = useState<'Semua' | ReviewPlatform>('Semua');
-  const [isPaused, setIsPaused] = useState(false);
   const [addedReviewId, setAddedReviewId] = useState<string | null>(null);
   const [writeOpen, setWriteOpen] = useState(false);
 
@@ -438,29 +435,11 @@ export const ReviewsSection: React.FC = () => {
             'linear-gradient(180deg, #F6EFE2 0%, rgba(246,239,226,0.7) 55%, rgba(246,239,226,0) 100%)',
         }}
       />
-      {/* Crisp Sculpted Bottom Wave into dark PANAS | LUMER Footer banner (#161412) */}
-      <svg
-        aria-hidden="true"
-        viewBox="0 0 1440 72"
-        preserveAspectRatio="none"
-        className="pointer-events-none absolute right-0 bottom-0 left-0 z-10 h-10 w-full sm:h-14"
-      >
-        <path
-          d="M0,46 C320,-4 1120,-4 1440,46 L1440,72 L0,72 Z"
-          fill="#161412"
-        />
-        <path
-          d="M0,46 C320,-4 1120,-4 1440,46"
-          fill="none"
-          stroke="#EAA221"
-          strokeWidth="2.5"
-        />
-      </svg>
-      {/* TALL STICKY PARALLAX RUNWAY (210vh — auto-animated 0.0 -> 4.8★ -> Review River) */}
-      <div ref={trackRef} className="relative h-[210vh]">
+      {/* UNIFIED SCROLL-PARALLAX RATING & AUTO-MOVING REVIEW WALL (HP 155vh + Desktop 210vh!) */}
+      <div ref={trackRef} className="relative h-[155vh] lg:h-[210vh]">
         <div
           ref={heroStageRef}
-          className="sticky top-0 flex h-screen w-full flex-col justify-center overflow-hidden pt-16"
+          className="sticky top-0 flex h-[100svh] w-full flex-col justify-center overflow-hidden pt-16 pb-14 sm:pb-4 lg:h-screen lg:pb-0"
         >
           {/* Warm Ambient Golden & Crimson Radial Glow */}
           <div
@@ -495,23 +474,23 @@ export const ReviewsSection: React.FC = () => {
             </motion.div>
 
             {/* MASSIVE 0.0 -> 4.8 / 5.0 AUTO-COUNTING HERO SCORE (0 RE-RENDERS!) */}
-            <div className="mt-3 flex items-baseline justify-center gap-2">
+            <div className="mt-2 flex items-baseline justify-center gap-1.5 sm:mt-3 sm:gap-2">
               <span
                 ref={heroScoreRef}
-                className="font-display text-[110px] leading-none text-[#161412] tabular-nums drop-shadow-[0_12px_30px_rgba(22,20,18,0.16)] sm:text-[156px]"
+                className="font-display text-[74px] leading-none text-[#161412] tabular-nums drop-shadow-[0_12px_30px_rgba(22,20,18,0.16)] sm:text-[130px] lg:text-[156px]"
               >
                 0.0
               </span>
-              <span className="font-display text-4xl text-[#C92A2A] sm:text-5xl">/ 5.0</span>
+              <span className="font-display text-2xl text-[#C92A2A] sm:text-4xl lg:text-5xl">/ 5.0</span>
             </div>
 
-            <p className="max-w-lg text-sm font-semibold text-[#161412]/80 sm:text-base">
+            <p className="max-w-lg text-xs font-semibold text-[#161412]/80 sm:text-sm lg:text-base">
               Dipercaya pecinta Japanese &amp; Korean Street Food di{' '}
               <strong className="text-[#C92A2A]">Kabupaten Bandung &amp; Festival Citylink</strong>
             </p>
 
             {/* 4 Mini Auto-Animated Gauge Pills */}
-            <div className="mt-6 grid w-full max-w-3xl grid-cols-2 gap-2.5 sm:grid-cols-4">
+            <div className="mt-4 grid w-full max-w-3xl grid-cols-2 gap-2 sm:mt-6 sm:grid-cols-4 sm:gap-2.5">
               {RATING_METRICS.map((m, idx) => (
                 <AutoMetricGauge
                   key={m.label}
@@ -542,14 +521,14 @@ export const ReviewsSection: React.FC = () => {
             }}
             className="relative z-30 flex w-full flex-col justify-between"
           >
-            {/* Header Bar + Interactive Platform Filters & Pause Toggle */}
+            {/* Header Bar + Interactive Platform Filters */}
             <div className="mx-auto flex w-full max-w-7xl flex-col justify-between gap-3 px-4 lg:flex-row lg:items-end lg:px-8">
               <div>
                 <span className="inline-flex items-center gap-1.5 rounded-full bg-[#161412] px-3 py-1 font-mono-receipt text-[10px] font-bold tracking-[0.2em] text-[#F7BE38] uppercase">
                   <BadgeCheck className="h-3.5 w-3.5 text-emerald-400" />
                   DINDING ULASAN BOOTH • KLIK MENU UNTUK COBA
                 </span>
-                <h2 className="font-display mt-2 text-4xl leading-none text-[#161412] uppercase sm:text-5xl">
+                <h2 className="font-display mt-1.5 text-[25px] leading-none text-[#161412] uppercase sm:mt-2 sm:text-4xl lg:text-5xl">
                   KATA PELANGGAN <span className="text-[#C92A2A]">KHANTAKO</span>
                 </h2>
               </div>
@@ -570,7 +549,7 @@ export const ReviewsSection: React.FC = () => {
                       key={tab}
                       type="button"
                       onClick={() => setPlatformFilter(tab)}
-                      className={`rounded-full border-2 px-3 py-1.5 text-[11px] font-extrabold transition ${
+                      className={`rounded-full border-2 px-2.5 py-1 text-[10px] font-extrabold transition sm:px-3 sm:py-1.5 sm:text-[11px] ${
                         active
                           ? 'border-[#161412] bg-[#161412] text-[#F7BE38] shadow-[2px_2px_0px_#EAA221]'
                           : 'border-[#161412]/20 bg-[#FFFDF9] text-[#161412] hover:border-[#161412]'
@@ -580,29 +559,17 @@ export const ReviewsSection: React.FC = () => {
                     </button>
                   );
                 })}
-
-                <button
-                  type="button"
-                  onClick={() => setIsPaused((v) => !v)}
-                  className="inline-flex items-center gap-1 rounded-full border-2 border-[#161412]/25 bg-[#FFFDF9] px-3 py-1.5 font-mono-receipt text-[10px] font-extrabold text-[#161412] uppercase transition hover:border-[#161412] hover:bg-[#EAA221]"
-                >
-                  {isPaused ? <Play className="h-3 w-3" /> : <Pause className="h-3 w-3" />}
-                  {isPaused ? 'Jalan' : 'Jeda'}
-                </button>
               </div>
             </div>
 
             {/* TACTILE WASHI-TAPED REVIEW WALL (ALTERNATING CREAM & ESPRESSO CARDS!) */}
-            <div className="relative mt-5 overflow-hidden py-5">
+            <div className="relative mt-3 overflow-hidden py-3 sm:mt-5 sm:py-5">
               {/* Soft Cream Edge Fades */}
-              <div className="pointer-events-none absolute inset-y-0 left-0 z-20 w-8 bg-gradient-to-r from-[#EFE4CF] to-transparent sm:w-20" />
-              <div className="pointer-events-none absolute inset-y-0 right-0 z-20 w-8 bg-gradient-to-l from-[#EFE4CF] to-transparent sm:w-20" />
+              <div className="pointer-events-none absolute inset-y-0 left-0 z-20 w-6 bg-gradient-to-r from-[#EFE4CF] to-transparent sm:w-20" />
+              <div className="pointer-events-none absolute inset-y-0 right-0 z-20 w-6 bg-gradient-to-l from-[#EFE4CF] to-transparent sm:w-20" />
 
               {filteredReviews.length >= 4 ? (
-                <div
-                  style={{ animationPlayState: isPaused ? 'paused' : 'running' }}
-                  className="animate-marquee-cards flex items-stretch gap-6 pr-6"
-                >
+                <div className="animate-marquee-cards flex items-stretch gap-3.5 pr-3.5 sm:gap-6 sm:pr-6">
                   {[...filteredReviews, ...filteredReviews].map((rev, idx) => {
                     const isDarkCard = idx % 2 === 1;
                     const tiltClass = idx % 2 === 0 ? '-rotate-[1.2deg]' : 'rotate-[1.1deg]';
@@ -611,25 +578,25 @@ export const ReviewsSection: React.FC = () => {
                     return (
                       <article
                         key={`${rev.id}-${idx}`}
-                        className={`group relative flex w-[320px] shrink-0 flex-col justify-between rounded-[24px] border-2 border-[#161412] p-5 transition-all duration-300 hover:z-20 hover:-translate-y-2 hover:rotate-0 sm:w-[360px] ${tiltClass} ${
+                        className={`group relative flex w-[228px] shrink-0 flex-col justify-between rounded-[18px] border-2 border-[#161412] p-2.5 transition-all duration-300 hover:z-20 hover:-translate-y-2 hover:rotate-0 sm:w-[340px] sm:rounded-[24px] sm:p-5 lg:w-[360px] ${tiltClass} ${
                           isDarkCard
-                            ? 'bg-[#1B1614] text-[#FFFDF9] shadow-[6px_6px_0px_#C92A2A]'
-                            : 'bg-[#FFFDF9] text-[#161412] shadow-[6px_6px_0px_#EAA221]'
+                            ? 'bg-[#1B1614] text-[#FFFDF9] shadow-[4px_4px_0px_#C92A2A] sm:shadow-[6px_6px_0px_#C92A2A]'
+                            : 'bg-[#FFFDF9] text-[#161412] shadow-[4px_4px_0px_#EAA221] sm:shadow-[6px_6px_0px_#EAA221]'
                         }`}
                       >
                         {/* Authentic Top Washi Tape Accent */}
                         <span
                           aria-hidden="true"
-                          className={`pointer-events-none absolute -top-2.5 left-1/2 h-4 w-16 -translate-x-1/2 -rotate-2 rounded-xs border border-[#161412]/15 opacity-90 shadow-xs ${
+                          className={`pointer-events-none absolute -top-2 left-1/2 h-3 w-12 -translate-x-1/2 -rotate-2 rounded-xs border border-[#161412]/15 opacity-90 shadow-xs sm:-top-2.5 sm:h-4 sm:w-16 ${
                             isDarkCard ? 'bg-[#EAA221]' : 'bg-[#C92A2A]/85'
                           }`}
                         />
 
                         <div>
                           {/* Platform Stamp + Stars */}
-                          <div className="flex items-center justify-between gap-2">
+                          <div className="flex items-center justify-between gap-1.5 sm:gap-2">
                             <span
-                              className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[10px] font-extrabold tracking-wider uppercase ${
+                              className={`inline-flex shrink-0 items-center gap-0.5 rounded-full px-2 py-0.5 text-[8.5px] font-extrabold tracking-wider uppercase sm:gap-1 sm:px-2.5 sm:text-[10px] ${
                                 rev.platform === 'GoFood'
                                   ? 'bg-emerald-500/20 text-emerald-600'
                                   : rev.platform === 'Instagram'
@@ -639,16 +606,16 @@ export const ReviewsSection: React.FC = () => {
                                       : 'bg-[#EAA221]/25 text-[#9A5B00]'
                               } ${isDarkCard && rev.platform !== 'Ulasan Web' ? '!text-[#F7BE38]' : ''}`}
                             >
-                              <BadgeCheck className="h-3 w-3" />
+                              <BadgeCheck className="h-2.5 w-2.5 sm:h-3 sm:w-3" />
                               {rev.platform}
                             </span>
 
                             <div className="flex items-center gap-0.5 text-[#EAA221]">
                               {Array.from({ length: rev.rating }).map((_, s) => (
-                                <Star key={s} className="h-3.5 w-3.5 fill-current" />
+                                <Star key={s} className="h-2.5 w-2.5 fill-current sm:h-3.5 sm:w-3.5" />
                               ))}
                               <span
-                                className={`ml-1 font-mono-receipt text-[10px] font-bold ${
+                                className={`ml-1 hidden whitespace-nowrap font-mono-receipt text-[10px] font-bold sm:inline ${
                                   isDarkCard ? 'text-[#E9DEC9]/70' : 'text-[#161412]/60'
                                 }`}
                               >
@@ -659,7 +626,7 @@ export const ReviewsSection: React.FC = () => {
 
                           {/* Shoppable Food Photo Strip (+ Coba Menu Ini!) */}
                           <div
-                            className={`mt-3.5 flex items-center gap-3 rounded-2xl border p-2.5 ${
+                            className={`mt-2 flex items-center gap-2 rounded-xl border p-1.5 sm:mt-3.5 sm:gap-3 sm:rounded-2xl sm:p-2.5 ${
                               isDarkCard
                                 ? 'border-white/12 bg-white/[0.06]'
                                 : 'border-[#161412]/10 bg-[#F6EFE2]'
@@ -668,11 +635,11 @@ export const ReviewsSection: React.FC = () => {
                             <img
                               src={rev.proofImage}
                               alt={rev.menuOrdered}
-                              className="h-13 w-13 shrink-0 rounded-xl border-2 border-[#FFFDF9] object-cover shadow-sm"
+                              className="h-9 w-9 shrink-0 rounded-lg border border-[#FFFDF9] object-cover shadow-sm sm:h-13 sm:w-13 sm:rounded-xl sm:border-2"
                             />
                             <div className="min-w-0 flex-1">
                               <span
-                                className={`inline-block rounded px-1.5 py-0.5 font-mono-receipt text-[9px] font-extrabold uppercase ${
+                                className={`inline-block rounded px-1 py-0.5 font-mono-receipt text-[7.5px] font-extrabold uppercase sm:px-1.5 sm:text-[9px] ${
                                   isDarkCard
                                     ? 'bg-[#EAA221]/20 text-[#F7BE38]'
                                     : 'bg-[#C92A2A]/12 text-[#9A2121]'
@@ -680,7 +647,7 @@ export const ReviewsSection: React.FC = () => {
                               >
                                 {rev.highlightTag}
                               </span>
-                              <p className="mt-0.5 truncate text-xs font-extrabold">
+                              <p className="mt-0.5 truncate text-[10px] font-extrabold sm:text-xs">
                                 {rev.menuOrdered}
                               </p>
                             </div>
@@ -688,28 +655,28 @@ export const ReviewsSection: React.FC = () => {
                               type="button"
                               onClick={() => handleTryFromReview(rev)}
                               title={`Tambah ${rev.menuOrdered} ke Nampan`}
-                              className={`inline-flex shrink-0 flex-col items-center rounded-xl px-2.5 py-1.5 text-[10px] font-extrabold transition active:scale-95 ${
+                              className={`inline-flex shrink-0 flex-col items-center rounded-lg px-1.5 py-1 text-[9px] font-extrabold transition active:scale-95 sm:rounded-xl sm:px-2.5 sm:py-1.5 sm:text-[10px] ${
                                 isAdded
                                   ? 'bg-emerald-500 text-white'
                                   : 'bg-[#EAA221] text-[#161412] hover:bg-[#F7BE38]'
                               }`}
                             >
-                              {isAdded ? <Check className="h-3.5 w-3.5" /> : <Plus className="h-3.5 w-3.5" />}
-                              <span className="font-mono-receipt text-[9px]">
+                              {isAdded ? <Check className="h-2.5 w-2.5 sm:h-3.5 sm:w-3.5" /> : <Plus className="h-2.5 w-2.5 sm:h-3.5 sm:w-3.5" />}
+                              <span className="font-mono-receipt text-[8px] sm:text-[9px]">
                                 {formatK(rev.price)}
                               </span>
                             </button>
                           </div>
 
                           {/* Quote */}
-                          <div className="mt-3.5">
+                          <div className="mt-2 sm:mt-3.5">
                             <Quote
-                              className={`mb-1 h-4 w-4 ${
+                              className={`mb-0.5 h-3 w-3 sm:mb-1 sm:h-4 sm:w-4 ${
                                 isDarkCard ? 'text-[#EAA221]/60' : 'text-[#C92A2A]/45'
                               }`}
                             />
                             <p
-                              className={`text-xs leading-relaxed sm:text-[13px] ${
+                              className={`line-clamp-3 text-[10.5px] leading-snug sm:line-clamp-none sm:text-[13px] sm:leading-relaxed ${
                                 isDarkCard ? 'text-[#E9DEC9]/90' : 'text-[#221A15]'
                               }`}
                             >
@@ -720,24 +687,24 @@ export const ReviewsSection: React.FC = () => {
 
                         {/* Crisp Reviewer Footer */}
                         <div
-                          className={`mt-4 flex items-center justify-between gap-2 border-t border-dashed pt-3 ${
+                          className={`mt-2.5 flex items-center justify-between gap-1.5 border-t border-dashed pt-2 sm:mt-4 sm:gap-2 sm:pt-3 ${
                             isDarkCard ? 'border-white/15' : 'border-[#161412]/15'
                           }`}
                         >
-                          <div className="flex min-w-0 items-center gap-2">
+                          <div className="flex min-w-0 items-center gap-1.5 sm:gap-2">
                             <span
-                              className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-[11px] font-extrabold text-white shadow-sm ${rev.avatarBg}`}
+                              className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-[9px] font-extrabold text-white shadow-sm sm:h-8 sm:w-8 sm:text-[11px] ${rev.avatarBg}`}
                             >
                               {rev.avatarInitials}
                             </span>
                             <div className="min-w-0">
-                              <p className="truncate text-xs font-extrabold">{rev.reviewer}</p>
+                              <p className="truncate text-[10px] font-extrabold sm:text-xs">{rev.reviewer}</p>
                               <p
-                                className={`flex items-center gap-1 truncate text-[10px] ${
+                                className={`flex items-center gap-0.5 truncate text-[8.5px] sm:gap-1 sm:text-[10px] ${
                                   isDarkCard ? 'text-[#E9DEC9]/65' : 'text-[#161412]/60'
                                 }`}
                               >
-                                <Store className="h-2.5 w-2.5 shrink-0 text-[#C92A2A]" />
+                                <Store className="h-2 w-2 shrink-0 text-[#C92A2A] sm:h-2.5 sm:w-2.5" />
                                 {rev.branch}
                               </p>
                             </div>
@@ -748,14 +715,14 @@ export const ReviewsSection: React.FC = () => {
                               href={rev.verifyUrl}
                               target="_blank"
                               rel="noreferrer"
-                              className={`inline-flex shrink-0 items-center gap-1 rounded-full px-3 py-1.5 text-[10px] font-extrabold transition ${
+                              className={`inline-flex shrink-0 items-center gap-0.5 rounded-full px-2 py-1 text-[8.5px] font-extrabold transition sm:gap-1 sm:px-3 sm:py-1.5 sm:text-[10px] ${
                                 isDarkCard
                                   ? 'bg-white/10 text-[#F7BE38] hover:bg-[#EAA221] hover:text-[#161412]'
                                   : 'bg-[#161412] text-[#F7BE38] hover:bg-[#C92A2A] hover:text-white'
                               }`}
                             >
                               {rev.verifyLabel}
-                              <ExternalLink className="h-2.5 w-2.5" />
+                              <ExternalLink className="h-2 w-2 sm:h-2.5 sm:w-2.5" />
                             </a>
                           )}
                         </div>
@@ -844,11 +811,12 @@ export const ReviewsSection: React.FC = () => {
             </div>
 
             {/* Bottom Interactive Action Strip + Write Your Review CTA */}
-            <div className="mx-auto mt-3 w-full max-w-7xl px-4 sm:px-6 lg:px-8">
-              <div className="flex flex-col items-center justify-between gap-3 rounded-2xl border-2 border-[#161412] bg-[#161412] px-5 py-3.5 text-[#FFFDF9] shadow-[5px_5px_0px_#C92A2A] sm:flex-row">
-                <div className="flex items-center gap-2.5 text-center sm:text-left">
-                  <MapPin className="h-4 w-4 shrink-0 text-[#F7BE38]" />
-                  <p className="text-xs font-semibold text-[#E9DEC9]">
+            <div className="mx-auto mt-2.5 w-full max-w-7xl px-4 sm:mt-3 sm:px-6 lg:px-8">
+              <div className="flex flex-col items-center justify-between gap-2.5 rounded-xl border-2 border-[#161412] bg-[#161412] px-3.5 py-2.5 text-[#FFFDF9] shadow-[4px_4px_0px_#C92A2A] sm:flex-row sm:gap-3 sm:rounded-2xl sm:px-5 sm:py-3.5 sm:shadow-[5px_5px_0px_#C92A2A]">
+                <div className="flex items-center justify-center gap-1.5 text-center sm:justify-start sm:gap-2.5 sm:text-left">
+                  <MapPin className="hidden h-4 w-4 shrink-0 text-[#F7BE38] sm:block" />
+                  <p className="text-[11px] leading-snug font-semibold text-[#E9DEC9] sm:text-xs">
+                    <MapPin className="mr-1 -mt-0.5 inline h-3 w-3 text-[#F7BE38] sm:hidden" />
                     Pernah jajan di Khantako?{' '}
                     <strong className="text-white">
                       Tempel ulasanmu langsung di dinding ini!
@@ -856,32 +824,33 @@ export const ReviewsSection: React.FC = () => {
                   </p>
                 </div>
 
-                <div className="flex flex-wrap justify-center gap-2">
+                <div className="flex w-full flex-wrap items-center justify-center gap-1.5 sm:w-auto sm:gap-2">
                   <button
                     type="button"
                     onClick={() => setWriteOpen(true)}
-                    className="inline-flex items-center gap-1.5 rounded-full bg-[#C92A2A] px-4 py-2 text-[11px] font-extrabold tracking-wider text-white uppercase shadow transition hover:bg-[#EAA221] hover:text-[#161412]"
+                    className="inline-flex shrink-0 items-center gap-1 rounded-full bg-[#C92A2A] px-2.5 py-1.5 text-[10px] font-extrabold tracking-wide text-white uppercase shadow transition hover:bg-[#EAA221] hover:text-[#161412] sm:gap-1.5 sm:px-4 sm:py-2 sm:text-[11px] sm:tracking-wider"
                   >
-                    <PenLine className="h-3.5 w-3.5" />
-                    Tulis Ulasan Kamu
+                    <PenLine className="h-3 w-3 sm:h-3.5 sm:w-3.5" />
+                    Tulis Ulasan<span className="hidden sm:inline"> Kamu</span>
                   </button>
                   <a
                     href="https://www.google.com/maps/search/Khantako+Takoyaki+Kabupaten+Bandung+Jawa+Barat"
                     target="_blank"
                     rel="noreferrer"
-                    className="inline-flex items-center gap-1.5 rounded-full bg-[#EAA221] px-4 py-2 text-[11px] font-extrabold text-[#161412] transition hover:bg-[#F7BE38]"
+                    className="inline-flex shrink-0 items-center gap-1 rounded-full bg-[#EAA221] px-2.5 py-1.5 text-[10px] font-extrabold text-[#161412] transition hover:bg-[#F7BE38] sm:gap-1.5 sm:px-4 sm:py-2 sm:text-[11px]"
                   >
-                    Google Maps
-                    <ExternalLink className="h-3 w-3" />
+                    <span className="hidden sm:inline">Google </span>Maps
+                    <ExternalLink className="h-2.5 w-2.5 sm:h-3 sm:w-3" />
                   </a>
                   <a
                     href="https://www.instagram.com/khantako_takoyaki/"
                     target="_blank"
                     rel="noreferrer"
-                    className="inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-white/5 px-4 py-2 text-[11px] font-bold text-white transition hover:border-[#EAA221] hover:text-[#F7BE38]"
+                    className="inline-flex shrink-0 items-center gap-1 rounded-full border border-white/20 bg-white/5 px-2.5 py-1.5 text-[10px] font-bold text-white transition hover:border-[#EAA221] hover:text-[#F7BE38] sm:gap-1.5 sm:px-4 sm:py-2 sm:text-[11px]"
                   >
-                    {KHANTAKO_INFO.instagram}
-                    <ArrowUpRight className="h-3 w-3" />
+                    <span className="sm:hidden">Instagram</span>
+                    <span className="hidden sm:inline">{KHANTAKO_INFO.instagram}</span>
+                    <ArrowUpRight className="h-2.5 w-2.5 sm:h-3 sm:w-3" />
                   </a>
                 </div>
               </div>
@@ -891,20 +860,24 @@ export const ReviewsSection: React.FC = () => {
       </div>
 
       {/* Crisp Sculpted Wave Transition into Lokasi & Cabang Kami (#22100E) */}
-      <svg
+      <div
         aria-hidden="true"
-        viewBox="0 0 1440 72"
-        preserveAspectRatio="none"
-        className="pointer-events-none absolute right-0 bottom-0 left-0 z-20 h-10 w-full sm:h-14"
+        className="pointer-events-none relative z-20 -mt-20 -mb-[2px] sm:-mt-12 lg:mt-0 lg:pt-4"
       >
-        <path d="M0,48 C360,-4 1080,-4 1440,48 L1440,72 L0,72 Z" fill="#22100E" />
-        <path
-          d="M0,48 C360,-4 1080,-4 1440,48"
-          fill="none"
-          stroke="#EAA221"
-          strokeWidth="2.5"
-        />
-      </svg>
+        <svg
+          viewBox="0 0 1440 72"
+          preserveAspectRatio="none"
+          className="pointer-events-none block h-10 w-full sm:h-14"
+        >
+          <path d="M-2,48 C360,-4 1080,-4 1442,48 L1442,74 L-2,74 Z" fill="#22100E" />
+          <path
+            d="M-2,48 C360,-4 1080,-4 1442,48"
+            fill="none"
+            stroke="#EAA221"
+            strokeWidth="2.5"
+          />
+        </svg>
+      </div>
 
       {/* LIVE GUESTBOOK MODAL: TEMPEL ULASAN KE DINDING KHANTAKO */}
       <AnimatePresence>

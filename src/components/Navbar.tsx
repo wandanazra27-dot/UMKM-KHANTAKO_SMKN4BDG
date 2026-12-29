@@ -211,7 +211,7 @@ export const Navbar: React.FC = () => {
     if (el) el.scrollIntoView({ behavior: 'smooth' });
   };
 
-  // Instant search across all 8 menu items & 4 bundling packages
+  // Instant search across all 7 menu items & 4 bundling packages
   const searchResults = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
 

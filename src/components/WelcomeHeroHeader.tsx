@@ -7,8 +7,14 @@ import {
   useSpring,
   useTransform,
 } from 'framer-motion';
-import { ArrowDown, ArrowRight, Flame, MapPin, Sparkles, Star } from 'lucide-react';
-import { KhantakoLogo } from './KhantakoLogo';
+import {
+  ArrowDown,
+  ArrowRight,
+  MapPin,
+  Sparkles,
+  Star,
+} from 'lucide-react';
+import { MENU_ITEMS } from '../data/menuData';
 
 interface WelcomeHeroHeaderProps {
   onQuickSelectDish?: (index: number) => void;
@@ -16,107 +22,123 @@ interface WelcomeHeroHeaderProps {
 
 const TITLE_LETTERS = 'KHANTAKO'.split('');
 
-const NOREN_PANELS = [
-  { jp: 'たこ', sub: 'OSAKA', bg: 'bg-[#B91C1C]', text: 'text-[#FFF9EE]' },
-  { jp: '焼', sub: 'FRESH', bg: 'bg-[#1C1715]', text: 'text-[#F7BE38]' },
-  { jp: '大阪', sub: 'JAPAN', bg: 'bg-[#B91C1C]', text: 'text-[#FFF9EE]' },
-  { jp: '味', sub: 'HALAL', bg: 'bg-[#EAA221]', text: 'text-[#161412]' },
-  { jp: '서울', sub: 'KOREA', bg: 'bg-[#B91C1C]', text: 'text-[#FFF9EE]' },
-  { jp: '熱々', sub: 'PANAS', bg: 'bg-[#1C1715]', text: 'text-[#F7BE38]' },
-  { jp: '旨い', sub: 'LUMER', bg: 'bg-[#B91C1C]', text: 'text-[#FFF9EE]' },
-];
-
-interface BrandScene {
-  id: string;
-  num: string;
-  label: string;
-  headline: string;
-  caption: string;
-  image: string;
-  leftPolaroid: { image: string; note: string };
-  rightPolaroid: { image: string; note: string };
-}
-
-const BRAND_SCENES: BrandScene[] = [
-  {
-    id: 'pan',
-    num: '01',
-    label: 'Dari Pan Panas',
-    headline: 'DIMASAK DADAKAN, SELALU HANGAT',
-    caption: 'Bukan stok dingin—setiap porsi baru naik ke pan panas begitu pesananmu masuk.',
-    image: '/images/kitchen-banner.jpg',
-    leftPolaroid: {
-      image: '/images/moment-friends.jpg',
-      note: 'Nongkrong Sore • Bandung',
-    },
-    rightPolaroid: {
-      image: '/images/cheese-pull.jpg',
-      note: 'Hangat & Lumer • 10K+',
-    },
-  },
-  {
-    id: 'craft',
-    num: '02',
-    label: 'Osaka × Seoul',
-    headline: 'DUA STREET FOOD, SATU BOOTH',
-    caption: 'Gurih panggang khas Jepang bertemu pedas-lumer street food Korea dengan 100% bahan halal.',
-    image: '/images/cheese-pull.jpg',
-    leftPolaroid: {
-      image: '/images/khantako-hero-scene.jpg',
-      note: 'Suasana Booth Merah',
-    },
-    rightPolaroid: {
-      image: '/images/moment-blogger.jpg',
-      note: 'Favorit Food Reviewer',
-    },
-  },
-  {
-    id: 'vibe',
-    num: '03',
-    label: '5 Cabang Bandung',
-    headline: 'HARGA ASLI LAPAK, BEBAS MIX',
-    caption: 'Temukan kami di Gading Tutuka, Gading Junti Asri, Miko Mall, Podomoro & Festival Citylink—tanpa biaya aplikasi ojol.',
-    image: '/images/khantako-hero-scene.jpg',
-    leftPolaroid: {
-      image: '/images/kitchen-banner.jpg',
-      note: 'Fresh From The Pan',
-    },
-    rightPolaroid: {
-      image: '/images/moment-friends.jpg',
-      note: 'Serunya Jajan Ramean',
-    },
-  },
-];
-
 const BRAND_TICKER = [
   'JAPANESE & KOREAN STREET FOOD',
-  'DIMASAK DADAKAN DARI PAN',
+  'DIMASAK DADAKAN DARI PAN PANAS',
   '100% BAHAN HALAL',
-  'HARGA ASLI LAPAK MULAI RP 10.000',
   '5 CABANG BANDUNG: GADING TUTUKA • JUNTI ASRI • MIKO MALL • PODOMORO • CITYLINK',
+  'RACIK ISIAN & SAUS SESUKA HATI',
   'RATING 4.8★ GOFOOD',
+];
+
+const SHORT_NAMES: Record<string, string> = {
+  takoyaki: 'Takoyaki',
+  okonomiyaki: 'Okonomiyaki',
+  topokki: 'Topokki',
+  corndog: 'Corndog',
+  'mac-n-cheese': 'Mac n Cheese',
+  bungeoppang: 'Bungeoppang',
+  dimsum: 'Dimsum',
+};
+
+const SAKURA_PETALS = [
+  { left: '46%', top: '14%', size: 14, dur: 8.5, delay: 0.2, dx: 26 },
+  { left: '54%', top: '26%', size: 11, dur: 9.8, delay: 1.4, dx: -22 },
+  { left: '66%', top: '12%', size: 13, dur: 7.9, delay: 0.8, dx: 28 },
+  { left: '78%', top: '22%', size: 12, dur: 9.1, delay: 2.1, dx: -18 },
+  { left: '90%', top: '18%', size: 15, dur: 10.2, delay: 0.5, dx: -26 },
+  { left: '12%', top: '18%', size: 12, dur: 9.4, delay: 1.7, dx: 20 },
+  { left: '58%', top: '58%', size: 10, dur: 8.2, delay: 2.8, dx: 18 },
+  { left: '84%', top: '62%', size: 13, dur: 9.6, delay: 1.0, dx: -20 },
+];
+
+const STEAM_PUFFS = [
+  { left: '34.4%', top: '55.5%', delay: 0, dur: 3.4, dx: -6 },
+  { left: '35.6%', top: '55.2%', delay: 1.1, dur: 3.8, dx: 7 },
+  { left: '33.3%', top: '56.0%', delay: 2.2, dur: 3.2, dx: -4 },
+];
+
+const LANTERN_GLOWS = [
+  { left: '7.5%', top: '50.2%', size: '9%', delay: 0 },
+  { left: '21.1%', top: '46.8%', size: '11%', delay: 0.8 },
+  { left: '44.6%', top: '51.6%', size: '9%', delay: 1.5 },
+];
+
+const ORIGIN_LABEL: Record<string, string> = {
+  JEPANG: 'Jepang',
+  KOREA: 'Korea',
+  COMFORT: 'Favorit',
+  DIMSUM: 'Kukus',
+};
+
+// 6 balanced spacious hexagonal slots surrounding the featured center plate (7 menus total, zero overlap!)
+const SATELLITE_SLOTS = [
+  { x: 18, y: 14, size: 58, blur: false, delay: 0.0, dur: 4.4 },
+  { x: 82, y: 14, size: 58, blur: false, delay: 0.3, dur: 4.6 },
+  { x: 94, y: 46, size: 52, blur: true, delay: 0.6, dur: 5.0 },
+  { x: 82, y: 78, size: 58, blur: false, delay: 0.9, dur: 5.1 },
+  { x: 18, y: 78, size: 58, blur: false, delay: 0.4, dur: 4.8 },
+  { x: 6, y: 46, size: 52, blur: true, delay: 0.2, dur: 4.5 },
 ];
 
 export const WelcomeHeroHeader: React.FC<WelcomeHeroHeaderProps> = ({
   onQuickSelectDish,
 }) => {
-  void onQuickSelectDish;
   const heroRef = useRef<HTMLElement>(null);
-  const [sceneIdx, setSceneIdx] = useState(0);
-  const [isHoveringStage, setIsHoveringStage] = useState(false);
+  const titleRowRef = useRef<HTMLHeadingElement>(null);
+  const letterRefs = useRef<(HTMLSpanElement | null)[]>([]);
+  const [activeDishIdx, setActiveDishIdx] = useState(0);
+  const [isPaused, setIsPaused] = useState(false);
 
-  // Silky 3D cursor parallax across the cinematic opening collage
+  // Single persistent GPU-driven flame gliding smoothly across letters with real velocity lean!
+  const flameTargetX = useMotionValue(0);
+  const flameX = useSpring(flameTargetX, { stiffness: 165, damping: 20, mass: 0.7 });
+  const flameLean = useTransform(
+    flameX,
+    (latest) => Math.max(-22, Math.min(22, (flameTargetX.get() - latest) * 0.42))
+  );
+  const flameLeanSmooth = useSpring(flameLean, { stiffness: 220, damping: 18 });
+  const [flameReady, setFlameReady] = useState(false);
+
+  const moveFlameToLetter = (idx: number) => {
+    const row = titleRowRef.current;
+    const el = letterRefs.current[idx];
+    if (!row || !el) return;
+    const rowRect = row.getBoundingClientRect();
+    const elRect = el.getBoundingClientRect();
+    const target = elRect.left - rowRect.left + elRect.width / 2;
+    if (!flameReady) {
+      flameTargetX.set(target);
+      flameX.jump(target);
+      setFlameReady(true);
+    } else {
+      flameTargetX.set(target);
+    }
+  };
+
+  useEffect(() => {
+    const syncToLastO = () => moveFlameToLetter(TITLE_LETTERS.length - 1);
+    const id = window.setTimeout(syncToLastO, 180);
+    document.fonts?.ready?.then(syncToLastO);
+    window.addEventListener('resize', syncToLastO);
+    return () => {
+      window.clearTimeout(id);
+      window.removeEventListener('resize', syncToLastO);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  // Silky 3D cursor parallax depth between stall backdrop and floating dish constellation
   const mouseX = useMotionValue(0);
   const mouseY = useMotionValue(0);
-  const smoothX = useSpring(mouseX, { stiffness: 75, damping: 20 });
-  const smoothY = useSpring(mouseY, { stiffness: 75, damping: 20 });
-
-  const centerRotateY = useTransform(smoothX, [-0.5, 0.5], [-4.5, 4.5]);
-  const centerRotateX = useTransform(smoothY, [-0.5, 0.5], [3.5, -3.5]);
-  const leftPolaroidMouseX = useTransform(smoothX, [-0.5, 0.5], [16, -16]);
-  const leftPolaroidMouseY = useTransform(smoothY, [-0.5, 0.5], [12, -12]);
-  const rightPolaroidMouseX = useTransform(smoothX, [-0.5, 0.5], [-16, 16]);
-  const rightPolaroidMouseY = useTransform(smoothY, [-0.5, 0.5], [-12, 12]);
+  const smoothX = useSpring(mouseX, { stiffness: 65, damping: 22 });
+  const smoothY = useSpring(mouseY, { stiffness: 65, damping: 22 });
+  const sceneShiftX = useTransform(smoothX, [-0.5, 0.5], [-10, 10]);
+  const sceneShiftY = useTransform(smoothY, [-0.5, 0.5], [-6, 6]);
+  const orbitShiftX = useTransform(smoothX, [-0.5, 0.5], [14, -14]);
+  const orbitShiftY = useTransform(smoothY, [-0.5, 0.5], [10, -10]);
+  const titleShiftX = useTransform(smoothX, [-0.5, 0.5], [-10, 10]);
+  const titleShiftY = useTransform(smoothY, [-0.5, 0.5], [-6, 6]);
 
   const handleMouseMove = (e: React.MouseEvent<HTMLElement>) => {
     const rect = e.currentTarget.getBoundingClientRect();
@@ -129,33 +151,41 @@ export const WelcomeHeroHeader: React.FC<WelcomeHeroHeaderProps> = ({
     mouseY.set(0);
   };
 
-  // Smooth auto-story crossfade every 5s unless hovering
+  // Gentle auto-drift through all 8 dishes like a cinematic reel
   useEffect(() => {
-    if (isHoveringStage) return;
+    if (isPaused) return;
     const timer = window.setInterval(() => {
-      setSceneIdx((prev) => (prev + 1) % BRAND_SCENES.length);
-    }, 5200);
-    return () => clearInterval(timer);
-  }, [isHoveringStage]);
+      setActiveDishIdx((prev) => (prev + 1) % MENU_ITEMS.length);
+    }, 3800);
+    return () => window.clearInterval(timer);
+  }, [isPaused]);
 
-  // Dramatic scroll parallax: Polaroids gently fan outward as you descend into Meja Bundar!
   const { scrollYProgress } = useScroll({
     target: heroRef,
     offset: ['start start', 'end start'],
   });
-  const smoothScroll = useSpring(scrollYProgress, { stiffness: 60, damping: 22 });
-  const mastheadY = useTransform(smoothScroll, [0, 1], [0, -40]);
-  const norenY = useTransform(smoothScroll, [0, 1], [0, -32]);
-  const stageScale = useTransform(smoothScroll, [0, 1], [1, 1.05]);
-  const leftFanX = useTransform(smoothScroll, [0, 1], [0, -64]);
-  const rightFanX = useTransform(smoothScroll, [0, 1], [0, 64]);
+  const smoothScroll = useSpring(scrollYProgress, { stiffness: 60, damping: 24 });
+  const bgScale = useTransform(smoothScroll, [0, 1], [1.02, 1.1]);
+  const contentY = useTransform(smoothScroll, [0, 1], [0, -36]);
 
   const scrollToSection = (id: string) => {
     const el = document.getElementById(id);
     if (el) el.scrollIntoView({ behavior: 'smooth' });
   };
 
-  const scene = BRAND_SCENES[sceneIdx];
+  const handleJumpToDish = (idx: number) => {
+    setActiveDishIdx(idx);
+    onQuickSelectDish?.(idx);
+    scrollToSection('signature');
+  };
+
+  const activeDish = MENU_ITEMS[activeDishIdx];
+
+  // Build ordered list of the other 7 satellite dishes relative to the active hero dish
+  const satellites = Array.from({ length: MENU_ITEMS.length - 1 }, (_, offset) => {
+    const idx = (activeDishIdx + 1 + offset) % MENU_ITEMS.length;
+    return { item: MENU_ITEMS[idx], idx, slot: SATELLITE_SLOTS[offset] };
+  });
 
   return (
     <section
@@ -163,389 +193,523 @@ export const WelcomeHeroHeader: React.FC<WelcomeHeroHeaderProps> = ({
       id="beranda"
       onMouseMove={handleMouseMove}
       onMouseLeave={handleMouseLeave}
-      className="relative flex min-h-screen w-full flex-col justify-between overflow-hidden bg-gradient-to-b from-[#FFF9EE] via-[#FBF1DD] to-[#F3E4C6] pt-[74px] text-[#161412]"
+      className="relative flex min-h-[100svh] w-full flex-col justify-between overflow-hidden bg-[#1D0F0C] pt-[66px] text-[#FFFDF9] sm:pt-[74px]"
     >
-      {/* 1. SUBTLE SEIGAIHA PAPER TEXTURE + WARM GOLDEN AMBIENCE */}
-      <svg
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0 h-full w-full opacity-[0.06]"
-        xmlns="http://www.w3.org/2000/svg"
-      >
-        <defs>
-          <pattern id="brightHeroWave" width="64" height="32" patternUnits="userSpaceOnUse">
-            <path
-              d="M0 32 A32 32 0 0 1 64 32 M10 32 A22 22 0 0 1 54 32 M20 32 A12 12 0 0 1 44 32"
-              fill="none"
-              stroke="#C92A2A"
-              strokeWidth="1.2"
-            />
-          </pattern>
-        </defs>
-        <rect width="100%" height="100%" fill="url(#brightHeroWave)" />
-      </svg>
-
+      {/* ================================================================== */}
+      {/* 1. 16:9 IMAGE-LOCKED SUNSET JAPANESE YATAI STALL + CHEF + LOGO     */}
+      {/* ================================================================== */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute top-1/3 left-1/2 h-[440px] w-[620px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[#EAA221]/22 blur-3xl"
-      />
-
-      {/* Giant Quiet Risograph Background Calligraphy */}
-      <span
-        aria-hidden="true"
-        className="font-brand pointer-events-none absolute top-[20%] left-4 hidden select-none text-[170px] leading-none text-[#C92A2A]/[0.045] xl:block"
+        style={{ containerType: 'size' }}
+        className="pointer-events-none absolute inset-0 overflow-hidden"
       >
-        たこ焼
-      </span>
-      <span
-        aria-hidden="true"
-        className="font-brand pointer-events-none absolute right-4 bottom-[14%] hidden select-none text-[155px] leading-none text-[#161412]/[0.04] xl:block"
-      >
-        맛있다
-      </span>
+        <motion.div
+          style={{
+            x: sceneShiftX,
+            y: sceneShiftY,
+            scale: bgScale,
+            width: 'max(100cqw, calc(100cqh * 16 / 9))',
+            height: 'max(100cqh, calc(100cqw * 9 / 16))',
+            left: '50%',
+            top: '50%',
+            translate: '-50% -50%',
+          }}
+          className="relative hidden will-change-transform lg:block"
+        >
+          {/* Base Sunset Japanese Yatai Illustration with Chef + Exact Inset KHANTAKO Signboard */}
+          <img
+            src="/images/khantako-hero-yatai-chef-signed.jpg"
+            alt=""
+            draggable={false}
+            className="h-full w-full object-cover select-none"
+          />
 
-      {/* Gently Drifting Sakura Petals */}
-      <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
-        {[
-          { left: '9%', top: '28%', delay: 0, dur: 7.2 },
-          { left: '89%', top: '26%', delay: 1.1, dur: 8.1 },
-          { left: '16%', top: '72%', delay: 0.6, dur: 7.8 },
-          { left: '84%', top: '68%', delay: 1.8, dur: 8.4 },
-        ].map((p, idx) => (
-          <motion.div
-            key={idx}
-            animate={{
-              y: [0, 20, 0],
-              x: [0, idx % 2 === 0 ? 12 : -12, 0],
-              rotate: [0, 50, 0],
-            }}
-            transition={{ repeat: Infinity, duration: p.dur, delay: p.delay, ease: 'easeInOut' }}
-            style={{ left: p.left, top: p.top }}
-            className="absolute hidden opacity-55 lg:block"
-          >
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
-              <path
-                d="M12 2C15 6 20 9 19 15C18 19 14 21 12 22C10 21 6 19 5 15C4 9 9 6 12 2Z"
-                fill="#E88B9C"
+          {/* Subtle Breathing Warm Red Lantern Glow Halos */}
+          {LANTERN_GLOWS.map((l, idx) => (
+            <div
+              key={idx}
+              style={{
+                left: l.left,
+                top: l.top,
+                width: l.size,
+                aspectRatio: '1 / 1',
+                transform: 'translate(-50%, -50%)',
+              }}
+              className="absolute"
+            >
+              <motion.span
+                animate={{ opacity: [0.26, 0.48, 0.26], scale: [0.95, 1.08, 0.95] }}
+                transition={{
+                  repeat: Infinity,
+                  duration: 2.8 + idx * 0.5,
+                  delay: l.delay,
+                  ease: 'easeInOut',
+                }}
+                style={{
+                  background:
+                    'radial-gradient(circle, rgba(255,115,45,0.65) 0%, rgba(201,42,42,0.26) 45%, transparent 72%)',
+                }}
+                className="block h-full w-full rounded-full mix-blend-screen blur-md"
               />
-            </svg>
-          </motion.div>
-        ))}
-      </div>
+            </div>
+          ))}
 
-      {/* ================================================================== */}
-      {/* 2. AUTHENTIC SWAYING JAPANESE NOREN STALL CURTAIN                  */}
-      {/* ================================================================== */}
-      <motion.div
-        aria-hidden="true"
-        style={{ y: norenY }}
-        className="pointer-events-none relative z-20 mx-auto hidden w-full max-w-[1380px] px-6 sm:block"
-      >
-        <div className="h-[5px] w-full rounded-full border border-[#161412] bg-gradient-to-r from-[#5A3921] via-[#8B5A2B] to-[#5A3921] shadow-sm" />
-        <div className="mx-auto grid max-w-5xl grid-cols-7 gap-2 px-4">
-          {NOREN_PANELS.map((panel, idx) => (
-            <motion.div
-              key={panel.sub}
+          {/* Live Rising Hot Steam Puffs from the Chef's Sizzling Takoyaki Pan */}
+          {STEAM_PUFFS.map((puff, idx) => (
+            <div
+              key={idx}
+              style={{
+                left: puff.left,
+                top: puff.top,
+                transform: 'translate(-50%, -50%)',
+              }}
+              className="absolute"
+            >
+              <motion.span
+                animate={{
+                  y: [0, -34, -56],
+                  x: [0, puff.dx, puff.dx * 1.4],
+                  scale: [0.65, 1.25, 1.7],
+                  opacity: [0, 0.42, 0],
+                }}
+                transition={{
+                  repeat: Infinity,
+                  duration: puff.dur,
+                  delay: puff.delay,
+                  ease: 'easeOut',
+                }}
+                className="block h-7 w-7 rounded-full bg-[#FFF5DF]/80 blur-md"
+              />
+            </div>
+          ))}
+
+          {/* Floating Sakura Petals Drifting Across the Sunset Sky */}
+          {SAKURA_PETALS.map((petal, idx) => (
+            <motion.svg
+              key={idx}
+              width={petal.size}
+              height={petal.size}
+              viewBox="0 0 24 24"
+              fill="none"
               animate={{
-                rotateX: [0, idx % 2 === 0 ? 7 : -6, 0],
-                skewX: [0, idx % 2 === 0 ? 1.4 : -1.4, 0],
+                y: [0, 48, 96],
+                x: [0, petal.dx, petal.dx * 0.4],
+                rotate: [0, idx % 2 === 0 ? 110 : -110, idx % 2 === 0 ? 220 : -220],
+                opacity: [0.25, 0.85, 0.2],
               }}
               transition={{
                 repeat: Infinity,
-                duration: 3.6 + idx * 0.25,
+                duration: petal.dur,
+                delay: petal.delay,
                 ease: 'easeInOut',
               }}
-              style={{ transformOrigin: 'top center' }}
-              className={`flex h-10 flex-col items-center justify-center rounded-b-xl border-x-2 border-b-2 border-[#161412] shadow-[0_6px_12px_rgba(22,20,18,0.14)] ${panel.bg} ${panel.text}`}
+              style={{ left: petal.left, top: petal.top }}
+              className="absolute"
             >
-              <span className="font-brand text-xs leading-none sm:text-sm">{panel.jp}</span>
-              <span className="mt-0.5 font-mono-receipt text-[8px] font-black tracking-[0.2em] opacity-80">
-                {panel.sub}
+              <path
+                d="M12 2C15.2 6.2 20.4 9 19 15C17.8 19.2 14.4 21 12 22C9.6 21 6.2 19.2 5 15C3.6 9 8.8 6.2 12 2Z"
+                fill="#F7A8B8"
+              />
+            </motion.svg>
+          ))}
+        </motion.div>
+
+        {/* Mobile / Tablet Responsive Scene Backdrop — ONE unified full-bleed yatai poster */}
+        <div className="relative h-full w-full lg:hidden">
+          <img
+            src="/images/khantako-hero-yatai-chef-signed.jpg"
+            alt="Kedai Jepang Khantako dengan Koki Memasak"
+            className="h-full w-full object-cover object-[27%_38%]"
+          />
+          <div className="absolute inset-0 bg-gradient-to-b from-[#1D0F0C]/68 via-[#1D0F0C]/34 to-[#160B09]/88" />
+        </div>
+
+        {/* Soft Airy Twilight Scrim — preserves golden sunset glow while lifting crisp text */}
+        <div className="pointer-events-none absolute inset-0 hidden bg-gradient-to-r from-transparent via-transparent via-[48%] to-[#1B0D0B]/48 lg:block" />
+        <div className="pointer-events-none absolute inset-x-0 top-0 h-28 bg-gradient-to-b from-[#1B0D0B]/58 to-transparent" />
+        <div className="pointer-events-none absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-[#160B09]/76 to-transparent" />
+      </div>
+
+      {/* ================================================================== */}
+      {/* 2. AIRY CINEMATIC FOREGROUND: CLEAR YATAI | FLOATING DISH ORBIT    */}
+      {/* ================================================================== */}
+      <motion.div
+        style={{ y: contentY }}
+        className="relative z-20 mx-auto flex w-full max-w-[1440px] flex-1 items-center px-4 py-3 sm:px-8 sm:py-6 lg:px-14"
+      >
+        <div className="grid w-full grid-cols-1 items-center gap-4 lg:grid-cols-12 lg:gap-4">
+          {/* LEFT HALF (Desktop only): Clear unobstructed Japanese yatai stall with chef + logo */}
+          <div className="hidden flex-col items-center lg:col-span-6 lg:flex" />
+
+          {/* RIGHT HALF: Poetic Editorial Headline + Dreamy Floating Dish Constellation */}
+          <div
+            onMouseEnter={() => setIsPaused(true)}
+            onMouseLeave={() => setIsPaused(false)}
+            className="flex flex-col items-center text-center lg:col-span-6 lg:items-center"
+          >
+            {/* Airy Japanese-Korean Seal Subtitle */}
+            <motion.p
+              initial={{ opacity: 0, y: -8 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.5 }}
+              className="font-mono-receipt text-[10.5px] font-bold tracking-[0.34em] text-[#FDE6A8] uppercase drop-shadow-[0_2px_8px_rgba(0,0,0,0.6)]"
+            >
+              大阪 × 서울 • BANDUNG
+            </motion.p>
+
+            {/* Bold Metallic-Gold KHANTAKO Wordmark (Anton) + Cursor-Tracking Flame on "O" */}
+            <motion.div
+              style={{ x: titleShiftX, y: titleShiftY }}
+              className="mt-2 will-change-transform"
+            >
+              <h1
+                ref={titleRowRef}
+                aria-label="KHANTAKO"
+                onMouseLeave={() => moveFlameToLetter(TITLE_LETTERS.length - 1)}
+                className="relative flex flex-nowrap items-center justify-center whitespace-nowrap"
+                style={{
+                  fontFamily: '"Anton", "Bricolage Grotesque", sans-serif',
+                  letterSpacing: '0.045em',
+                  paddingLeft: '0.045em',
+                  fontSize: 'clamp(4.1rem, 7.6vw, 6.75rem)',
+                  lineHeight: 0.94,
+                }}
+              >
+                {/* SINGLE PERSISTENT GPU-ACCELERATED GRADIENT FLAME (ZERO REMOUNT, 60FPS GLIDE + AIR-TRAIL LEAN!) */}
+                <motion.div
+                  aria-hidden="true"
+                  style={{
+                    x: flameX,
+                    rotate: flameLeanSmooth,
+                    opacity: flameReady ? 1 : 0,
+                    transformOrigin: 'bottom center',
+                    marginLeft: '-0.28em',
+                  }}
+                  className="pointer-events-none absolute -top-[0.46em] left-0 z-20 will-change-transform"
+                >
+                  <div className="relative flex h-[0.56em] w-[0.56em] items-center justify-center">
+                    {/* Soft Warm Amber Ember Glow Aura */}
+                    <motion.span
+                      animate={{ opacity: [0.45, 0.8, 0.45], scale: [0.9, 1.15, 0.9] }}
+                      transition={{ repeat: Infinity, duration: 2.2, ease: 'easeInOut' }}
+                      className="absolute inset-0 rounded-full bg-[#F7BE38]/55 blur-md"
+                    />
+
+                    {/* Tiny Rising Golden Spark */}
+                    <motion.span
+                      animate={{
+                        y: [0, -14, -22],
+                        x: [0, 3, -2],
+                        opacity: [0, 0.95, 0],
+                        scale: [0.4, 1, 0.2],
+                      }}
+                      transition={{ repeat: Infinity, duration: 1.8, ease: 'easeOut' }}
+                      className="absolute top-[12%] left-[52%] h-[0.06em] w-[0.06em] rounded-full bg-[#FFF7D6] shadow-[0_0_6px_#F7BE38]"
+                    />
+
+                    {/* Sleek Layered Gradient Flame SVG */}
+                    <motion.svg
+                      viewBox="0 0 40 44"
+                      animate={{
+                        scaleY: [1, 1.07, 0.97, 1.04, 1],
+                        scaleX: [1, 0.96, 1.03, 0.98, 1],
+                        rotate: [-2.5, 2.5, -1.5, 2, -2.5],
+                      }}
+                      transition={{
+                        repeat: Infinity,
+                        duration: 1.85,
+                        ease: 'easeInOut',
+                      }}
+                      style={{ transformOrigin: 'bottom center' }}
+                      className="relative h-full w-full drop-shadow-[0_0_12px_rgba(247,190,56,0.85)]"
+                    >
+                      <defs>
+                        <linearGradient id="khantakoFlameOuter" x1="20" y1="3" x2="20" y2="39" gradientUnits="userSpaceOnUse">
+                          <stop offset="0%" stopColor="#FFE58F" />
+                          <stop offset="48%" stopColor="#F7BE38" />
+                          <stop offset="100%" stopColor="#D9480F" />
+                        </linearGradient>
+                        <linearGradient id="khantakoFlameInner" x1="20" y1="15" x2="20" y2="36" gradientUnits="userSpaceOnUse">
+                          <stop offset="0%" stopColor="#FFFDF2" />
+                          <stop offset="55%" stopColor="#FFD43B" />
+                          <stop offset="100%" stopColor="#C92A2A" />
+                        </linearGradient>
+                      </defs>
+                      {/* Outer graceful teardrop flame */}
+                      <path
+                        fill="url(#khantakoFlameOuter)"
+                        d="M20 3C20 3 31 14 31 24.5C31 32 26.2 38 20 38C13.8 38 9 32 9 24.5C9 19.6 11.8 14.8 14.4 12.6C14.2 15.6 15.8 17.8 17.6 18.2C16.2 13 20 3 20 3Z"
+                      />
+                      {/* Warm glowing inner core */}
+                      <path
+                        fill="url(#khantakoFlameInner)"
+                        d="M20 16C20 16 25.5 21.6 25.5 27C25.5 31.2 23.1 34.4 20 34.4C16.9 34.4 14.5 31.2 14.5 27C14.5 23.2 17.6 18.8 20 16Z"
+                      />
+                    </motion.svg>
+                  </div>
+                </motion.div>
+
+                {TITLE_LETTERS.map((char, idx) => (
+                  <span
+                    key={idx}
+                    ref={(el) => {
+                      letterRefs.current[idx] = el;
+                    }}
+                    onMouseEnter={() => moveFlameToLetter(idx)}
+                    className="relative inline-block cursor-default"
+                  >
+                    <motion.span
+                      initial={{ opacity: 0, y: 18, scale: 0.9 }}
+                      animate={{ opacity: 1, y: 0, scale: 1 }}
+                      transition={{
+                        type: 'spring',
+                        stiffness: 230,
+                        damping: 16,
+                        delay: 0.04 + idx * 0.035,
+                      }}
+                      whileHover={{
+                        y: -5,
+                        scale: 1.06,
+                        transition: { type: 'spring', stiffness: 400, damping: 14 },
+                      }}
+                      className="khantako-gold-serif inline-block cursor-default leading-none select-none"
+                    >
+                      {char}
+                    </motion.span>
+                  </span>
+                ))}
+              </h1>
+            </motion.div>
+
+            {/* Delicate Gold Hairline Flourish */}
+            <div
+              aria-hidden="true"
+              className="mt-2 h-[1.5px] w-28 bg-gradient-to-r from-transparent via-[#F7BE38]/85 to-transparent"
+            />
+
+            <p className="mt-2.5 max-w-md rounded-2xl bg-[#1D0F0C]/28 px-3 py-1 text-[13.5px] leading-relaxed font-semibold tracking-[0.01em] text-[#FFF4DC] drop-shadow-[0_2px_10px_rgba(0,0,0,0.8)] backdrop-blur-[2px] sm:rounded-none sm:bg-transparent sm:px-0 sm:py-0 sm:text-[15px] sm:backdrop-blur-none">
+              Siap jajan hangat hari ini?{' '}
+              <span className="font-bold text-[#F7BE38]">
+                Pilih menu &amp; racik sesuai seleramu.
+              </span>
+            </p>
+
+            {/* -------------------------------------------------------------- */}
+            {/* AESTHETIC FLOATING SUNSET DISH CONSTELLATION (NO BOXY GRID!)   */}
+            {/* -------------------------------------------------------------- */}
+            <motion.div
+              style={{ x: orbitShiftX, y: orbitShiftY }}
+              className="relative mt-1 h-[240px] w-full max-w-[360px] will-change-transform sm:mt-2 sm:h-[315px] sm:max-w-[500px]"
+            >
+              {/* Delicate Dashed Orbital Halo Rings drifting quietly over sunset sky */}
+              <motion.span
+                aria-hidden="true"
+                animate={{ rotate: 360 }}
+                transition={{ repeat: Infinity, duration: 58, ease: 'linear' }}
+                className="pointer-events-none absolute top-[44%] left-1/2 h-[196px] w-[196px] -translate-x-1/2 -translate-y-1/2 rounded-full border border-dashed border-[#F7BE38]/32 sm:h-[268px] sm:w-[268px]"
+              />
+              <motion.span
+                aria-hidden="true"
+                animate={{ rotate: -360 }}
+                transition={{ repeat: Infinity, duration: 76, ease: 'linear' }}
+                className="pointer-events-none absolute top-[44%] left-1/2 h-[240px] w-[310px] -translate-x-1/2 -translate-y-1/2 rounded-full border border-[#FFF5DF]/14 sm:h-[310px] sm:w-[440px]"
+              />
+
+              {/* Warm Golden Radial Bloom Behind Center Featured Dish */}
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute top-[44%] left-1/2 h-44 w-44 -translate-x-1/2 -translate-y-1/2 rounded-full bg-[#F7BE38]/24 blur-3xl"
+              />
+
+              {/* 6 Drifting Floating Porcelain Satellite Plates (Subtle & Poetic) */}
+              {satellites.map(({ item, idx, slot }) => (
+                <div
+                  key={item.id}
+                  style={{
+                    left: `${slot.x}%`,
+                    top: `${slot.y}%`,
+                    transform: 'translate(-50%, -50%)',
+                  }}
+                  className="absolute z-10"
+                >
+                  <button
+                    type="button"
+                    onClick={() => setActiveDishIdx(idx)}
+                    onDoubleClick={() => handleJumpToDish(idx)}
+                    title={item.name}
+                    className="group relative flex flex-col items-center focus:outline-none"
+                  >
+                    <motion.div
+                      animate={{ y: [0, slot.blur ? -6 : -8, 0] }}
+                      transition={{
+                        repeat: Infinity,
+                        duration: slot.dur,
+                        delay: slot.delay,
+                        ease: 'easeInOut',
+                      }}
+                      style={{ width: slot.size, height: slot.size }}
+                      className={`scale-[0.82] overflow-hidden rounded-full border-2 border-[#FFF8E8]/70 bg-[#241F1B] shadow-[0_12px_28px_rgba(0,0,0,0.45)] transition-all duration-300 group-hover:scale-110 group-hover:border-[#F7BE38] group-hover:opacity-100 sm:scale-100 sm:group-hover:scale-118 ${
+                        slot.blur ? 'opacity-72' : 'opacity-92'
+                      }`}
+                    >
+                      <img
+                        src={item.image}
+                        alt={item.name}
+                        draggable={false}
+                        className="h-full w-full scale-108 object-cover"
+                      />
+                    </motion.div>
+
+                    {/* Whisper label appears smoothly only on hover — clean dish name without upfront price! */}
+                    <span className="pointer-events-none absolute -bottom-5 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full bg-[#1B0D0B]/80 px-2.5 py-0.5 font-mono-receipt text-[8.5px] font-bold tracking-wider text-[#FDE6A8] opacity-0 backdrop-blur-sm transition-all duration-200 group-hover:-bottom-6 group-hover:opacity-100">
+                      {SHORT_NAMES[item.id] ?? item.name}
+                    </span>
+                  </button>
+                </div>
+              ))}
+
+              {/* CENTER FEATURED FLOATING PLATE (Crisp, Luminous, Clickable!) */}
+              <div
+                style={{
+                  left: '50%',
+                  top: '44%',
+                  transform: 'translate(-50%, -50%)',
+                }}
+                className="absolute z-20 flex flex-col items-center"
+              >
+                <motion.button
+                  type="button"
+                  onClick={() => handleJumpToDish(activeDishIdx)}
+                  animate={{ y: [0, -7, 0] }}
+                  transition={{ repeat: Infinity, duration: 4.2, ease: 'easeInOut' }}
+                  whileHover={{ scale: 1.07 }}
+                  whileTap={{ scale: 0.96 }}
+                  aria-label={`Lihat ${activeDish.name} di meja menu`}
+                  className="group relative h-[110px] w-[110px] overflow-hidden rounded-full border-[3px] border-[#FFFDF9] bg-[#241F1B] shadow-[0_24px_54px_rgba(0,0,0,0.58),0_0_0_4px_rgba(247,190,56,0.45)] sm:h-[150px] sm:w-[150px] sm:border-[3.5px] sm:shadow-[0_24px_54px_rgba(0,0,0,0.58),0_0_0_5px_rgba(247,190,56,0.45)]"
+                >
+                  <AnimatePresence initial={false}>
+                    <motion.img
+                      key={activeDish.id}
+                      src={activeDish.image}
+                      alt={activeDish.name}
+                      initial={{ opacity: 0, scale: 1.16, rotate: -6 }}
+                      animate={{ opacity: 1, scale: 1.08, rotate: 0 }}
+                      exit={{ opacity: 0, scale: 0.9, rotate: 6 }}
+                      transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
+                      className="absolute inset-0 h-full w-full object-cover"
+                    />
+                  </AnimatePresence>
+                </motion.button>
+
+                {/* Minimalist Floating Poetic Caption Beneath Center Plate (NO Heavy Box!) */}
+                <div className="relative mt-3 flex min-h-[42px] w-[220px] flex-col items-center justify-start">
+                  <AnimatePresence initial={false}>
+                    <motion.div
+                      key={activeDish.id}
+                      initial={{ opacity: 0, y: 6 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      exit={{ opacity: 0, y: -6 }}
+                      transition={{ duration: 0.32 }}
+                      className="absolute inset-x-0 top-0 flex flex-col items-center"
+                    >
+                      <span
+                        style={{
+                          fontFamily: '"Playfair Display", Georgia, serif',
+                          letterSpacing: '0.08em',
+                        }}
+                        className="text-lg leading-none font-semibold text-[#FFF8EC] uppercase drop-shadow-[0_2px_10px_rgba(0,0,0,0.85)] sm:text-xl"
+                      >
+                        {SHORT_NAMES[activeDish.id] ?? activeDish.name}
+                      </span>
+                      <span className="mt-1.5 inline-flex items-center gap-1.5 rounded-full border border-[#F7BE38]/35 bg-[#1B0D0B]/68 px-3 py-0.5 font-mono-receipt text-[9px] font-semibold tracking-[0.18em] text-[#FDE6A8] uppercase backdrop-blur-md">
+                        <span>{activeDish.code}</span>
+                        <span className="text-white/35">•</span>
+                        <span>{ORIGIN_LABEL[activeDish.origin] ?? activeDish.origin}</span>
+                      </span>
+                    </motion.div>
+                  </AnimatePresence>
+                </div>
+              </div>
+            </motion.div>
+
+            {/* Delicate 7-dot Reel Indicator */}
+            <div className="mt-0.5 flex items-center gap-1.5">
+              {MENU_ITEMS.map((m, idx) => (
+                <button
+                  key={m.id}
+                  type="button"
+                  onClick={() => setActiveDishIdx(idx)}
+                  aria-label={`Tampilkan ${m.name}`}
+                  className={`h-1.5 rounded-full transition-all duration-300 ${
+                    idx === activeDishIdx
+                      ? 'w-6 bg-[#F7BE38]'
+                      : 'w-1.5 bg-white/35 hover:bg-white/70'
+                  }`}
+                />
+              ))}
+            </div>
+
+            {/* 2 Slender Call-to-Action Pills */}
+            <div className="mt-3 flex flex-wrap items-center justify-center gap-2 sm:mt-4 sm:gap-3">
+              <motion.button
+                type="button"
+                whileHover={{ scale: 1.03, y: -2 }}
+                whileTap={{ scale: 0.97 }}
+                onClick={() => scrollToSection('signature')}
+                className="inline-flex items-center gap-1.5 rounded-full border border-[#F7BE38]/55 bg-[#C92A2A] px-4 py-2 text-[11px] font-extrabold tracking-wider text-[#FFFDF9] uppercase shadow-[0_10px_28px_rgba(201,42,42,0.42)] transition hover:bg-[#FFFDF9] hover:text-[#161412] sm:gap-2 sm:px-6 sm:py-2.5 sm:text-xs"
+              >
+                <Sparkles className="h-3.5 w-3.5" />
+                Jelajahi Meja Menu
+                <ArrowDown className="h-3.5 w-3.5" />
+              </motion.button>
+
+              <motion.button
+                type="button"
+                whileHover={{ scale: 1.03, y: -2 }}
+                whileTap={{ scale: 0.97 }}
+                onClick={() => scrollToSection('rakit-jajan')}
+                className="inline-flex items-center gap-1.5 rounded-full border border-[#F7BE38]/65 bg-[#1B0D0B]/65 px-4 py-2 text-[11px] font-extrabold tracking-wider text-[#F7BE38] uppercase backdrop-blur-md transition hover:bg-[#EAA221] hover:text-[#161412] sm:gap-2 sm:px-6 sm:py-2.5 sm:text-xs"
+              >
+                Rakit Nampan
+                <ArrowRight className="h-3.5 w-3.5" />
+              </motion.button>
+            </div>
+
+            {/* Trust Badge Strip — Centered Cleanly Under CTAs */}
+            <motion.div
+              initial={{ opacity: 0, y: 12 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 0.4, duration: 0.5 }}
+              className="mt-3 inline-flex flex-wrap items-center justify-center gap-2 rounded-full border border-[#F7BE38]/28 bg-[#1B0D0B]/62 px-3.5 py-1 text-[9.5px] font-bold tracking-wider text-[#FFF8E8] shadow-lg backdrop-blur-md sm:mt-4 sm:gap-2.5 sm:px-4 sm:py-1.5 sm:text-[10px]"
+            >
+              <span className="inline-flex items-center gap-1 text-[#F7BE38]">
+                <Star className="h-3 w-3 fill-[#F7BE38] text-[#F7BE38]" />
+                4.8 GOFOOD
+              </span>
+              <span className="text-white/25">•</span>
+              <span className="text-emerald-300">100% HALAL</span>
+              <span className="text-white/25">•</span>
+              <span className="inline-flex items-center gap-1 text-[#E9DEC9]">
+                <MapPin className="h-3 w-3 text-[#EAA221]" />
+                5 Cabang Bandung
               </span>
             </motion.div>
-          ))}
+          </div>
         </div>
       </motion.div>
 
       {/* ================================================================== */}
-      {/* 3. GRAND BRAND MASTHEAD + CINEMATIC STORY COLLAGE (NO MENU DUMP!)  */}
+      {/* 3. WHISPER-THIN TRANSLUCENT BOTTOM MARQUEE RIBBON                  */}
       {/* ================================================================== */}
-      <div className="relative z-20 mx-auto flex w-full max-w-[1320px] flex-1 flex-col items-center justify-center px-4 py-4 sm:px-8">
-        {/* MASTHEAD */}
-        <motion.div
-          style={{ y: mastheadY }}
-          className="flex flex-col items-center text-center will-change-transform"
-        >
-          {/* Clean Single Editorial Ribbon (Zero Overlap!) */}
-          <div className="inline-flex flex-wrap items-center justify-center gap-2 rounded-full border-2 border-[#161412] bg-[#FFFDF9] px-3.5 py-1 text-[10px] font-black tracking-wider text-[#161412] shadow-[3px_3px_0px_#161412] sm:gap-3">
-            <span className="inline-flex items-center gap-1 text-[#C92A2A]">
-              <Star className="h-3 w-3 fill-[#EAA221] text-[#C92A2A]" />
-              4.8 GOFOOD
-            </span>
-            <span className="text-[#161412]/30">•</span>
-            <span>JAPANESE &amp; KOREAN STREET FOOD</span>
-            <span className="hidden text-[#161412]/30 sm:inline">•</span>
-            <span className="hidden items-center gap-1 text-[#9A2121] sm:inline-flex">
-              <MapPin className="h-3 w-3" />
-              BANDUNG
-            </span>
-          </div>
-
-          {/* Monumental KHANTAKO Wordmark + Hanko Stamp */}
-          <div className="mt-3 flex items-center justify-center gap-3">
-            <h1
-              aria-label="KHANTAKO"
-              className="flex flex-nowrap items-center justify-center whitespace-nowrap"
-            >
-              {TITLE_LETTERS.map((char, idx) => (
-                <motion.span
-                  key={idx}
-                  initial={{ opacity: 0, y: 26, scale: 0.8 }}
-                  animate={{ opacity: 1, y: 0, scale: 1 }}
-                  transition={{
-                    type: 'spring',
-                    stiffness: 230,
-                    damping: 16,
-                    delay: 0.04 + idx * 0.04,
-                  }}
-                  whileHover={{
-                    y: -8,
-                    scale: 1.08,
-                    transition: { type: 'spring', stiffness: 420, damping: 14 },
-                  }}
-                  style={{
-                    textShadow: '3px 3px 0px #EAA221, 6px 6px 0px #161412',
-                    fontSize: 'clamp(2.8rem, 6.4vw, 5.4rem)',
-                  }}
-                  className="font-brand inline-block cursor-default leading-none text-[#C92A2A] select-none"
-                >
-                  {char}
-                </motion.span>
-              ))}
-            </h1>
-
-            <motion.div
-              initial={{ scale: 1.5, opacity: 0, rotate: -18 }}
-              animate={{ scale: 1, opacity: 1, rotate: -6 }}
-              transition={{ type: 'spring', stiffness: 260, damping: 18, delay: 0.35 }}
-              className="hidden shrink-0 flex-col items-center justify-center rounded-xl border-2 border-[#C92A2A] bg-[#FFFDF9] px-2 py-1 text-center shadow-[2px_2px_0px_#C92A2A] md:flex"
-            >
-              <span className="font-brand text-sm leading-none text-[#C92A2A]">味</span>
-              <span className="mt-0.5 font-mono-receipt text-[8px] leading-none font-black text-[#C92A2A]">
-                HALAL
-              </span>
-            </motion.div>
-          </div>
-
-          <p className="mt-2.5 max-w-xl text-sm font-semibold text-[#3A2B22] sm:text-base">
-            Hangat dari pan, 100% halal, dan{' '}
-            <strong className="text-[#C92A2A]">harga asli lapak mulai Rp 10.000</strong> — nikmati
-            vibe jajanan Osaka &amp; Seoul di Bandung.
-          </p>
-        </motion.div>
-
-        {/* ================================================================ */}
-        {/* CINEMATIC BRAND COLLAGE STAGE (WIDE STORY WINDOW + 2 POLAROIDS)  */}
-        {/* ================================================================ */}
-        <div
-          onMouseEnter={() => setIsHoveringStage(true)}
-          onMouseLeave={() => setIsHoveringStage(false)}
-          className="relative mt-5 flex w-full max-w-5xl items-center justify-center py-2"
-          style={{ perspective: '1400px' }}
-        >
-          {/* LEFT FLOATING TACTILE POLAROID (Desktop) */}
-          <motion.div
-            style={{ x: leftFanX }}
-            className="pointer-events-none absolute -left-2 z-20 hidden lg:block xl:-left-8"
-          >
-            <motion.div
-              style={{ x: leftPolaroidMouseX, y: leftPolaroidMouseY }}
-              animate={{ rotate: [-6, -4.5, -6] }}
-              transition={{ repeat: Infinity, duration: 5.5, ease: 'easeInOut' }}
-              className="relative w-[190px] rounded-2xl border-2 border-[#161412] bg-[#FFFDF9] p-2 pb-3.5 shadow-[6px_6px_0px_#161412]"
-            >
-              {/* Washi Tape Accent */}
-              <span
-                aria-hidden="true"
-                className="absolute -top-2.5 left-1/2 h-4 w-12 -translate-x-1/2 rotate-3 rounded-xs bg-[#C92A2A]/85 shadow-xs"
-              />
-              <div className="h-[140px] w-full overflow-hidden rounded-xl bg-[#161412]">
-                <AnimatePresence mode="wait">
-                  <motion.img
-                    key={`left-${scene.id}`}
-                    src={scene.leftPolaroid.image}
-                    alt={scene.leftPolaroid.note}
-                    initial={{ opacity: 0, scale: 1.08 }}
-                    animate={{ opacity: 1, scale: 1 }}
-                    exit={{ opacity: 0 }}
-                    transition={{ duration: 0.4 }}
-                    className="h-full w-full object-cover"
-                  />
-                </AnimatePresence>
-              </div>
-              <p className="mt-2 text-center font-mono-receipt text-[10px] font-extrabold text-[#161412]">
-                {scene.leftPolaroid.note}
-              </p>
-            </motion.div>
-          </motion.div>
-
-          {/* CENTER CINEMATIC BRAND WINDOW */}
-          <motion.div
-            style={{
-              rotateX: centerRotateX,
-              rotateY: centerRotateY,
-              scale: stageScale,
-            }}
-            className="relative z-10 w-full max-w-[660px] will-change-transform"
-          >
-            {/* Floating Official Logo Badge Top-Left */}
-            <div className="pointer-events-none absolute -top-4 -left-3 z-30 hidden items-center gap-2 rounded-full border-2 border-[#161412] bg-[#FFFDF9] py-1 pr-3.5 pl-1.5 shadow-[4px_4px_0px_#EAA221] sm:flex">
-              <KhantakoLogo variant="icon" className="h-7 w-7" />
-              <span className="font-mono-receipt text-[10px] font-black text-[#161412]">
-                FRESH FROM THE PAN
-              </span>
-            </div>
-
-            {/* Wide Cinema Frame */}
-            <div className="relative h-[270px] w-full overflow-hidden rounded-[32px] border-[3px] border-[#161412] bg-[#161412] shadow-[10px_10px_0px_#C92A2A] sm:h-[325px]">
-              <AnimatePresence mode="wait">
-                <motion.img
-                  key={scene.id}
-                  src={scene.image}
-                  alt={scene.headline}
-                  initial={{ opacity: 0, scale: 1.09 }}
-                  animate={{ opacity: 1, scale: 1.02 }}
-                  exit={{ opacity: 0, scale: 0.98 }}
-                  transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
-                  className="absolute inset-0 h-full w-full object-cover"
-                />
-              </AnimatePresence>
-
-              {/* Warm Editorial Scrim */}
-              <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#161412]/92 via-[#161412]/28 to-transparent" />
-
-              {/* Top-Right Scene Indicator */}
-              <div className="absolute top-4 right-4 z-20 inline-flex items-center gap-1.5 rounded-full border border-white/25 bg-[#161412]/65 px-3 py-1 font-mono-receipt text-[10px] font-bold text-[#F7BE38] backdrop-blur-md">
-                <Flame className="h-3 w-3 fill-current text-[#EAA221]" />
-                CERITA {scene.num} / 03
-              </div>
-
-              {/* Bottom Editorial Caption + Interactive 3-Scene Tabs */}
-              <div className="absolute right-0 bottom-0 left-0 z-20 p-5 text-[#FFFDF9] sm:p-6">
-                <AnimatePresence mode="wait">
-                  <motion.div
-                    key={scene.id}
-                    initial={{ opacity: 0, y: 10 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0, y: -8 }}
-                    transition={{ duration: 0.28 }}
-                  >
-                    <h2 className="font-display text-2xl leading-none tracking-wide uppercase sm:text-4xl">
-                      {scene.headline}
-                    </h2>
-                    <p className="mt-1.5 max-w-lg text-xs leading-relaxed text-[#E9DEC9]/90 sm:text-sm">
-                      {scene.caption}
-                    </p>
-                  </motion.div>
-                </AnimatePresence>
-
-                {/* Tactile 3-Chapter Story Switcher (Brand Vibe — NOT Menu List!) */}
-                <div className="mt-3.5 flex flex-wrap items-center gap-2">
-                  {BRAND_SCENES.map((s, idx) => {
-                    const active = idx === sceneIdx;
-                    return (
-                      <button
-                        key={s.id}
-                        type="button"
-                        onClick={() => setSceneIdx(idx)}
-                        className={`rounded-full border px-3 py-1 font-mono-receipt text-[10px] font-extrabold tracking-wider uppercase transition ${
-                          active
-                            ? 'border-[#EAA221] bg-[#EAA221] text-[#161412]'
-                            : 'border-white/25 bg-black/40 text-white/80 backdrop-blur-sm hover:border-white/60 hover:text-white'
-                        }`}
-                      >
-                        {s.num} • {s.label}
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-            </div>
-          </motion.div>
-
-          {/* RIGHT FLOATING TACTILE POLAROID (Desktop) */}
-          <motion.div
-            style={{ x: rightFanX }}
-            className="pointer-events-none absolute -right-2 z-20 hidden lg:block xl:-right-8"
-          >
-            <motion.div
-              style={{ x: rightPolaroidMouseX, y: rightPolaroidMouseY }}
-              animate={{ rotate: [6, 4.5, 6] }}
-              transition={{ repeat: Infinity, duration: 5.9, ease: 'easeInOut' }}
-              className="relative w-[190px] rounded-2xl border-2 border-[#161412] bg-[#FFFDF9] p-2 pb-3.5 shadow-[6px_6px_0px_#EAA221]"
-            >
-              {/* Washi Tape Accent */}
-              <span
-                aria-hidden="true"
-                className="absolute -top-2.5 left-1/2 h-4 w-12 -translate-x-1/2 -rotate-3 rounded-xs bg-[#EAA221] shadow-xs"
-              />
-              <div className="h-[140px] w-full overflow-hidden rounded-xl bg-[#161412]">
-                <AnimatePresence mode="wait">
-                  <motion.img
-                    key={`right-${scene.id}`}
-                    src={scene.rightPolaroid.image}
-                    alt={scene.rightPolaroid.note}
-                    initial={{ opacity: 0, scale: 1.08 }}
-                    animate={{ opacity: 1, scale: 1 }}
-                    exit={{ opacity: 0 }}
-                    transition={{ duration: 0.4 }}
-                    className="h-full w-full object-cover"
-                  />
-                </AnimatePresence>
-              </div>
-              <p className="mt-2 text-center font-mono-receipt text-[10px] font-extrabold text-[#161412]">
-                {scene.rightPolaroid.note}
-              </p>
-            </motion.div>
-          </motion.div>
-        </div>
-
-        {/* CLEAN OPENING CALL-TO-ACTION ROW */}
-        <div className="mt-5 flex flex-wrap items-center justify-center gap-3">
-          <motion.button
-            type="button"
-            whileHover={{ scale: 1.03, y: -2 }}
-            whileTap={{ scale: 0.97 }}
-            onClick={() => scrollToSection('signature')}
-            className="inline-flex items-center gap-2 rounded-full border-2 border-[#161412] bg-[#C92A2A] px-7 py-3 text-xs font-extrabold tracking-wider text-[#FFFDF9] uppercase shadow-[4px_4px_0px_#161412] transition hover:bg-[#161412] hover:text-[#F7BE38]"
-          >
-            <Sparkles className="h-4 w-4" />
-            Jelajahi Meja Menu
-            <ArrowDown className="h-4 w-4" />
-          </motion.button>
-
-          <motion.button
-            type="button"
-            whileHover={{ scale: 1.03, y: -2 }}
-            whileTap={{ scale: 0.97 }}
-            onClick={() => scrollToSection('rakit-jajan')}
-            className="inline-flex items-center gap-2 rounded-full border-2 border-[#161412] bg-[#EAA221] px-6 py-3 text-xs font-extrabold tracking-wider text-[#161412] uppercase shadow-[4px_4px_0px_#161412] transition hover:bg-[#F7BE38]"
-          >
-            Langsung Rakit Nampan
-            <ArrowRight className="h-4 w-4" />
-          </motion.button>
-        </div>
-      </div>
-
-      {/* 4. CRISP BOTTOM BRAND RIBBON (ZERO MENU LIST — PURE IDENTITY!) */}
-      <div className="relative z-20 mt-2 overflow-hidden border-t-2 border-[#161412] bg-[#C92A2A] py-2.5 text-[#FFFDF9]">
+      <div className="relative z-20 overflow-hidden border-t border-[#F7BE38]/25 bg-[#1B0D0B]/78 py-2.5 text-[#FDE6A8] backdrop-blur-md">
         <div className="animate-marquee-slow flex items-center gap-8 whitespace-nowrap">
           {[...BRAND_TICKER, ...BRAND_TICKER].map((text, idx) => (
             <span
               key={idx}
-              className="flex shrink-0 items-center gap-8 font-mono-receipt text-[11px] font-extrabold tracking-[0.22em] uppercase"
+              className="flex shrink-0 items-center gap-8 font-mono-receipt text-[10.5px] font-bold tracking-[0.24em] uppercase"
             >
               <span>{text}</span>
-              <span className="text-[#F7BE38]">✦</span>
+              <span className="text-[#C92A2A]">✦</span>
             </span>
           ))}
         </div>

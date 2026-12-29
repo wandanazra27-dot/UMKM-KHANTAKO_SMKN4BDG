@@ -3,6 +3,7 @@ import { motion, useScroll, useSpring, useTransform } from 'framer-motion';
 import { ArrowUpRight, Camera, Check, Flame, Heart, Plus, Sparkles } from 'lucide-react';
 import { COMBO_PACKAGES, MENU_ITEMS, formatRupiah } from '../data/menuData';
 import { useCart } from '../context/CartContext';
+import { ScrollReveal } from './ScrollReveal';
 
 interface ShoppableMoment {
   id: string;
@@ -110,7 +111,7 @@ const GOLD_RIBBON_FACTS = [
   '5 CABANG BANDUNG: GADING TUTUKA • GADING JUNTI ASRI',
   'MIKO MALL KOPO • PODOMORO • FESTIVAL CITYLINK',
   'TERIMA BOX ACARA & SEWA BOOTH LIVE',
-  '8 MENU JEPANG & KOREA • 20 VARIAN',
+  '7 MENU JEPANG & KOREA • 19 VARIAN',
 ];
 
 export const GallerySection: React.FC = () => {
@@ -156,7 +157,7 @@ export const GallerySection: React.FC = () => {
   return (
     <section
       id="galeri"
-      className="relative overflow-hidden bg-gradient-to-b from-[#FFFDF9] via-[#FAF2E4] to-[#FFFDF9] pb-20"
+      className="relative overflow-hidden bg-gradient-to-b from-[#FFFDF9] via-[#FAF2E4] to-[#FFFDF9] pb-10 sm:pb-20"
     >
       {/* Subtle Seigaiha Japanese Wave Pattern — softly feathered top & bottom so ZERO hard seam ever shows */}
       <svg
@@ -243,7 +244,7 @@ export const GallerySection: React.FC = () => {
       {/* CROSSED SCROLL-PARALLAX INFORMATIVE STREET-FOOD RIBBONS */}
       <div
         ref={ribbonRef}
-        className="relative my-4 flex h-28 items-center justify-center overflow-hidden sm:h-32"
+        className="relative my-1 flex h-16 items-center justify-center overflow-hidden sm:my-4 sm:h-32"
       >
         {/* Ribbon 1: Dark Charcoal — Real Practical Info moving right on scroll */}
         <motion.div
@@ -278,34 +279,37 @@ export const GallerySection: React.FC = () => {
         </motion.div>
       </div>
 
-      <div className="mx-auto max-w-7xl px-4 pt-8 sm:px-6 lg:px-8">
-        <div className="mb-10 flex flex-col justify-between gap-4 md:flex-row md:items-end">
-          <div>
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-[#C92A2A]/10 px-3.5 py-1 font-mono-receipt text-[11px] font-bold tracking-[0.22em] text-[#C92A2A] uppercase">
+      <div className="mx-auto max-w-7xl px-4 pt-5 sm:px-6 sm:pt-8 lg:px-8">
+        <div className="mb-6 flex flex-col justify-between gap-3 sm:mb-10 sm:gap-4 md:flex-row md:items-end">
+          <ScrollReveal direction="up" distance={44}>
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-[#C92A2A]/10 px-3.5 py-1 font-mono-receipt text-[10.5px] font-bold tracking-[0.22em] text-[#C92A2A] uppercase sm:text-[11px]">
               <Camera className="h-3.5 w-3.5" />
               SUASANA BOOTH &amp; REELS
             </span>
-            <h2 className="font-display mt-2 text-4xl text-[#161412] uppercase sm:text-6xl">
+            <h2 className="font-display mt-1.5 text-[24px] leading-tight text-[#161412] uppercase sm:mt-2 sm:text-5xl lg:text-6xl">
               MOMEN SERU DI <span className="text-[#C92A2A]">KHANTAKO</span>
             </h2>
-            <p className="mt-2 max-w-lg text-sm text-[#161412]/70">
+            <p className="mt-1 max-w-lg text-xs text-[#161412]/70 sm:mt-2 sm:text-sm">
               Intip suasana booth dan tarikan keju aslinya—klik foto untuk langsung pesan menu di dalamnya.
             </p>
-          </div>
+          </ScrollReveal>
 
-          <a
-            href="https://www.instagram.com/khantako_takoyaki/"
-            target="_blank"
-            rel="noreferrer"
-            className="inline-flex shrink-0 items-center gap-2 rounded-full bg-[#161412] px-5 py-3 text-xs font-extrabold tracking-wider text-[#F7BE38] uppercase shadow-lg transition hover:bg-[#C92A2A] hover:text-white"
-          >
-            <Flame className="h-4 w-4 text-[#EAA221]" />
-            Galeri &amp; Reels @khantako_takoyaki
-            <ArrowUpRight className="h-4 w-4" />
-          </a>
+          <ScrollReveal direction="right" delay={0.1}>
+            <a
+              href="https://www.instagram.com/khantako_takoyaki/"
+              target="_blank"
+              rel="noreferrer"
+              className="inline-flex shrink-0 items-center gap-2 rounded-full bg-[#161412] px-5 py-3 text-xs font-extrabold tracking-wider text-[#F7BE38] uppercase shadow-lg transition hover:bg-[#C92A2A] hover:text-white"
+            >
+              <Flame className="h-4 w-4 text-[#EAA221]" />
+              Galeri &amp; Reels @khantako_takoyaki
+              <ArrowUpRight className="h-4 w-4" />
+            </a>
+          </ScrollReveal>
         </div>
 
         {/* Interactive Shoppable Moments Accordion with Ornamental Golden Corner Brackets */}
+        <ScrollReveal direction="rise" delay={0.12}>
         <div className="relative p-2 sm:p-3">
           {/* Decorative corner brackets */}
           <span className="pointer-events-none absolute top-0 left-0 h-8 w-8 rounded-tl-2xl border-t-2 border-l-2 border-[#C92A2A]/50" />
@@ -313,10 +317,79 @@ export const GallerySection: React.FC = () => {
           <span className="pointer-events-none absolute bottom-0 left-0 h-8 w-8 rounded-bl-2xl border-b-2 border-l-2 border-[#EAA221]/70" />
           <span className="pointer-events-none absolute right-0 bottom-0 h-8 w-8 rounded-br-2xl border-r-2 border-b-2 border-[#C92A2A]/50" />
 
+          {/* MOBILE HORIZONTAL REELS SWIPE DECK (< md): Zero cramped vertical bars! */}
+          <div className="md:hidden">
+            <p className="mb-2 text-center font-mono-receipt text-[10px] font-bold tracking-[0.2em] text-[#C92A2A] uppercase">
+              ← Geser lihat 5 momen seru →
+            </p>
+            <div className="no-scrollbar -mx-4 flex snap-x snap-mandatory gap-3.5 overflow-x-auto px-4 pb-2">
+              {SHOPPABLE_MOMENTS.map((moment, idx) => {
+                const isAdded = addedMomentId === moment.id;
+                return (
+                  <div
+                    key={moment.id}
+                    className="relative h-[255px] w-[66vw] max-w-[248px] shrink-0 snap-center overflow-hidden rounded-[20px] text-left shadow-xl"
+                  >
+                    <img
+                      src={moment.image}
+                      alt={moment.title}
+                      className="absolute inset-0 h-full w-full object-cover"
+                    />
+                    <div className="absolute inset-0 bg-gradient-to-t from-[#161412]/95 via-[#161412]/35 to-transparent" />
+
+                    <div className="absolute top-3.5 right-3.5 left-3.5 flex items-center justify-between gap-2">
+                      <span className="font-mono-receipt rounded-full bg-[#161412]/80 px-2.5 py-0.5 text-[10.5px] font-bold text-[#F7BE38] backdrop-blur-sm">
+                        0{idx + 1}
+                      </span>
+                      <span className="inline-flex max-w-[68%] items-center gap-1 truncate rounded-full bg-[#EAA221]/92 px-2 py-0.5 text-[8.5px] font-extrabold tracking-wider text-[#161412] uppercase shadow">
+                        <Sparkles className="h-2.5 w-2.5 shrink-0" />
+                        <span className="truncate">{moment.locationNote}</span>
+                      </span>
+                    </div>
+
+                    <div className="absolute right-0 bottom-0 left-0 p-3 text-[#FFFDF9]">
+                      <span className="text-[9px] font-bold tracking-[0.16em] text-[#F7BE38] uppercase">
+                        {moment.tag}
+                      </span>
+                      <h3 className="font-display mt-0.5 text-[16px] leading-tight tracking-wide">
+                        {moment.title}
+                      </h3>
+                      <p className="mt-1 line-clamp-2 text-[10px] leading-snug text-[#E9DEC9]/90">
+                        {moment.caption}
+                      </p>
+                      <button
+                        type="button"
+                        onClick={(e) => handleOrderMoment(e, moment)}
+                        className={`mt-2 inline-flex w-full items-center justify-center gap-1 truncate whitespace-nowrap rounded-full px-3 py-1.5 text-[9px] font-extrabold tracking-wider uppercase shadow-lg transition active:scale-95 ${
+                          isAdded
+                            ? 'bg-emerald-500 text-white'
+                            : 'bg-[#EAA221] text-[#161412]'
+                        }`}
+                      >
+                        {isAdded ? (
+                          <>
+                            <Check className="h-3.5 w-3.5" />
+                            Masuk Nampan!
+                          </>
+                        ) : (
+                          <>
+                            <Plus className="h-3.5 w-3.5" />
+                            {moment.ctaLabel} • {moment.priceLabel}
+                          </>
+                        )}
+                      </button>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* DESKTOP/TABLET INTERACTIVE 5-PANEL EXPANDING ACCORDION (md+) */}
           <div
             onMouseEnter={() => setIsHovering(true)}
             onMouseLeave={() => setIsHovering(false)}
-            className="flex h-[620px] flex-col gap-3 sm:h-[500px] md:flex-row"
+            className="hidden h-[500px] gap-3 md:flex md:flex-row"
           >
             {SHOPPABLE_MOMENTS.map((moment, idx) => {
               const isActive = moment.id === activeId;
@@ -467,6 +540,7 @@ export const GallerySection: React.FC = () => {
             })}
           </div>
         </div>
+        </ScrollReveal>
       </div>
     </section>
   );

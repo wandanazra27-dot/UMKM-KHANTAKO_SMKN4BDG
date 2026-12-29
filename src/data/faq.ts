@@ -15,13 +15,13 @@ export const faqItems: FaqItem[] = [
     id: 'tentang-khantako',
     question: 'Apa itu KHANTAKO dan menu apa saja yang tersedia?',
     answer:
-      'KHANTAKO adalah kedai Japanese & Korean street food di Bandung dengan 8 menu utama: Takoyaki, Okonomiyaki, Topokki, Corndog Mozzarella, Mac n Cheese, Bungeoppang, Dimsum, dan Sosis Bakar Jumbo yang dimasak dadakan. Anda bisa eksplor semua varian langsung di web ini atau hubungi WhatsApp pusat kami di 0878-2105-3997.',
+      'KHANTAKO adalah kedai Japanese & Korean street food di Bandung dengan 7 menu utama: Takoyaki, Okonomiyaki, Topokki, Corndog Mozzarella, Mac n Cheese, Bungeoppang, dan Dimsum yang dimasak dadakan. Anda bisa eksplor semua varian langsung di web ini atau hubungi WhatsApp pusat kami di 0878-2105-3997.',
   },
   {
     id: 'lokasi-gofood',
     question: 'Cabang mana saja yang tersedia dan bisa dipesan lewat GoFood?',
     answer:
-      'KHANTAKO hadir di Gading Tutuka, Gading Junti Asri, Miko Mall, Podomoro, dan Festival Citylink. Layanan GoFood saat ini tersedia khusus untuk cabang Gading Tutuka, Miko Mall, dan Podomoro.',
+      'KHANTAKO hadir di Gading Tutuka, Gading Junti Asri, Miko Mall, Podomoro, dan Festival Citylink. Untuk pemesanan online via GoFood saat ini terkonfirmasi pada cabang Gading Tutuka dan Podomoro, sementara cabang lainnya dapat langsung didatangi atau dihubungi lewat WhatsApp pusat (0878-2105-3997).',
   },
   {
     id: 'wa-delivery',

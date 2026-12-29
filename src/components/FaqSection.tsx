@@ -10,6 +10,7 @@ import {
 } from '../data/faq';
 import { buildWhatsAppUrl } from '../data/branches';
 import { InstagramGlyph } from './BrandMarks';
+import { ScrollReveal } from './ScrollReveal';
 
 export interface FaqSectionProps {
   id?: string;
@@ -29,6 +30,8 @@ export default function FaqSection({
   subtitle = 'Jawaban singkat seputar menu, cabang resmi, GoFood, Struk Digital, hingga jadwal event KHANTAKO.',
 }: FaqSectionProps) {
   const [openId, setOpenId] = useState<string | null>(items[0]?.id ?? null);
+  const [showAllFaq, setShowAllFaq] = useState(false);
+  const visibleItems = showAllFaq ? items : items.slice(0, 4);
 
   const handleToggle = (itemId: string) => {
     setOpenId((prev) => (prev === itemId ? null : itemId));
@@ -40,7 +43,7 @@ export default function FaqSection({
     <section
       id={id}
       aria-labelledby={`${id}-heading`}
-      className="relative overflow-hidden border-t border-espresso-leather bg-gradient-to-b from-[#17120E] via-[#211811] to-[#14100C] px-5 py-14 text-soft-cream sm:py-16 lg:py-20"
+      className="relative overflow-hidden border-t border-espresso-leather bg-gradient-to-b from-[#17120E] via-[#211811] to-[#14100C] px-4 py-8 text-soft-cream sm:px-5 sm:py-14 lg:py-18"
     >
       <div
         aria-hidden="true"
@@ -48,11 +51,11 @@ export default function FaqSection({
       />
       <div className="relative z-10 mx-auto w-full max-w-[1140px]">
         <motion.header
-          initial={{ opacity: 0, y: 18 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: 0.3 }}
-          transition={{ duration: 0.5, ease: EASE_CURVE }}
-          className="mx-auto mb-8 max-w-[640px] text-center"
+          initial={{ opacity: 0, y: 42, scale: 0.97 }}
+          whileInView={{ opacity: 1, y: 0, scale: 1 }}
+          viewport={{ once: false, amount: 'some' }}
+          transition={{ duration: 0.72, ease: [0.16, 1, 0.3, 1] }}
+          className="mx-auto mb-5 max-w-[640px] text-center sm:mb-8"
         >
           <div className="mb-3.5 inline-flex items-center gap-2 rounded-full border border-espresso-leather bg-soft-charcoal px-4 py-1.5 text-[0.7rem] font-bold tracking-[0.14em] text-linen-parchment uppercase sm:text-xs">
             <span
@@ -64,7 +67,7 @@ export default function FaqSection({
 
           <h2
             id={`${id}-heading`}
-            className="font-display text-[2.2rem] leading-[1.02] font-extrabold tracking-[0.03em] text-soft-cream uppercase sm:text-[2.9rem] lg:text-[3.4rem]"
+            className="font-display text-[24px] leading-[1.02] font-extrabold tracking-[0.03em] text-soft-cream uppercase sm:text-[2.9rem] lg:text-[3.4rem]"
           >
             {title}
           </h2>
@@ -76,12 +79,20 @@ export default function FaqSection({
           )}
         </motion.header>
 
-        <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-2">
-          {items.map((item) => {
+        <div className="grid grid-cols-1 items-start gap-2 sm:gap-3 lg:grid-cols-2">
+          {visibleItems.map((item, idx) => {
             const isOpen = openId === item.id;
             return (
-              <div
+              <motion.div
                 key={item.id}
+                initial={{ opacity: 0, y: 40 + (idx % 2) * 10, scale: 0.97 }}
+                whileInView={{ opacity: 1, y: 0, scale: 1 }}
+                viewport={{ once: false, amount: 'some' }}
+                transition={{
+                  duration: 0.68,
+                  delay: Math.min(idx * 0.06, 0.24),
+                  ease: [0.16, 1, 0.3, 1],
+                }}
                 className={`overflow-hidden rounded-2xl border transition-all duration-200 ${
                   isOpen
                     ? 'border-[#EAA221]/50 bg-gradient-to-br from-[#EAA221]/[0.10] via-white/[0.04] to-white/[0.015] shadow-[0_12px_28px_rgb(22_20_18/0.55)]'
@@ -94,9 +105,9 @@ export default function FaqSection({
                   aria-expanded={isOpen}
                   aria-controls={`faq-panel-${item.id}`}
                   onClick={() => handleToggle(item.id)}
-                  className="flex w-full cursor-pointer items-center justify-between gap-4 px-5 py-4 text-left focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-bright-amber sm:px-6 sm:py-4.5"
+                  className="flex w-full cursor-pointer items-center justify-between gap-3 px-4 py-3 text-left focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-bright-amber sm:gap-4 sm:px-6 sm:py-4.5"
                 >
-                  <span className="text-sm leading-snug font-bold text-soft-cream sm:text-base">
+                  <span className="text-[13px] leading-snug font-bold text-soft-cream sm:text-base">
                     {item.question}
                   </span>
                   <span
@@ -134,12 +145,28 @@ export default function FaqSection({
                     </motion.div>
                   )}
                 </AnimatePresence>
-              </div>
+              </motion.div>
             );
           })}
         </div>
 
-        <div className="mt-7 flex flex-col items-center justify-between gap-4 rounded-2xl border border-espresso-leather bg-soft-charcoal px-5 py-4 sm:flex-row sm:px-6">
+        {items.length > 4 && (
+          <div className="mt-4 flex justify-center">
+            <button
+              type="button"
+              onClick={() => setShowAllFaq((v) => !v)}
+              className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-[#EAA221]/45 bg-soft-charcoal px-4 py-1.5 text-[11px] font-bold text-[#F7BE38] transition hover:bg-[#EAA221] hover:text-[#161412]"
+            >
+              <span>{showAllFaq ? 'Ringkas FAQ' : `Lihat Semua FAQ (${items.length})`}</span>
+              <ChevronDown
+                className={`h-3.5 w-3.5 transition-transform ${showAllFaq ? 'rotate-180' : ''}`}
+              />
+            </button>
+          </div>
+        )}
+
+        <ScrollReveal direction="up" distance={42} delay={0.14}>
+          <div className="mt-5 flex flex-col items-center justify-between gap-3 rounded-2xl border border-espresso-leather bg-soft-charcoal px-4 py-3 sm:mt-7 sm:flex-row sm:px-6 sm:py-4">
           <p className="text-sm font-bold text-soft-cream sm:text-base">
             Masih ada pertanyaan?
           </p>
@@ -165,7 +192,8 @@ export default function FaqSection({
               <span>{FAQ_INSTAGRAM_HANDLE}</span>
             </a>
           </div>
-        </div>
+          </div>
+        </ScrollReveal>
       </div>
     </section>
   );

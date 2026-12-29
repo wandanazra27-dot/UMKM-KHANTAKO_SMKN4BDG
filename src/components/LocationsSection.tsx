@@ -8,6 +8,8 @@ import {
   Copy,
   Check,
   Calendar,
+  ChevronLeft,
+  ChevronRight,
 } from 'lucide-react';
 import {
   branches as defaultBranches,
@@ -17,6 +19,7 @@ import {
 } from '../data/branches';
 import { WHATSAPP_DISPLAY } from '../data/siteConfig';
 import { useCart } from '../context/CartContext';
+import { ScrollReveal } from './ScrollReveal';
 
 const CART_TO_LOCATION_BRANCH: Record<string, string> = {
   gading: 'gading-tutuka',
@@ -70,7 +73,11 @@ export default function LocationsSection({
   );
   const [isMapLoaded, setIsMapLoaded] = useState<boolean>(false);
   const [copiedId, setCopiedId] = useState<string | null>(null);
+  const [mobileLocTab, setMobileLocTab] = useState<'info' | 'peta'>('info');
+  const [canScrollTabsLeft, setCanScrollTabsLeft] = useState(false);
+  const [canScrollTabsRight, setCanScrollTabsRight] = useState(false);
   const tabRefs = useRef<Array<HTMLButtonElement | null>>([]);
+  const tabScrollRef = useRef<HTMLDivElement | null>(null);
   const copyTimerRef = useRef<number | null>(null);
 
   const isEventTabActive = hasActiveEvents && activeId === EVENT_TAB_ID;
@@ -144,6 +151,47 @@ export default function LocationsSection({
     }
   }
 
+  const activeTabIndex = activeBranch
+    ? Math.max(
+        0,
+        tabItems.findIndex(
+          (item) => item.id === (isEventTabActive ? EVENT_TAB_ID : activeBranch.id)
+        )
+      )
+    : 0;
+
+  useEffect(() => {
+    const scroller = tabScrollRef.current;
+    if (!scroller) return;
+    const sync = () => {
+      setCanScrollTabsLeft(scroller.scrollLeft > 4);
+      setCanScrollTabsRight(
+        scroller.scrollLeft + scroller.clientWidth < scroller.scrollWidth - 4
+      );
+    };
+    sync();
+    const ro =
+      typeof ResizeObserver !== 'undefined' ? new ResizeObserver(sync) : null;
+    ro?.observe(scroller);
+    window.addEventListener('resize', sync);
+    return () => {
+      ro?.disconnect();
+      window.removeEventListener('resize', sync);
+    };
+  }, [tabItems.length]);
+
+  useEffect(() => {
+    const scroller = tabScrollRef.current;
+    const activeEl = tabRefs.current[activeTabIndex];
+    if (!scroller || !activeEl) return;
+    if (scroller.scrollWidth <= scroller.clientWidth + 2) return;
+    const scrollerRect = scroller.getBoundingClientRect();
+    const elRect = activeEl.getBoundingClientRect();
+    const delta =
+      elRect.left - scrollerRect.left - scrollerRect.width / 2 + elRect.width / 2;
+    scroller.scrollBy({ left: delta, behavior: 'smooth' });
+  }, [activeTabIndex]);
+
   if (!activeBranch) {
     return null;
   }
@@ -156,6 +204,19 @@ export default function LocationsSection({
     if (cartBranchId) {
       setSelectedBranchId(cartBranchId);
     }
+  };
+
+  const updateTabScrollHints = () => {
+    const scroller = tabScrollRef.current;
+    if (!scroller) return;
+    setCanScrollTabsLeft(scroller.scrollLeft > 4);
+    setCanScrollTabsRight(
+      scroller.scrollLeft + scroller.clientWidth < scroller.scrollWidth - 4
+    );
+  };
+
+  const scrollTabsBy = (delta: number) => {
+    tabScrollRef.current?.scrollBy({ left: delta, behavior: 'smooth' });
   };
 
   const handleTabKeyDown = (
@@ -258,7 +319,7 @@ export default function LocationsSection({
     <section
       id={id}
       aria-labelledby={`${id}-heading`}
-      className="relative overflow-hidden bg-gradient-to-b from-[#22100E] via-[#17120E] to-[#120E0B] py-12 text-soft-cream sm:py-14 lg:py-16"
+      className="relative overflow-hidden bg-gradient-to-b from-[#22100E] via-[#17120E] to-[#120E0B] py-7 text-soft-cream sm:py-12 lg:py-16"
     >
       <div
         aria-hidden="true"
@@ -270,13 +331,13 @@ export default function LocationsSection({
         </p>
 
         <motion.header
-          initial={{ opacity: 0, y: 18 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: 0.35 }}
-          transition={{ duration: 0.5, ease: EASE_CURVE }}
-          className="relative mx-auto mb-8 max-w-[680px] text-center lg:mb-11"
+          initial={{ opacity: 0, y: 42, scale: 0.97 }}
+          whileInView={{ opacity: 1, y: 0, scale: 1 }}
+          viewport={{ once: false, amount: 'some' }}
+          transition={{ duration: 0.72, ease: [0.16, 1, 0.3, 1] }}
+          className="relative mx-auto mb-4 max-w-[680px] text-center sm:mb-8 lg:mb-11"
         >
-          <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-espresso-leather bg-soft-charcoal px-4 py-1.5 text-[0.7rem] font-bold tracking-[0.14em] text-linen-parchment uppercase shadow-[0_8px_24px_rgb(22_20_18/0.65)] sm:text-xs">
+          <div className="mb-2.5 inline-flex items-center gap-1.5 rounded-full border border-espresso-leather bg-soft-charcoal px-3 py-1 text-[9.5px] font-bold tracking-[0.14em] text-linen-parchment uppercase shadow-[0_8px_24px_rgb(22_20_18/0.65)] sm:mb-4 sm:gap-2 sm:px-4 sm:py-1.5 sm:text-xs">
             <span
               aria-hidden="true"
               className="h-2 w-2 shrink-0 rounded-full bg-gochujang-red"
@@ -286,61 +347,174 @@ export default function LocationsSection({
 
           <h2
             id={`${id}-heading`}
-            className="font-display text-[2.45rem] leading-[1.02] font-extrabold tracking-[0.03em] text-soft-cream uppercase drop-shadow-[0_4px_20px_rgb(22_20_18/0.65)] sm:text-[3.3rem] lg:text-[4.1rem]"
+            className="font-display text-[25px] leading-[1.02] font-extrabold tracking-[0.03em] text-soft-cream uppercase drop-shadow-[0_4px_20px_rgb(22_20_18/0.65)] sm:text-[3.3rem] lg:text-[4.1rem]"
           >
             {title}
           </h2>
 
           {subtitle && (
-            <p className="mx-auto mt-3.5 max-w-[560px] text-sm leading-relaxed text-linen-parchment sm:text-base">
+            <p className="mx-auto mt-2 max-w-[520px] text-xs leading-relaxed text-linen-parchment sm:mt-3.5 sm:text-sm lg:text-base">
               {subtitle}
             </p>
           )}
         </motion.header>
 
-        <div className="mb-7 flex justify-center lg:mb-10">
-          <div
-            role="tablist"
-            aria-label="Pilih cabang KHANTAKO"
-            className="flex max-w-full gap-1.5 overflow-x-auto rounded-full border border-espresso-leather bg-soft-charcoal p-1.5 shadow-[0_12px_30px_rgb(22_20_18/0.55)] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
-          >
-            {tabItems.map((tab, index) => {
-              const isActive =
-                tab.id === (isEventTabActive ? EVENT_TAB_ID : activeBranch.id);
-              return (
+        <ScrollReveal direction="up" distance={38} delay={0.1} className="mb-3.5 flex flex-col items-center gap-1.5 sm:mb-7 lg:mb-10">
+          <div className="relative flex max-w-full items-center overflow-hidden rounded-full border border-white/18 bg-[#181412]/60 shadow-[0_12px_30px_rgb(22_20_18/0.55),inset_0_1px_0_rgba(255,255,255,0.16)] backdrop-blur-xl">
+            {canScrollTabsLeft && (
+              <>
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-y-0 left-0 z-10 w-14 rounded-l-full bg-gradient-to-r from-[#181412] via-[#181412]/90 via-45% to-transparent"
+                />
                 <button
-                  key={tab.id}
-                  ref={(el) => {
-                    tabRefs.current[index] = el;
-                  }}
                   type="button"
-                  id={`tab-branch-${tab.id}`}
-                  role="tab"
-                  aria-selected={isActive}
-                  aria-controls={`panel-branch-${activeBranch.id}`}
-                  tabIndex={isActive ? 0 : -1}
-                  onClick={() => handleSelectBranch(tab.id)}
-                  onKeyDown={(event) => handleTabKeyDown(event, index)}
-                  className={`relative shrink-0 cursor-pointer rounded-full px-4 py-2 text-xs font-bold tracking-[0.05em] whitespace-nowrap uppercase transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-bright-amber sm:px-5 sm:py-2.5 sm:text-[0.8125rem] ${
-                    isActive
-                      ? 'bg-mustard-gold text-charcoal-ink shadow-[0_6px_18px_rgb(234_162_33/0.24)] hover:bg-bright-amber'
-                      : 'bg-transparent text-linen-parchment hover:bg-charcoal-ink hover:text-soft-cream'
-                  }`}
+                  aria-label="Geser cabang ke kiri"
+                  onClick={() => scrollTabsBy(-170)}
+                  className="absolute left-1 z-20 flex h-6 w-6 cursor-pointer items-center justify-center rounded-full border border-white/25 bg-[#1E1714]/95 text-[#F7BE38] shadow-md backdrop-blur-md transition hover:bg-[#2E2420] active:scale-95"
                 >
-                  {tab.label}
+                  <ChevronLeft className="h-3.5 w-3.5" />
                 </button>
-              );
-            })}
+              </>
+            )}
+
+            <div
+              ref={tabScrollRef}
+              onScroll={updateTabScrollHints}
+              role="tablist"
+              aria-label="Pilih cabang KHANTAKO"
+              className="flex max-w-full gap-1.5 overflow-x-auto scroll-smooth p-1.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+            >
+              {tabItems.map((tab, index) => {
+                const isActive =
+                  tab.id === (isEventTabActive ? EVENT_TAB_ID : activeBranch.id);
+                return (
+                  <button
+                    key={tab.id}
+                    ref={(el) => {
+                      tabRefs.current[index] = el;
+                    }}
+                    type="button"
+                    id={`tab-branch-${tab.id}`}
+                    role="tab"
+                    aria-selected={isActive}
+                    aria-controls={`panel-branch-${activeBranch.id}`}
+                    tabIndex={isActive ? 0 : -1}
+                    onClick={() => handleSelectBranch(tab.id)}
+                    onKeyDown={(event) => handleTabKeyDown(event, index)}
+                    className={`relative shrink-0 cursor-pointer rounded-full px-3 py-1.5 text-[10px] font-bold tracking-[0.05em] whitespace-nowrap uppercase transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-bright-amber sm:px-5 sm:py-2.5 sm:text-[0.8125rem] ${
+                      isActive
+                        ? 'bg-mustard-gold text-charcoal-ink shadow-[0_6px_18px_rgb(234_162_33/0.24)] hover:bg-bright-amber'
+                        : 'bg-transparent text-linen-parchment hover:bg-charcoal-ink hover:text-soft-cream'
+                    }`}
+                  >
+                    {tab.label}
+                  </button>
+                );
+              })}
+            </div>
+
+            {canScrollTabsRight && (
+              <>
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-y-0 right-0 z-10 w-14 rounded-r-full bg-gradient-to-l from-[#181412] via-[#181412]/90 via-45% to-transparent"
+                />
+                <button
+                  type="button"
+                  aria-label="Geser cabang ke kanan"
+                  onClick={() => scrollTabsBy(170)}
+                  className="absolute right-1 z-20 flex h-6 w-6 cursor-pointer items-center justify-center rounded-full border border-white/25 bg-[#1E1714]/95 text-[#F7BE38] shadow-md backdrop-blur-md transition hover:bg-[#2E2420] active:scale-95"
+                >
+                  <ChevronRight className="h-3.5 w-3.5" />
+                </button>
+              </>
+            )}
           </div>
+
+          {(canScrollTabsLeft || canScrollTabsRight) && (
+            <div className="flex items-center gap-2 text-[9.5px] font-semibold tracking-[0.08em] text-linen-parchment/75 uppercase lg:hidden">
+              <span className="inline-flex items-center gap-0.5 text-[#F7BE38]/90">
+                <ChevronLeft className="h-3 w-3 animate-pulse" />
+                <span>Geser cabang</span>
+                <ChevronRight className="h-3 w-3 animate-pulse" />
+              </span>
+              <span aria-hidden="true" className="h-2.5 w-px bg-white/20" />
+              <div className="flex items-center gap-1" aria-label="Posisi cabang aktif">
+                {tabItems.map((tab, idx) => {
+                  const isActive = idx === activeTabIndex;
+                  return (
+                    <button
+                      key={tab.id}
+                      type="button"
+                      aria-label={`Pilih ${tab.label}`}
+                      onClick={() => handleSelectBranch(tab.id)}
+                      className={`h-1.5 cursor-pointer rounded-full transition-all duration-200 ${
+                        isActive
+                          ? 'w-4 bg-[#F7BE38]'
+                          : 'w-1.5 bg-white/30 hover:bg-white/55'
+                      }`}
+                    />
+                  );
+                })}
+              </div>
+            </div>
+          )}
+        </ScrollReveal>
+
+        {/* Mobile Info / Peta Glass Switcher (< lg) */}
+        <div className="relative mx-auto mb-4 grid max-w-xs grid-cols-2 gap-1 overflow-hidden rounded-full border border-white/25 bg-[#181412]/45 p-1 shadow-[0_10px_28px_rgba(0,0,0,0.34),inset_0_1px_0_rgba(255,255,255,0.28),inset_0_-1px_0_rgba(255,255,255,0.08)] backdrop-blur-2xl backdrop-saturate-150 lg:hidden">
+          <span
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-x-3 top-0 h-1/2 rounded-full bg-gradient-to-b from-white/[0.16] via-white/[0.04] to-transparent"
+          />
+          {(
+            [
+              { id: 'info', label: 'Info Cabang' },
+              { id: 'peta', label: 'Peta Maps' },
+            ] as const
+          ).map((item) => {
+            const isActive = mobileLocTab === item.id;
+            return (
+              <button
+                key={item.id}
+                type="button"
+                aria-pressed={isActive}
+                onClick={() => setMobileLocTab(item.id)}
+                className={`relative z-10 cursor-pointer rounded-full py-2 text-xs font-extrabold tracking-wider uppercase transition-colors ${
+                  isActive
+                    ? 'text-[#F7BE38]'
+                    : 'text-linen-parchment/80 hover:text-soft-cream'
+                }`}
+              >
+                {isActive && (
+                  <motion.span
+                    layoutId="locMobileTabGlass"
+                    transition={{ type: 'spring', stiffness: 420, damping: 32 }}
+                    className="pointer-events-none absolute inset-0 -z-10 rounded-full border border-white/30 bg-white/18 shadow-[0_4px_14px_rgba(0,0,0,0.26),inset_0_1px_0_rgba(255,255,255,0.42)] backdrop-blur-md"
+                  />
+                )}
+                {item.label}
+              </button>
+            );
+          })}
         </div>
 
         <div
           id={`panel-branch-${activeBranch.id}`}
           role="tabpanel"
           aria-labelledby={`tab-branch-${activeBranch.id}`}
-          className="grid grid-cols-1 items-stretch gap-6 lg:grid-cols-[1.1fr_0.9fr] lg:gap-8"
+          className="grid grid-cols-1 items-stretch gap-5 lg:grid-cols-[1.1fr_0.9fr] lg:gap-8"
         >
-          <article className="flex h-full flex-col overflow-hidden rounded-2xl border border-[#EF4444]/25 bg-gradient-to-br from-[#3A1412]/75 via-[#1E1412]/90 to-[#140F0D] p-5 shadow-[0_18px_44px_rgb(22_20_18/0.65)]">
+          <motion.article
+            initial={{ opacity: 0, x: -28, y: 34, scale: 0.96 }}
+            whileInView={{ opacity: 1, x: 0, y: 0, scale: 1 }}
+            viewport={{ once: false, amount: 'some' }}
+            transition={{ duration: 0.75, delay: 0.06, ease: [0.16, 1, 0.3, 1] }}
+            className={`h-full flex-col overflow-hidden rounded-2xl border border-[#EF4444]/25 bg-gradient-to-br from-[#3A1412]/75 via-[#1E1412]/90 to-[#140F0D] p-4 shadow-[0_18px_44px_rgb(22_20_18/0.65)] sm:p-5 lg:flex ${
+              mobileLocTab === 'info' ? 'flex' : 'hidden'
+            }`}
+          >
             <AnimatePresence mode="wait">
               <motion.div
                 key={activeBranch.id}
@@ -497,16 +671,16 @@ export default function LocationsSection({
                   </div>
                 </div>
 
-                <div className="mt-auto grid grid-cols-1 gap-2.5 border-t border-espresso-leather pt-4 sm:grid-cols-2">
+                <div className="mt-auto grid grid-cols-2 gap-2 border-t border-espresso-leather pt-3 sm:gap-2.5 sm:pt-4">
                   <a
                     id={`cta-wa-${activeBranch.id}`}
                     href={whatsappUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-mustard-gold px-4 py-2.5 text-xs font-extrabold tracking-[0.04em] whitespace-nowrap text-charcoal-ink uppercase shadow-[0_8px_22px_rgb(234_162_33/0.22)] transition-all duration-200 hover:-translate-y-0.5 hover:bg-bright-amber focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-bright-amber sm:text-[13px]"
+                    className="inline-flex min-h-9 items-center justify-center gap-1.5 rounded-full bg-mustard-gold px-3 py-2 text-[10.5px] font-extrabold tracking-[0.04em] whitespace-nowrap text-charcoal-ink uppercase shadow-[0_8px_22px_rgb(234_162_33/0.22)] transition-all duration-200 hover:-translate-y-0.5 hover:bg-bright-amber focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-bright-amber sm:min-h-11 sm:gap-2 sm:px-4 sm:py-2.5 sm:text-[13px]"
                   >
-                    <MessageCircle className="h-4 w-4 shrink-0" strokeWidth={2.3} />
-                    <span>Chat WhatsApp</span>
+                    <MessageCircle className="h-3.5 w-3.5 shrink-0 sm:h-4 sm:w-4" strokeWidth={2.3} />
+                    <span>Chat WA</span>
                   </a>
 
                   <a
@@ -514,10 +688,10 @@ export default function LocationsSection({
                     href={activeBranch.mapsUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-paper-white px-4 py-2.5 text-xs font-extrabold tracking-[0.04em] whitespace-nowrap text-charcoal-ink uppercase shadow-[0_8px_22px_rgb(22_20_18/0.55)] transition-all duration-200 hover:-translate-y-0.5 hover:bg-soft-cream focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-bright-amber sm:text-[13px]"
+                    className="inline-flex min-h-9 items-center justify-center gap-1.5 rounded-full bg-paper-white px-3 py-2 text-[10.5px] font-extrabold tracking-[0.04em] whitespace-nowrap text-charcoal-ink uppercase shadow-[0_8px_22px_rgb(22_20_18/0.55)] transition-all duration-200 hover:-translate-y-0.5 hover:bg-soft-cream focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-bright-amber sm:min-h-11 sm:gap-2 sm:px-4 sm:py-2.5 sm:text-[13px]"
                   >
-                    <ExternalLink className="h-4 w-4 shrink-0" strokeWidth={2.2} />
-                    <span>Buka di Google Maps</span>
+                    <ExternalLink className="h-3.5 w-3.5 shrink-0 sm:h-4 sm:w-4" strokeWidth={2.2} />
+                    <span>Google Maps</span>
                   </a>
 
                   {activeBranch.type !== 'event' && activeBranch.gofoodUrl && (
@@ -526,7 +700,7 @@ export default function LocationsSection({
                       href={activeBranch.gofoodUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full border border-espresso-leather bg-charcoal-ink px-4 py-2.5 text-xs font-extrabold tracking-[0.06em] whitespace-nowrap text-soft-cream uppercase transition-colors duration-200 hover:border-mustard-gold hover:text-bright-amber focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-bright-amber sm:col-span-2"
+                      className="col-span-2 inline-flex min-h-9 items-center justify-center gap-2 rounded-full border border-espresso-leather bg-charcoal-ink px-4 py-2 text-[10.5px] font-extrabold tracking-[0.06em] whitespace-nowrap text-soft-cream uppercase transition-colors duration-200 hover:border-mustard-gold hover:text-bright-amber focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-bright-amber sm:min-h-11 sm:text-xs"
                     >
                       <img
                         src="/gofood.jfif"
@@ -540,9 +714,17 @@ export default function LocationsSection({
                 </div>
               </motion.div>
             </AnimatePresence>
-          </article>
+          </motion.article>
 
-          <div className="flex h-full min-h-[320px] flex-col overflow-hidden rounded-2xl border border-[#DC2626]/30 bg-soft-charcoal shadow-[0_18px_44px_rgb(22_20_18/0.65)]">
+          <motion.div
+            initial={{ opacity: 0, x: 28, y: 42, scale: 0.96 }}
+            whileInView={{ opacity: 1, x: 0, y: 0, scale: 1 }}
+            viewport={{ once: false, amount: 'some' }}
+            transition={{ duration: 0.82, delay: 0.14, ease: [0.16, 1, 0.3, 1] }}
+            className={`h-full min-h-[320px] flex-col overflow-hidden rounded-2xl border border-[#DC2626]/30 bg-soft-charcoal shadow-[0_18px_44px_rgb(22_20_18/0.65)] lg:flex ${
+              mobileLocTab === 'peta' ? 'flex' : 'hidden'
+            }`}
+          >
             <div className="flex items-center justify-between gap-3 border-b border-[#DC2626]/30 bg-[#1E1210] px-5 py-3.5">
               <div className="flex min-w-0 items-center gap-2.5">
                 <span
@@ -583,7 +765,7 @@ export default function LocationsSection({
               />
               <div aria-hidden="true" className="kh-map-veil" />
             </div>
-          </div>
+          </motion.div>
         </div>
       </div>
     </section>

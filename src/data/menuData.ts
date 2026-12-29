@@ -88,7 +88,7 @@ export const KHANTAKO_INFO = {
 export const MENU_ITEMS: MenuItem[] = [
   {
     id: 'takoyaki',
-    code: '01 / 08',
+    code: '01 / 07',
     name: 'TAKOYAKI',
     origin: 'JEPANG',
     category: 'jepang',
@@ -125,7 +125,7 @@ export const MENU_ITEMS: MenuItem[] = [
   },
   {
     id: 'okonomiyaki',
-    code: '02 / 08',
+    code: '02 / 07',
     name: 'OKONOMIYAKI',
     origin: 'JEPANG',
     category: 'jepang',
@@ -159,7 +159,7 @@ export const MENU_ITEMS: MenuItem[] = [
   },
   {
     id: 'topokki',
-    code: '03 / 08',
+    code: '03 / 07',
     name: 'TOPOKKI',
     origin: 'KOREA',
     category: 'korea',
@@ -189,7 +189,7 @@ export const MENU_ITEMS: MenuItem[] = [
   },
   {
     id: 'corndog',
-    code: '04 / 08',
+    code: '04 / 07',
     name: 'CORNDOG',
     origin: 'KOREA',
     category: 'moza',
@@ -223,7 +223,7 @@ export const MENU_ITEMS: MenuItem[] = [
   },
   {
     id: 'mac-n-cheese',
-    code: '05 / 08',
+    code: '05 / 07',
     name: 'MAC N CHEESE',
     origin: 'COMFORT',
     category: 'moza',
@@ -251,7 +251,7 @@ export const MENU_ITEMS: MenuItem[] = [
   },
   {
     id: 'bungeoppang',
-    code: '06 / 08',
+    code: '06 / 07',
     name: 'BUNGEOPPANG',
     origin: 'KOREA',
     category: 'manis',
@@ -277,7 +277,7 @@ export const MENU_ITEMS: MenuItem[] = [
   },
   {
     id: 'dimsum',
-    code: '07 / 08',
+    code: '07 / 07',
     name: 'DIMSUM',
     origin: 'DIMSUM',
     category: 'dimsum',
@@ -312,38 +312,6 @@ export const MENU_ITEMS: MenuItem[] = [
       'Saus Tomat + Mayo + Pedas',
       'Saus Dipisah',
       'Extra Chilli Oil (+2K)',
-    ],
-  },
-  {
-    id: 'sosis-bakar',
-    code: '08 / 08',
-    name: 'SOSIS BAKAR',
-    origin: 'COMFORT',
-    category: 'jepang',
-    categories: ['sharing'],
-    subtitle: 'JUMBO SMOKY GRILLED SAUSAGE',
-    tastingNote: 'Wangi bakaran smoky, juicy menggigit, disiram saus tomat, mayo & pedas melimpah.',
-    description:
-      'Sosis bakar ukuran jumbo yang dibakar dadakan dengan sayatan khas agar bumbu meresap sempurna, disajikan hangat dengan saus tomat, mayonnaise, dan pedas.',
-    filling: 'Sosis daging jumbo juicy dibakar dadakan dengan olesan bumbu gurih manis.',
-    sauce: 'Saus Tomat, Mayonnaise creamy, dan Saus Pedas (bisa request tidak pedas atau extra pedas).',
-    image: '/images/sosis-bakar.jpg',
-    prepMinutes: 6,
-    variants: [
-      { id: 'sosis-jumbo', label: 'Sosis Bakar Jumbo', price: 15000, tag: 'Juicy' },
-    ],
-    flavorProfile: { gurih: 5, lumer: 2, pedas: 3, renyah: 3, manis: 3 },
-    ingredients: [
-      { label: 'Sosis Jumbo Juicy', x: '8%', y: '16%', delay: 0 },
-      { label: 'Aroma Bakaran', x: '76%', y: '16%', delay: 0.2 },
-      { label: 'Tomat • Mayo • Pedas', x: '74%', y: '72%', delay: 0.4 },
-      { label: 'Dimasak Dadakan', x: '10%', y: '78%', delay: 0.6 },
-    ],
-    defaultNoteOptions: [
-      'Saus Lengkap (Tomat + Mayo + Pedas)',
-      'Tomat + Mayo (Tidak Pedas)',
-      'Extra Pedas',
-      'Saus Dipisah',
     ],
   },
 ];

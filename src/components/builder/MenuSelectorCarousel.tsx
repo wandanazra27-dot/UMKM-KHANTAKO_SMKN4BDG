@@ -20,7 +20,6 @@ const MENU_TRANSPARENT_ASSET_MAP: Record<string, string> = {
   'mac-n-cheese': '/assets/rakit-box/macncheese/v1/base/mac-mozarella.png',
   bungeoppang: '/assets/rakit-box/bungeoppang/v1/fillings/bungeoppang-coklat.png',
   dimsum: '/assets/rakit-box/dimsum/v1/items/dimsum-ayam.png',
-  'sosis-bakar': '/assets/rakit-box/sosisbakar/v1/base/sosis-bakar-jumbo.png',
 };
 
 const COPIES = 3;
@@ -236,7 +235,7 @@ export const MenuSelectorCarousel: React.FC<MenuSelectorCarouselProps> = ({
   const activeConfig = configs[activeIndex];
 
   return (
-    <div className="relative z-10 mb-6 w-full overflow-x-clip">
+    <div className="relative z-10 mb-3 w-full overflow-x-clip sm:mb-6">
       {/* Subtle Full-Bleed Street-Food Counter Atmosphere */}
       <div
         aria-hidden="true"
@@ -292,7 +291,7 @@ export const MenuSelectorCarousel: React.FC<MenuSelectorCarouselProps> = ({
         {/* Counter Surface / Table Line (anchors all floating dishes edge-to-edge) */}
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-x-0 bottom-[52px] z-0 sm:bottom-[60px]"
+          className="pointer-events-none absolute inset-x-0 bottom-[42px] z-0 sm:bottom-[60px]"
         >
           {/* Warm wood top highlight */}
           <div className="h-px w-full bg-gradient-to-r from-transparent via-[#FFFDF9]/85 to-transparent" />
@@ -339,7 +338,7 @@ export const MenuSelectorCarousel: React.FC<MenuSelectorCarouselProps> = ({
             WebkitMaskImage:
               'linear-gradient(to right, transparent 0%, black 7%, black 93%, transparent 100%)',
           }}
-          className="no-scrollbar relative z-10 flex cursor-grab items-end gap-2 overflow-x-auto px-12 pt-4 pb-3 select-none active:cursor-grabbing sm:gap-5 sm:px-20 sm:pt-6 sm:pb-3.5"
+          className="no-scrollbar relative z-10 flex cursor-grab items-end gap-1.5 overflow-x-auto px-10 pt-2.5 pb-2.5 select-none active:cursor-grabbing sm:gap-5 sm:px-20 sm:pt-6 sm:pb-3.5"
         >
           {extendedConfigs.map(({ cfg, copyIdx, flatIdx }) => {
             const isActive = cfg.menu.id === activeConfig?.menu.id;
@@ -359,10 +358,10 @@ export const MenuSelectorCarousel: React.FC<MenuSelectorCarouselProps> = ({
                 aria-selected={isActive}
                 aria-hidden={!isMiddleCopy}
                 onClick={() => handleItemClick(cfg, flatIdx)}
-                className="group flex w-[132px] shrink-0 flex-col items-center focus:outline-none sm:w-[164px] lg:w-[186px]"
+                className="group flex w-[96px] shrink-0 flex-col items-center focus:outline-none sm:w-[164px] lg:w-[186px]"
               >
                 {/* Floating Transparent Dish Stage */}
-                <div className="relative flex h-[126px] w-[126px] items-end justify-center pb-2 sm:h-[156px] sm:w-[156px] lg:h-[176px] lg:w-[176px]">
+                <div className="relative flex h-[86px] w-[86px] items-end justify-center pb-1.5 sm:h-[156px] sm:w-[156px] sm:pb-2 lg:h-[176px] lg:w-[176px]">
                   {/* Soft Warm Spotlight Halo behind Active Dish */}
                   {isActive && (
                     <div
@@ -407,10 +406,10 @@ export const MenuSelectorCarousel: React.FC<MenuSelectorCarouselProps> = ({
 
                 {/* Menu Name Label (sits cleanly beneath the counter line) */}
                 <span
-                  className={`mt-3 w-full truncate text-center transition-all duration-300 sm:mt-3.5 ${
+                  className={`mt-2 w-full truncate text-center transition-all duration-300 sm:mt-3.5 ${
                     isActive
-                      ? 'font-display text-[15px] tracking-wide text-[#161412] uppercase sm:text-[18px]'
-                      : 'text-[11px] font-semibold tracking-wide text-[#161412]/50 group-hover:text-[#161412]/80 sm:text-xs'
+                      ? 'font-display text-[12.5px] tracking-wide text-[#161412] uppercase sm:text-[18px]'
+                      : 'text-[10px] font-semibold tracking-wide text-[#161412]/50 group-hover:text-[#161412]/80 sm:text-xs'
                   }`}
                 >
                   {cfg.tabLabel}

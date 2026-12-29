@@ -43,7 +43,6 @@ export interface Branch {
 }
 
 const GOFOOD_TUTUKA = 'https://gofood.link/a/yM9AQis';
-const GOFOOD_MIKO_MALL = 'https://gofood.link/a/xRgtxcS';
 const GOFOOD_PODOMORO = 'https://gofood.link/a/yM9RJf5';
 
 function mapsSearch(query: string): string {
@@ -109,7 +108,6 @@ export const branches: Branch[] = [
       'Halo KHANTAKO! Saya ingin pesan / bertanya untuk cabang Miko Mall.',
     mapsUrl: mapsSearch('Miko Mall Jl. Kopo No.599 Bandung'),
     embedUrl: mapsEmbedQuery('Miko Mall Jl. Kopo No. 599 Bandung'),
-    gofoodUrl: GOFOOD_MIKO_MALL,
   },
   {
     id: 'podomoro',

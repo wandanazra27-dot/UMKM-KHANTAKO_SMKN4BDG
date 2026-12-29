@@ -25,6 +25,7 @@ export interface BoxOffset {
 
 export interface TakoyakiBoxPreset {
   boxScale: number;
+  boxStretchY?: number;
   boxOrigin: string;
   baseOffset: BoxOffset;
   ballFillPct: number;
@@ -34,22 +35,26 @@ export interface TakoyakiBoxPreset {
 
 export const TAKOYAKI_BOX_PRESETS: Record<6 | 10 | 15, TakoyakiBoxPreset> = {
   6: {
-    boxScale: 1.06,
+    boxScale: 1.02,
+    boxStretchY: 1.0,
     boxOrigin: '50% 52%',
     baseOffset: { left: 0, top: 0, width: 100, height: 100 },
     ballFillPct: 100,
     rowSkewY: 0,
     slots: [
-      { left: 26.0, top: 63.2, size: 17.2, scaleY: 0.72 },
-      { left: 46.5, top: 60.3, size: 17.2, scaleY: 0.72 },
-      { left: 66.5, top: 57.2, size: 17.2, scaleY: 0.72 },
-      { left: 29.8, top: 74.0, size: 18.2, scaleY: 0.74 },
-      { left: 52.0, top: 70.9, size: 18.2, scaleY: 0.74 },
-      { left: 73.5, top: 67.5, size: 18.2, scaleY: 0.74 },
+      // Row 1 (back 3 real die-cut holes on cropped box-6.png — plump roundness like Box 10)
+      { left: 30.6, top: 63.8, size: 15.92, scaleY: 0.86 },
+      { left: 48.13, top: 61.0, size: 15.92, scaleY: 0.86 },
+      { left: 65.37, top: 58.0, size: 15.62, scaleY: 0.86 },
+      // Row 2 (front 3 real die-cut holes on cropped box-6.png — plump roundness like Box 10)
+      { left: 33.64, top: 75.4, size: 17.26, scaleY: 0.88 },
+      { left: 52.58, top: 72.3, size: 16.66, scaleY: 0.88 },
+      { left: 70.6, top: 69.1, size: 16.51, scaleY: 0.88 },
     ],
   },
   10: {
     boxScale: 1.14,
+    boxStretchY: 1.14,
     boxOrigin: '50% 52%',
     baseOffset: { left: 0, top: 0, width: 100, height: 100 },
     ballFillPct: 100,
@@ -57,43 +62,44 @@ export const TAKOYAKI_BOX_PRESETS: Record<6 | 10 | 15, TakoyakiBoxPreset> = {
     slots: [
       // Row 1 (back 5 real die-cut holes on new box-10.png)
       { left: 27.2, top: 58.6, size: 11.4, scaleY: 0.86 },
-      { left: 39.8, top: 57.3, size: 11.4, scaleY: 0.86 },
-      { left: 52.0, top: 56.0, size: 11.4, scaleY: 0.86 },
+      { left: 39.4, top: 57.3, size: 11.4, scaleY: 0.86 },
+      { left: 51.7, top: 55.9, size: 11.4, scaleY: 0.86 },
       { left: 63.8, top: 54.8, size: 11.4, scaleY: 0.86 },
       { left: 75.8, top: 53.5, size: 11.4, scaleY: 0.86 },
       // Row 2 (front 5 real die-cut holes on new box-10.png)
-      { left: 29.0, top: 65.2, size: 11.8, scaleY: 0.88 },
-      { left: 41.8, top: 63.8, size: 11.8, scaleY: 0.88 },
-      { left: 54.2, top: 62.5, size: 11.8, scaleY: 0.88 },
-      { left: 66.5, top: 61.2, size: 11.8, scaleY: 0.88 },
-      { left: 79.0, top: 59.8, size: 11.8, scaleY: 0.88 },
+      { left: 29, top: 65.95, size: 11.79, scaleY: 0.88 },
+      { left: 41.8, top: 64.5, size: 11.8, scaleY: 0.88 },
+      { left: 54.2, top: 62.9, size: 11.8, scaleY: 0.88 },
+      { left: 66.86, top: 61.7, size: 11.8, scaleY: 0.88 },
+      { left: 79.8, top: 60.3, size: 11.8, scaleY: 0.88 },
     ],
   },
   15: {
-    boxScale: 1.06,
+    boxScale: 1.02,
+    boxStretchY: 1.0,
     boxOrigin: '50% 52%',
     baseOffset: { left: 0, top: 0, width: 100, height: 100 },
     ballFillPct: 100,
     rowSkewY: 0,
     slots: [
-      // Row 1 (back 5 die-cut holes)
-      { left: 19.6, top: 58.2, size: 13.5, scaleY: 0.68 },
-      { left: 34.0, top: 55.5, size: 12.2, scaleY: 0.68 },
-      { left: 47.0, top: 53.5, size: 12.2, scaleY: 0.68 },
-      { left: 59.5, top: 51.4, size: 12.2, scaleY: 0.68 },
-      { left: 71.5, top: 49.4, size: 12.2, scaleY: 0.68 },
-      // Row 2 (middle 5 die-cut holes)
-      { left: 22.0, top: 64.8, size: 12.6, scaleY: 0.70 },
-      { left: 37.2, top: 62.4, size: 12.6, scaleY: 0.70 },
-      { left: 51.0, top: 60.1, size: 12.6, scaleY: 0.70 },
-      { left: 64.0, top: 57.8, size: 12.6, scaleY: 0.70 },
-      { left: 76.5, top: 55.6, size: 12.6, scaleY: 0.70 },
-      // Row 3 (front 5 die-cut holes)
-      { left: 25.5, top: 72.0, size: 13.0, scaleY: 0.72 },
-      { left: 40.8, top: 69.5, size: 13.0, scaleY: 0.72 },
-      { left: 55.2, top: 67.0, size: 13.5, scaleY: 0.72 },
-      { left: 69.0, top: 64.5, size: 13.0, scaleY: 0.72 },
-      { left: 82.0, top: 62.2, size: 13.0, scaleY: 0.72 },
+      // Row 1 (back 5 real die-cut holes on cropped box-15.png — plump roundness like Box 10)
+      { left: 21.85, top: 58.0, size: 12.86, scaleY: 0.86 },
+      { left: 35.25, top: 55.7, size: 11.93, scaleY: 0.86 },
+      { left: 47.46, top: 53.55, size: 11.31, scaleY: 0.86 },
+      { left: 59.01, top: 51.65, size: 11.15, scaleY: 0.86 },
+      { left: 70.27, top: 49.65, size: 11.0, scaleY: 0.86 },
+      // Row 2 (middle 5 real die-cut holes on cropped box-15.png — plump roundness like Box 10)
+      { left: 24.36, top: 64.95, size: 13.17, scaleY: 0.87 },
+      { left: 38.19, top: 62.7, size: 12.24, scaleY: 0.87 },
+      { left: 51.07, top: 60.45, size: 11.77, scaleY: 0.87 },
+      { left: 63.36, top: 58.35, size: 11.62, scaleY: 0.87 },
+      { left: 75.06, top: 56.4, size: 11.46, scaleY: 0.87 },
+      // Row 3 (front 5 real die-cut holes on cropped box-15.png — plump roundness like Box 10)
+      { left: 27.3, top: 72.85, size: 14.1, scaleY: 0.88 },
+      { left: 41.72, top: 70.4, size: 12.86, scaleY: 0.88 },
+      { left: 55.19, top: 68.1, size: 12.7, scaleY: 0.88 },
+      { left: 68.06, top: 66.0, size: 12.24, scaleY: 0.88 },
+      { left: 80.35, top: 63.95, size: 12.08, scaleY: 0.88 },
     ],
   },
 };
@@ -194,7 +200,7 @@ export const TakoyakiBoxStage: React.FC<TakoyakiBoxStageProps> = ({
     setHiddenOverlays((prev) => ({ ...prev, [key]: true }));
   };
 
-  const sauceScaleClass = orderedActiveSauces.length >= 3 ? 'scale-[0.92]' : '';
+  const sauceScaleClass = orderedActiveSauces.length >= 3 ? 'scale-[0.94]' : '';
 
   const nudgeOffset = (patch: Partial<BoxOffset>) => {
     setDebugOffsets((prev) => ({
@@ -368,6 +374,10 @@ export const TakoyakiBoxStage: React.FC<TakoyakiBoxStageProps> = ({
             src={boxSrc}
             alt={`Takoyaki Box ${slotCount} Slot`}
             draggable={false}
+            style={{
+              transform: `scaleY(${preset.boxStretchY ?? 1.12})`,
+              transformOrigin: '50% 55%',
+            }}
             className="pointer-events-none absolute inset-0 z-0 h-full w-full object-contain select-none"
           />
 
@@ -512,8 +522,8 @@ export const TakoyakiBoxStage: React.FC<TakoyakiBoxStageProps> = ({
                             aria-hidden="true"
                             draggable={false}
                             onError={() => markOverlayError(`${idx}-${sauceId}`)}
-                            style={{ transform: `translate(-50%, -58%) rotate(${rotDeg}deg)` }}
-                            className={`pointer-events-none absolute top-1/2 left-1/2 z-20 h-[76%] w-[76%] object-contain select-none ${sauceScaleClass} ${
+                            style={{ transform: `translate(-50%, -50%) rotate(${rotDeg}deg)` }}
+                            className={`pointer-events-none absolute top-1/2 left-1/2 z-20 h-[86%] w-[86%] object-contain select-none ${sauceScaleClass} ${
                               isMayo ? 'drop-shadow-[0_1px_2px_rgba(0,0,0,0.4)]' : 'opacity-95'
                             }`}
                           />
@@ -521,23 +531,25 @@ export const TakoyakiBoxStage: React.FC<TakoyakiBoxStageProps> = ({
                       })}
 
                       {/* LAYER 4: Global Toppings on Every Filled Ball */}
-                      {toppingIds.map((toppingId, tIdx) => {
-                        const topSrc = TAKOYAKI_V3_ASSETS.toppings[toppingId];
-                        if (!topSrc || hiddenOverlays[`${idx}-top-${toppingId}`]) return null;
-                        const offsetTop = 26 + (tIdx % 2) * 5;
-                        return (
-                          <img
-                            key={toppingId}
-                            src={topSrc}
-                            alt=""
-                            aria-hidden="true"
-                            draggable={false}
-                            onError={() => markOverlayError(`${idx}-top-${toppingId}`)}
-                            style={{ top: `${offsetTop}%` }}
-                            className="pointer-events-none absolute left-1/2 z-25 h-[56%] w-[72%] -translate-x-1/2 -translate-y-1/2 object-contain drop-shadow-[0_1px_2px_rgba(0,0,0,0.35)] select-none"
-                          />
-                        );
-                      })}
+                      {toppingIds
+                        .filter((id) => id !== 'nori')
+                        .map((toppingId, tIdx) => {
+                          const topSrc = TAKOYAKI_V3_ASSETS.toppings[toppingId];
+                          if (!topSrc || hiddenOverlays[`${idx}-top-${toppingId}`]) return null;
+                          const offsetTop = 44 + (tIdx % 2) * 3;
+                          return (
+                            <img
+                              key={toppingId}
+                              src={topSrc}
+                              alt=""
+                              aria-hidden="true"
+                              draggable={false}
+                              onError={() => markOverlayError(`${idx}-top-${toppingId}`)}
+                              style={{ top: `${offsetTop}%` }}
+                              className="pointer-events-none absolute left-1/2 z-25 h-[86%] w-[102%] -translate-x-1/2 -translate-y-1/2 object-contain drop-shadow-[0_1px_2px_rgba(0,0,0,0.35)] select-none"
+                            />
+                          );
+                        })}
                     </div>
                   ) : (
                     <span className="font-mono-receipt text-[9px] font-bold text-[#FFF8E8]/90 drop-shadow-xs">
