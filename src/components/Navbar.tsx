@@ -1,14 +1,12 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { AnimatePresence, motion, useScroll, useSpring } from 'framer-motion';
 import {
-  Check,
   ChevronDown,
   Clock,
   ExternalLink,
   MapPin,
   Menu,
   MessageCircle,
-  Plus,
   Search,
   ShoppingBag,
   Sparkles,
@@ -45,9 +43,9 @@ const SECTION_SPY_MAP: { sectionId: string; navId: string | null }[] = [
   { sectionId: 'craving', navId: 'craving' },
   { sectionId: 'rakit-jajan', navId: 'rakit-jajan' },
   { sectionId: 'paket', navId: 'paket' },
-  { sectionId: 'galeri', navId: 'paket' },
   { sectionId: 'alur-pesan', navId: 'alur-pesan' },
   { sectionId: 'paket-acara', navId: 'paket-acara' },
+  { sectionId: 'galeri', navId: null },
   { sectionId: 'ulasan', navId: null },
   { sectionId: 'lokasi', navId: 'lokasi' },
   { sectionId: 'faq', navId: 'lokasi' },
@@ -98,8 +96,6 @@ export const Navbar: React.FC = () => {
     setSelectedBranchId,
     setIsCheckoutOpen,
     setIsSmartPickOpen,
-    addItem,
-    addCombo,
     showToast,
   } = useCart();
 
@@ -109,7 +105,6 @@ export const Navbar: React.FC = () => {
   const [branchMenuOpen, setBranchMenuOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
-  const [justAddedKey, setJustAddedKey] = useState<string | null>(null);
   const [wibTime, setWibTime] = useState(() => getWibTime());
 
   const headerRef = useRef<HTMLElement>(null);
@@ -211,7 +206,7 @@ export const Navbar: React.FC = () => {
     if (el) el.scrollIntoView({ behavior: 'smooth' });
   };
 
-  // Instant search across all 8 menu items & 4 bundling packages
+  // Instant search across all 7 menu items & 4 bundling packages
   const searchResults = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
 
@@ -257,21 +252,6 @@ export const Navbar: React.FC = () => {
     };
   }, [searchQuery]);
 
-  const handleQuickAddMenu = (menuId: string, variantId: string) => {
-    addItem(menuId, variantId, 1);
-    const key = `${menuId}-${variantId}`;
-    setJustAddedKey(key);
-    setTimeout(() => setJustAddedKey((prev) => (prev === key ? null : prev)), 1100);
-  };
-
-  const handleQuickAddCombo = (comboId: string) => {
-    const combo = COMBO_PACKAGES.find((c) => c.id === comboId);
-    if (!combo) return;
-    addCombo(combo);
-    setJustAddedKey(comboId);
-    setTimeout(() => setJustAddedKey((prev) => (prev === comboId ? null : prev)), 1100);
-  };
-
   const handleSelectBranch = (branchId: string, branchName: string) => {
     setSelectedBranchId(branchId);
     setBranchMenuOpen(false);
@@ -281,15 +261,15 @@ export const Navbar: React.FC = () => {
   return (
     <header
       ref={headerRef}
-      className={`fixed top-0 right-0 left-0 z-50 px-3 transition-all duration-300 sm:px-5 lg:px-8 ${scrolled ? 'pt-2' : 'pt-3.5'
+      className={`fixed top-0 right-0 left-0 z-50 px-2 transition-all duration-300 sm:px-5 lg:px-8 ${scrolled ? 'pt-1 sm:pt-2' : 'pt-1.5 sm:pt-3.5'
         }`}
     >
-      <div className="relative mx-auto max-w-7xl">
+      <div className="relative mx-auto max-w-7xl 2xl:max-w-[1380px]">
         {/* ================================================================= */}
         {/* UNIFIED FROSTED LIQUID-GLASS BAR                                  */}
         {/* ================================================================= */}
         <div
-          className={`relative overflow-hidden rounded-full border transition-all duration-300 backdrop-blur-2xl backdrop-saturate-150 ${scrolled
+          className={`relative overflow-hidden rounded-2xl border transition-all duration-300 backdrop-blur-2xl backdrop-saturate-150 sm:rounded-3xl xl:rounded-full ${scrolled
             ? 'border-white/25 bg-[#181412]/58 shadow-[0_14px_42px_rgba(0,0,0,0.28),inset_0_1px_0_rgba(255,255,255,0.32),inset_0_-1px_0_rgba(255,255,255,0.08)]'
             : 'border-white/28 bg-[#181412]/48 shadow-[0_10px_34px_rgba(0,0,0,0.20),inset_0_1px_0_rgba(255,255,255,0.36),inset_0_-1px_0_rgba(255,255,255,0.10)]'
             }`}
@@ -300,19 +280,19 @@ export const Navbar: React.FC = () => {
             className="pointer-events-none absolute inset-x-4 top-0 h-1/2 rounded-full bg-gradient-to-b from-white/[0.16] via-white/[0.04] to-transparent"
           />
 
-          <div className="relative z-10 flex items-center justify-between gap-2 px-2.5 py-1.5 sm:px-3 sm:py-2">
+          <div className="relative z-10 flex items-center justify-between gap-1.5 px-2 py-1 sm:gap-2 sm:px-3.5 sm:py-2 xl:px-4">
             {/* LEFT: Brand + Live Branch Status Switcher */}
-            <div className="flex min-w-0 items-center gap-1.5 sm:gap-2">
+            <div className="flex min-w-0 flex-1 items-center gap-1 sm:flex-none sm:gap-2">
               <button
                 type="button"
                 onClick={() => scrollToSection('beranda')}
-                className="group flex shrink-0 items-center gap-2 rounded-full px-1.5 py-0.5 text-[#FFFDF9] transition hover:bg-white/10"
+                className="group flex shrink-0 items-center gap-1 rounded-full px-0.5 py-0.5 text-[#FFFDF9] transition hover:bg-white/10 sm:gap-2 sm:px-1.5"
               >
                 <KhantakoLogo
                   variant="icon"
-                  className="h-8 w-8 transition-transform duration-300 group-hover:rotate-12"
+                  className="h-5 w-5 transition-transform duration-300 group-hover:rotate-12 sm:h-8 sm:w-8"
                 />
-                <span className="font-brand text-sm tracking-wide drop-shadow-sm sm:text-base">
+                <span className="font-brand text-[10.5px] tracking-wide drop-shadow-sm sm:text-base">
                   KHANTAKO
                 </span>
               </button>
@@ -320,10 +300,10 @@ export const Navbar: React.FC = () => {
               {/* Vertical glass divider */}
               <span
                 aria-hidden="true"
-                className="hidden h-5 w-px bg-white/20 sm:inline-block"
+                className="h-3.5 w-px shrink-0 bg-white/20 sm:h-5"
               />
 
-              {/* Live Active Branch Switcher + Real-time Open/Closed WIB Indicator */}
+              {/* Live Active Branch Switcher + Real-time Open/Closed WIB Indicator (HP, iPad & Desktop!) */}
               <button
                 type="button"
                 onClick={() => {
@@ -333,25 +313,25 @@ export const Navbar: React.FC = () => {
                 }}
                 aria-expanded={branchMenuOpen}
                 title="Ganti cabang aktif & cek jam buka real-time"
-                className={`hidden items-center gap-1.5 rounded-full border px-2.5 py-1.5 text-[11px] font-bold transition sm:flex ${branchMenuOpen
+                className={`flex min-w-0 items-center gap-1 rounded-full border px-1.5 py-0.5 text-[9px] font-bold transition sm:gap-1.5 sm:px-2.5 sm:py-1.5 sm:text-[11px] ${branchMenuOpen
                   ? 'border-[#EAA221]/80 bg-white/18 text-[#F7BE38]'
                   : 'border-white/15 bg-white/[0.08] text-[#FFFDF9]/90 hover:border-white/30 hover:bg-white/15'
                   }`}
               >
-                <span className="relative flex h-2 w-2 shrink-0">
+                <span className="relative flex h-1.5 w-1.5 shrink-0 sm:h-2 sm:w-2">
                   {isActiveBranchOpen && (
                     <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75" />
                   )}
                   <span
-                    className={`relative inline-flex h-2 w-2 rounded-full ${isActiveBranchOpen ? 'bg-emerald-400' : 'bg-[#EAA221]'
+                    className={`relative inline-flex h-1.5 w-1.5 rounded-full sm:h-2 sm:w-2 ${isActiveBranchOpen ? 'bg-emerald-400' : 'bg-[#EAA221]'
                       }`}
                   />
                 </span>
-                <span className="max-w-[96px] truncate xl:max-w-[125px]">
+                <span className="max-w-[96px] truncate sm:max-w-[115px] xl:max-w-[98px] 2xl:max-w-[125px]">
                   {activeBranchMeta.shortName}
                 </span>
                 <span
-                  className={`hidden rounded px-1 py-0.5 font-mono-receipt text-[9px] font-extrabold uppercase xl:inline ${isActiveBranchOpen
+                  className={`hidden rounded px-1 py-0.5 font-mono-receipt text-[9px] font-extrabold uppercase md:inline ${isActiveBranchOpen
                     ? 'bg-emerald-500/20 text-emerald-300'
                     : 'bg-[#EAA221]/20 text-[#F7BE38]'
                     }`}
@@ -359,16 +339,16 @@ export const Navbar: React.FC = () => {
                   {isActiveBranchOpen ? 'BUKA' : `${activeBranchMeta.openHour}.00`}
                 </span>
                 <ChevronDown
-                  className={`h-3.5 w-3.5 text-white/70 transition-transform ${branchMenuOpen ? 'rotate-180' : ''
+                  className={`h-2.5 w-2.5 shrink-0 text-white/70 transition-transform sm:h-3.5 sm:w-3.5 ${branchMenuOpen ? 'rotate-180' : ''
                     }`}
                 />
               </button>
             </div>
 
-            {/* CENTER: Layered Glass Nav Pill Track (Desktop) */}
+            {/* CENTER: Layered Glass Nav Pill Track (Desktop xl+) */}
             <nav
               aria-label="Navigasi utama"
-              className="hidden items-center gap-0.5 rounded-full border border-white/12 bg-black/20 p-1 lg:flex"
+              className="hidden items-center gap-0.5 rounded-full border border-white/12 bg-black/20 p-1 xl:flex"
             >
               {NAV_LINKS.map((link) => {
                 const isActive = activeNav === link.id;
@@ -377,7 +357,7 @@ export const Navbar: React.FC = () => {
                     key={link.id}
                     type="button"
                     onClick={() => scrollToSection(link.id)}
-                    className={`relative rounded-full px-3 py-1.5 text-[11px] font-extrabold tracking-wider transition-colors xl:px-3.5 ${isActive ? 'text-[#161412]' : 'text-[#FFFDF9]/85 hover:text-white'
+                    className={`relative rounded-full px-2 py-1.5 text-[10.5px] font-extrabold tracking-wider whitespace-nowrap transition-colors 2xl:px-3 2xl:text-[11px] ${isActive ? 'text-[#161412]' : 'text-[#FFFDF9]/85 hover:text-white'
                       }`}
                   >
                     {isActive && (
@@ -394,7 +374,7 @@ export const Navbar: React.FC = () => {
             </nav>
 
             {/* RIGHT: Quick Search + Bingung Pilih + Live Nampan CTA */}
-            <div className="flex shrink-0 items-center gap-1.5">
+            <div className="flex shrink-0 items-center gap-1 sm:gap-1.5">
               {/* Quick Menu Search Button (Ctrl+K) */}
               <button
                 type="button"
@@ -405,13 +385,13 @@ export const Navbar: React.FC = () => {
                 }}
                 aria-label="Cari menu cepat"
                 title="Cari menu, isian, atau paket (Ctrl+K)"
-                className={`flex h-9 items-center gap-1.5 rounded-full border px-2.5 text-xs font-bold transition ${searchOpen
+                className={`flex h-6 w-6 items-center justify-center rounded-full border text-xs font-bold transition sm:h-9 sm:w-auto sm:gap-1.5 sm:px-2.5 ${searchOpen
                   ? 'border-[#EAA221] bg-[#EAA221]/25 text-[#F7BE38]'
                   : 'border-white/18 bg-white/[0.08] text-[#FFFDF9]/90 hover:border-white/35 hover:bg-white/16 hover:text-white'
                   }`}
               >
-                <Search className="h-3.5 w-3.5" />
-                <span className="hidden font-mono-receipt text-[10px] tracking-wider text-white/70 xl:inline">
+                <Search className="h-3 w-3 sm:h-3.5 sm:w-3.5" />
+                <span className="hidden font-mono-receipt text-[10px] tracking-wider text-white/70 2xl:inline">
                   CARI
                 </span>
               </button>
@@ -425,11 +405,11 @@ export const Navbar: React.FC = () => {
                   setIsSmartPickOpen(true);
                 }}
                 title="Bingung pilih? Cari rekomendasi sesuai seleramu"
-                className="hidden h-9 items-center gap-1.5 rounded-full border border-[#F7BE38]/35 bg-[#F7BE38]/12 px-3 text-[11px] font-extrabold tracking-wide text-[#F7BE38] transition hover:border-[#EAA221] hover:bg-[#EAA221] hover:text-[#161412] md:flex"
+                className="hidden h-9 items-center gap-1.5 rounded-full border border-[#F7BE38]/35 bg-[#F7BE38]/12 px-2.5 text-[10.5px] font-extrabold tracking-wide whitespace-nowrap text-[#F7BE38] transition hover:border-[#EAA221] hover:bg-[#EAA221] hover:text-[#161412] md:flex 2xl:px-3 2xl:text-[11px]"
               >
                 <Sparkles className="h-3.5 w-3.5" />
-                <span className="hidden xl:inline">BINGUNG PILIH?</span>
-                <span className="xl:hidden">PILIHKAN</span>
+                <span className="hidden 2xl:inline">BINGUNG PILIH?</span>
+                <span className="2xl:hidden">PILIHKAN</span>
               </button>
 
               {/* Live Nampan CTA */}
@@ -444,11 +424,11 @@ export const Navbar: React.FC = () => {
                   setSearchOpen(false);
                   setIsCheckoutOpen(true);
                 }}
-                className="flex h-9 items-center gap-1.5 rounded-full border border-white/35 bg-[#EAA221] px-3.5 text-xs font-extrabold tracking-wide text-[#161412] shadow-[0_6px_20px_rgba(234,162,33,0.35)] transition hover:bg-[#F7BE38] active:scale-95"
+                className="flex h-6 shrink-0 items-center gap-1 rounded-full border border-white/35 bg-[#EAA221] px-2 text-[10px] font-extrabold tracking-wide whitespace-nowrap text-[#161412] shadow-[0_6px_20px_rgba(234,162,33,0.35)] transition hover:bg-[#F7BE38] active:scale-95 sm:h-9 sm:gap-1.5 sm:px-3 sm:text-xs 2xl:px-3.5"
               >
-                <ShoppingBag className="h-4 w-4" />
+                <ShoppingBag className="h-3 w-3 sm:h-4 sm:w-4" />
                 <span className="hidden sm:inline">NAMPAN</span>
-                <span className="flex h-5 min-w-[20px] items-center justify-center rounded-full bg-[#161412] px-1.5 font-mono-receipt text-[11px] font-bold text-[#F7BE38]">
+                <span className="flex h-3.5 min-w-[14px] items-center justify-center rounded-full bg-[#161412] px-1 font-mono-receipt text-[8.5px] font-bold text-[#F7BE38] sm:h-5 sm:min-w-[20px] sm:px-1.5 sm:text-[11px]">
                   {totalItems}
                 </span>
                 {total > 0 && (
@@ -467,12 +447,35 @@ export const Navbar: React.FC = () => {
                   setMobileMenuOpen((v) => !v);
                 }}
                 aria-label="Toggle Menu"
-                className="flex h-9 w-9 items-center justify-center rounded-full border border-white/20 bg-white/10 text-[#FFFDF9] transition hover:bg-white/20 lg:hidden"
+                className="flex h-6 w-6 items-center justify-center rounded-full border border-white/20 bg-white/10 text-[#FFFDF9] transition hover:bg-white/20 sm:h-9 sm:w-9 xl:hidden"
               >
-                {mobileMenuOpen ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
+                {mobileMenuOpen ? <X className="h-3 w-3 sm:h-4 sm:w-4" /> : <Menu className="h-3 w-3 sm:h-4 sm:w-4" />}
               </button>
             </div>
           </div>
+
+          {/* COMPACT GLASS NAV STRIP FOR HP & IPAD (< xl) — Clean spacing, all 7 items fit cleanly! */}
+          <nav
+            aria-label="Navigasi cepat mobile dan tablet"
+            className="no-scrollbar relative z-10 flex items-center justify-between gap-1 overflow-x-auto border-t border-white/10 px-2.5 py-1.5 sm:justify-center sm:gap-2 sm:px-3.5 sm:py-1.5 xl:hidden"
+          >
+            {NAV_LINKS.map((link) => {
+              const isActive = activeNav === link.id;
+              return (
+                <button
+                  key={link.id}
+                  type="button"
+                  onClick={() => scrollToSection(link.id)}
+                  className={`relative shrink-0 rounded-full px-1.5 py-0.5 text-[8.5px] font-extrabold tracking-wide whitespace-nowrap transition-colors sm:px-3.5 sm:py-1.5 sm:text-[11px] sm:tracking-wider ${isActive
+                      ? 'bg-[#EAA221] text-[#161412] shadow-[0_2px_10px_rgba(234,162,33,0.45)]'
+                      : 'text-[#FFFDF9]/85 hover:bg-white/10 hover:text-white'
+                    }`}
+                >
+                  {link.label}
+                </button>
+              );
+            })}
+          </nav>
 
           {/* Live Reading Progress Bar Gliding Along Bottom Lip of Glass */}
           <motion.div
@@ -672,19 +675,15 @@ export const Navbar: React.FC = () => {
                   <>
                     {searchResults.menus.map((item) => {
                       const defaultVariant = item.variants[0];
-                      const addedKey = `${item.id}-${defaultVariant.id}`;
-                      const isAdded = justAddedKey === addedKey;
 
                       return (
-                        <div
+                        <button
                           key={item.id}
-                          className="flex items-center justify-between gap-3 rounded-2xl border border-white/10 bg-white/[0.05] p-2.5 transition hover:border-white/25 hover:bg-white/[0.10]"
+                          type="button"
+                          onClick={() => scrollToSection('rakit-jajan')}
+                          className="flex w-full items-center justify-between gap-3 rounded-2xl border border-white/10 bg-white/[0.05] p-2.5 text-left transition hover:border-white/25 hover:bg-white/[0.10]"
                         >
-                          <button
-                            type="button"
-                            onClick={() => scrollToSection('rakit-jajan')}
-                            className="flex min-w-0 flex-1 items-center gap-3 text-left"
-                          >
+                          <div className="flex min-w-0 flex-1 items-center gap-3">
                             <img
                               src={item.image}
                               alt={item.name}
@@ -706,90 +705,51 @@ export const Navbar: React.FC = () => {
                                 </strong>
                               </p>
                             </div>
-                          </button>
+                          </div>
 
-                          <button
-                            type="button"
-                            onClick={() => handleQuickAddMenu(item.id, defaultVariant.id)}
-                            className={`inline-flex shrink-0 items-center gap-1 rounded-full px-3 py-1.5 text-[11px] font-extrabold transition active:scale-95 ${isAdded
-                              ? 'bg-emerald-500 text-white'
-                              : 'bg-[#EAA221] text-[#161412] hover:bg-[#F7BE38]'
-                              }`}
-                          >
-                            {isAdded ? (
-                              <>
-                                <Check className="h-3.5 w-3.5" />
-                                Masuk
-                              </>
-                            ) : (
-                              <>
-                                <Plus className="h-3.5 w-3.5" />
-                                Nampan
-                              </>
-                            )}
-                          </button>
-                        </div>
+                          <span className="shrink-0 rounded-full border border-white/15 bg-white/[0.08] px-3 py-1 text-[10.5px] font-bold text-[#F7BE38]">
+                            Racik →
+                          </span>
+                        </button>
                       );
                     })}
 
-                    {searchResults.combos.map((combo) => {
-                      const isAdded = justAddedKey === combo.id;
-                      return (
-                        <div
-                          key={combo.id}
-                          className="flex items-center justify-between gap-3 rounded-2xl border border-[#EAA221]/25 bg-[#EAA221]/[0.08] p-2.5 transition hover:border-[#EAA221]/50"
-                        >
-                          <button
-                            type="button"
-                            onClick={() => scrollToSection('paket')}
-                            className="flex min-w-0 flex-1 items-center gap-3 text-left"
-                          >
-                            <img
-                              src={combo.image}
-                              alt={combo.name}
-                              className="h-11 w-11 shrink-0 rounded-xl border border-[#EAA221]/40 object-cover"
-                            />
-                            <div className="min-w-0">
-                              <div className="flex items-center gap-1.5">
-                                <span className="truncate text-xs font-extrabold text-[#FFFDF9] sm:text-sm">
-                                  {combo.name}
-                                </span>
-                                <span className="rounded bg-[#C92A2A] px-1.5 py-0.5 font-mono-receipt text-[9px] font-bold text-white">
-                                  PAKET
-                                </span>
-                              </div>
-                              <p className="mt-0.5 truncate text-[11px] text-[#E9DEC9]/75">
-                                {combo.itemsSummary.join(' + ')} •{' '}
-                                <strong className="text-[#F7BE38]">
-                                  {formatRupiah(combo.price)}
-                                </strong>
-                              </p>
+                    {searchResults.combos.map((combo) => (
+                      <button
+                        key={combo.id}
+                        type="button"
+                        onClick={() => scrollToSection('paket')}
+                        className="flex w-full items-center justify-between gap-3 rounded-2xl border border-[#EAA221]/25 bg-[#EAA221]/[0.08] p-2.5 text-left transition hover:border-[#EAA221]/50"
+                      >
+                        <div className="flex min-w-0 flex-1 items-center gap-3">
+                          <img
+                            src={combo.image}
+                            alt={combo.name}
+                            className="h-11 w-11 shrink-0 rounded-xl border border-[#EAA221]/40 object-cover"
+                          />
+                          <div className="min-w-0">
+                            <div className="flex items-center gap-1.5">
+                              <span className="truncate text-xs font-extrabold text-[#FFFDF9] sm:text-sm">
+                                {combo.name}
+                              </span>
+                              <span className="rounded bg-[#C92A2A] px-1.5 py-0.5 font-mono-receipt text-[9px] font-bold text-white">
+                                PAKET
+                              </span>
                             </div>
-                          </button>
-
-                          <button
-                            type="button"
-                            onClick={() => handleQuickAddCombo(combo.id)}
-                            className={`inline-flex shrink-0 items-center gap-1 rounded-full px-3 py-1.5 text-[11px] font-extrabold transition active:scale-95 ${isAdded
-                              ? 'bg-emerald-500 text-white'
-                              : 'bg-[#EAA221] text-[#161412] hover:bg-[#F7BE38]'
-                              }`}
-                          >
-                            {isAdded ? (
-                              <>
-                                <Check className="h-3.5 w-3.5" />
-                                Masuk
-                              </>
-                            ) : (
-                              <>
-                                <Plus className="h-3.5 w-3.5" />
-                                Paket
-                              </>
-                            )}
-                          </button>
+                            <p className="mt-0.5 truncate text-[11px] text-[#E9DEC9]/75">
+                              {combo.itemsSummary.join(' + ')} •{' '}
+                              <strong className="text-[#F7BE38]">
+                                {formatRupiah(combo.price)}
+                              </strong>
+                            </p>
+                          </div>
                         </div>
-                      );
-                    })}
+
+                        <span className="shrink-0 rounded-full border border-[#EAA221]/35 bg-[#EAA221]/15 px-3 py-1 text-[10.5px] font-bold text-[#F7BE38]">
+                          Lihat →
+                        </span>
+                      </button>
+                    ))}
                   </>
                 )}
               </div>
@@ -818,7 +778,7 @@ export const Navbar: React.FC = () => {
               animate={{ opacity: 1, y: 0, scale: 1 }}
               exit={{ opacity: 0, y: -10, scale: 0.98 }}
               transition={{ duration: 0.22 }}
-              className="mt-2.5 overflow-hidden rounded-3xl border border-white/22 bg-[#161311]/82 p-4 text-[#FFFDF9] shadow-[0_24px_64px_rgba(0,0,0,0.48),inset_0_1px_0_rgba(255,255,255,0.22)] backdrop-blur-2xl backdrop-saturate-150 lg:hidden"
+              className="mt-2.5 overflow-hidden rounded-3xl border border-white/22 bg-[#161311]/82 p-4 text-[#FFFDF9] shadow-[0_24px_64px_rgba(0,0,0,0.48),inset_0_1px_0_rgba(255,255,255,0.22)] backdrop-blur-2xl backdrop-saturate-150 xl:hidden"
             >
               {/* Mobile Active Branch Strip */}
               <div className="mb-3 rounded-2xl border border-white/12 bg-white/[0.06] p-3">

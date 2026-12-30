@@ -10,7 +10,7 @@
  * - Ganti BrandMark jika ada logo SVG/PNG.
  * - Samakan email, Instagram, dan TikTok dengan akun resmi.
  * - Deep link GoFood di bawah ini terkonfirmasi untuk outlet Gading Tutuka
- *   (https://gofood.link/a/yM9AQis). GrabFood masih tautan pencarian merek.
+ *   (https://gofood.link/a/yM9AQis). GrabFood dinonaktifkan karena belum semua cabang aktif.
  */
 
 export interface BrandInfo {
@@ -63,9 +63,9 @@ export const footerNavLinks: NavLinkItem[] = [
   { label: 'Panduan Rasa 3D', href: '#craving' },
   { label: 'Rakit Nampan', href: '#rakit-jajan' },
   { label: 'Paket Bundling', href: '#paket' },
-  { label: 'Galeri', href: '#galeri' },
   { label: 'Alur Pemesanan', href: '#alur-pesan' },
   { label: 'Acara & Sewa Booth', href: '#paket-acara' },
+  { label: 'Galeri', href: '#galeri' },
   { label: 'Ulasan', href: '#ulasan' },
   { label: 'Lokasi', href: '#lokasi' },
   { label: 'FAQ', href: '#faq' },
@@ -82,10 +82,10 @@ export const footerContact: ContactInfo = {
   whatsappDisplay: WHATSAPP_DISPLAY,
   whatsappNumber: WHATSAPP_NUMBER,
   whatsappHref: centralWhatsappHref,
-  email: 'halo@khantako.id',
-  emailHref: 'mailto:halo@khantako.id',
+  email: '',
+  emailHref: '',
   gofoodUrl: 'https://gofood.link/a/yM9AQis',
-  grabfoodUrl: 'https://food.grab.com/id/id/restaurants?search=Khantako%20Takoyaki',
+  grabfoodUrl: '',
 };
 
 export const footerSocials: SocialLinkItem[] = [
@@ -93,11 +93,6 @@ export const footerSocials: SocialLinkItem[] = [
     id: 'instagram',
     label: 'Instagram @khantako_takoyaki',
     href: 'https://www.instagram.com/khantako_takoyaki?cnvx=MXRqb3Y3c2IzMm02cA==',
-  },
-  {
-    id: 'tiktok',
-    label: 'TikTok KHANTAKO',
-    href: 'https://tiktok.com',
   },
   {
     id: 'whatsapp',

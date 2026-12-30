@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { CheckCircle2, ShoppingBag } from 'lucide-react';
 import { CartProvider, useCart } from './context/CartContext';
@@ -18,10 +18,19 @@ import FaqSection from './components/FaqSection';
 import Footer from './components/Footer';
 import { CheckoutModal } from './components/CheckoutModal';
 import { SmartPickModal } from './components/SmartPickModal';
+import { FaqChatbotWidget } from './components/FaqChatbotWidget';
 import { formatRupiah } from './data/menuData';
 
 const ToastAndMobileBar: React.FC = () => {
   const { toastMessage, totalItems, total, setIsCheckoutOpen } = useCart();
+  const [pastHero, setPastHero] = useState(false);
+
+  useEffect(() => {
+    const onScroll = () => setPastHero(window.scrollY > 320);
+    window.addEventListener('scroll', onScroll, { passive: true });
+    onScroll();
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
 
   return (
     <>
@@ -40,27 +49,35 @@ const ToastAndMobileBar: React.FC = () => {
         )}
       </AnimatePresence>
 
-      {/* Mobile Floating Sticky Cart Bar */}
-      {totalItems > 0 && (
-        <div className="fixed right-4 bottom-4 left-4 z-40 md:hidden">
-          <button
-            type="button"
-            onClick={() => setIsCheckoutOpen(true)}
-            className="flex w-full items-center justify-between rounded-full bg-[#161412] px-5 py-3.5 text-[#FFFDF9] shadow-2xl ring-2 ring-[#EAA221]"
+      {/* Mobile Floating Sticky Cart Bar — hidden on top Hero so bottom marquee stays 100% clear! */}
+      <AnimatePresence>
+        {totalItems > 0 && pastHero && (
+          <motion.div
+            initial={{ opacity: 0, y: 24 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: 24 }}
+            transition={{ duration: 0.25 }}
+            className="fixed right-3 bottom-3 left-3 z-40 md:hidden"
           >
-            <div className="flex items-center gap-2.5">
-              <span className="flex h-7 w-7 items-center justify-center rounded-full bg-[#EAA221] text-xs font-extrabold text-[#161412]">
-                {totalItems}
-              </span>
-              <span className="text-xs font-bold tracking-wide">Lihat Nampan &amp; Pesan</span>
-            </div>
-            <div className="flex items-center gap-2 font-mono-receipt text-sm font-extrabold text-[#F7BE38]">
-              {formatRupiah(total)}
-              <ShoppingBag className="h-4 w-4" />
-            </div>
-          </button>
-        </div>
-      )}
+            <button
+              type="button"
+              onClick={() => setIsCheckoutOpen(true)}
+              className="flex w-full items-center justify-between rounded-full bg-[#161412]/95 px-4 py-3 text-[#FFFDF9] shadow-2xl ring-2 ring-[#EAA221] backdrop-blur-md"
+            >
+              <div className="flex items-center gap-2">
+                <span className="flex h-6 w-6 items-center justify-center rounded-full bg-[#EAA221] text-[11px] font-extrabold text-[#161412]">
+                  {totalItems}
+                </span>
+                <span className="text-[11.5px] font-bold tracking-wide">Lihat Nampan &amp; Pesan</span>
+              </div>
+              <div className="flex items-center gap-1.5 font-mono-receipt text-xs font-extrabold text-[#F7BE38]">
+                {formatRupiah(total)}
+                <ShoppingBag className="h-3.5 w-3.5" />
+              </div>
+            </button>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </>
   );
 };
@@ -73,7 +90,7 @@ export function App() {
     <CartProvider>
       {!loaded && <Preloader onComplete={() => setLoaded(true)} />}
 
-      <div className="min-h-screen bg-[#FFFDF9] text-[#161412]">
+      <div className="min-h-screen overflow-x-clip bg-[#FFFDF9] text-[#161412]">
         <Navbar />
         <main>
           <WelcomeHeroHeader onQuickSelectDish={(idx) => setQuickDishIdx(idx)} />
@@ -81,9 +98,9 @@ export function App() {
           <CravingSection />
           <TableBuilderSection />
           <ComboSection />
-          <GallerySection />
           <OrderFlowSection />
           <EventCalculatorSection />
+          <GallerySection />
           <ReviewsSection />
           <LocationsSection id="lokasi" />
           <FaqSection id="faq" />
@@ -92,6 +109,7 @@ export function App() {
 
         <CheckoutModal />
         <SmartPickModal />
+        <FaqChatbotWidget />
         <ToastAndMobileBar />
       </div>
     </CartProvider>

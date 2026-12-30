@@ -47,12 +47,21 @@ export const SignatureStageSection: React.FC<SignatureStageSectionProps> = ({
   const [burstTick, setBurstTick] = useState(0);
 
   const [isDesktop, setIsDesktop] = useState(true);
+  const [isTablet, setIsTablet] = useState(false);
   useEffect(() => {
-    const mq = window.matchMedia('(min-width: 1024px)');
-    const update = () => setIsDesktop(mq.matches);
+    const mqDesktop = window.matchMedia('(min-width: 1280px)');
+    const mqTablet = window.matchMedia('(min-width: 640px) and (max-width: 1279px)');
+    const update = () => {
+      setIsDesktop(mqDesktop.matches);
+      setIsTablet(mqTablet.matches);
+    };
     update();
-    mq.addEventListener('change', update);
-    return () => mq.removeEventListener('change', update);
+    mqDesktop.addEventListener('change', update);
+    mqTablet.addEventListener('change', update);
+    return () => {
+      mqDesktop.removeEventListener('change', update);
+      mqTablet.removeEventListener('change', update);
+    };
   }, []);
 
   // GPU-only MotionValues for silky 60fps rotation (ZERO React re-renders per frame!)
@@ -86,7 +95,7 @@ export const SignatureStageSection: React.FC<SignatureStageSectionProps> = ({
   const tableScale = useTransform(
     smoothScroll,
     [0, 0.14, 0.64, 1],
-    [1, 1, isDesktop ? 1.72 : 1.38, isDesktop ? 1.72 : 1.38]
+    [1, 1, isDesktop ? 1.72 : isTablet ? 1.18 : 1.22, isDesktop ? 1.72 : isTablet ? 1.18 : 1.22]
   );
   const tableX = useTransform(
     smoothScroll,
@@ -96,16 +105,18 @@ export const SignatureStageSection: React.FC<SignatureStageSectionProps> = ({
   const tableY = useTransform(
     smoothScroll,
     [0, 0.14, 0.64, 1],
-    ['0vh', '0vh', isDesktop ? '22vh' : '30vh', isDesktop ? '22vh' : '30vh']
+    ['0vh', '0vh', isDesktop ? '22vh' : isTablet ? '-14vh' : '-22vh', isDesktop ? '22vh' : isTablet ? '-14vh' : '-22vh']
   );
 
   const centerLogoOpacity = useTransform(smoothScroll, [0, 0.14, 0.34], [1, 1, 0]);
   const scrollCueOpacity = useTransform(smoothScroll, [0, 0.16], [1, 0]);
   const leftPanelOpacity = useTransform(smoothScroll, [0, 0.44, 0.66], [0, 0, 1]);
-  const leftPanelX = useTransform(smoothScroll, [0.44, 0.66], [-32, 0]);
+  const leftPanelX = useTransform(smoothScroll, [0.44, 0.66], [isDesktop ? -32 : 0, 0]);
+  const leftPanelY = useTransform(smoothScroll, [0.44, 0.66], [isDesktop ? 0 : 28, 0]);
 
   const stepAngle = 360 / MENU_ITEMS.length;
-  const targetSlotOffset = isDesktop ? -65 : 0;
+  // Desktop: dish faces left card (~10 o'clock). Mobile: dish faces bottom card (6 o'clock)!
+  const targetSlotOffset = isDesktop ? -65 : 180;
 
   useAnimationFrame((_, delta) => {
     if (!isZoomedByScroll) {
@@ -200,9 +211,11 @@ export const SignatureStageSection: React.FC<SignatureStageSectionProps> = ({
 
   return (
     <section id="signature" className="relative bg-[#1B0C0B] text-[#FFFDF9]">
-      {/* STICKY SCROLL PARALLAX TRACK (265vh — Golden Sweet Spot!) */}
-      <div ref={trackRef} className="relative h-[265vh]">
-        <div className="sticky top-0 flex h-screen flex-col justify-between overflow-hidden pt-20">
+      {/* ================================================================= */}
+      {/* UNIFIED SCROLL-ZOOM ROUND TABLE (Full desktop + compact mini HP!) */}
+      {/* ================================================================= */}
+      <div ref={trackRef} className="relative h-[168vh] xl:h-[265vh]">
+        <div className="sticky top-0 flex h-[100svh] flex-col justify-between overflow-hidden pt-16 xl:h-screen xl:pt-20">
           {/* Warm KHANTAKO Crimson-Amber Spotlight Backdrop */}
           <div
             className="pointer-events-none absolute inset-0"
@@ -213,39 +226,91 @@ export const SignatureStageSection: React.FC<SignatureStageSectionProps> = ({
           />
 
           {/* Authentic KHANTAKO Japanese-Korean Ornaments */}
-          <div className="pointer-events-none absolute inset-0">
+          <motion.div
+            initial={{ opacity: 0, y: 24 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: false, amount: 'some' }}
+            transition={{ duration: 0.85, ease: [0.16, 1, 0.3, 1] }}
+            className="pointer-events-none absolute inset-0"
+          >
             <HeroOrnaments dimmed={false} hideSideText={isZoomedByScroll} />
-          </div>
+          </motion.div>
 
           {/* Subtle oversized calligraphy watermark when zoomed */}
           <motion.span
             style={{ opacity: leftPanelOpacity }}
             aria-hidden="true"
-            className="font-brand pointer-events-none absolute top-1/2 left-8 -z-0 -translate-y-1/2 select-none text-[160px] leading-none text-[#F7BE38]/[0.055] lg:text-[210px]"
+            className="font-brand pointer-events-none absolute top-1/2 left-8 -z-0 -translate-y-1/2 select-none text-[160px] leading-none text-[#F7BE38]/[0.055] xl:text-[210px]"
           >
             {dish.origin === 'KOREA' ? '맛있다' : 'たこ焼'}
           </motion.span>
 
+          {/* MOBILE-ONLY HEADER BEFORE ZOOM (eliminates empty top maroon void!) */}
+          <motion.div
+            style={{ opacity: scrollCueOpacity }}
+            className="pointer-events-none absolute inset-x-0 top-20 z-30 flex flex-col items-center px-4 text-center xl:hidden"
+          >
+            <motion.span
+              initial={{ opacity: 0, y: 34, scale: 0.94 }}
+              whileInView={{ opacity: 1, y: 0, scale: 1 }}
+              viewport={{ once: false, amount: 'some' }}
+              transition={{ duration: 0.65, ease: [0.16, 1, 0.3, 1] }}
+              className="inline-flex items-center gap-1.5 rounded-full border border-[#F7BE38]/40 bg-black/45 px-3 py-1 font-mono-receipt text-[9.5px] font-bold tracking-[0.2em] text-[#F7BE38] uppercase backdrop-blur-sm"
+            >
+              MEJA MENU KHANTAKO • 7 MENU
+            </motion.span>
+            <motion.h2
+              initial={{ opacity: 0, y: 42, scale: 0.96 }}
+              whileInView={{ opacity: 1, y: 0, scale: 1 }}
+              viewport={{ once: false, amount: 'some' }}
+              transition={{ duration: 0.72, delay: 0.08, ease: [0.16, 1, 0.3, 1] }}
+              className="font-display mt-2.5 text-[28px] leading-[1.02] text-[#FFFDF9] uppercase drop-shadow-[0_4px_14px_rgba(0,0,0,0.65)]"
+            >
+              PUTAR &amp; INTIP <span className="text-[#F7BE38]">MENU KAMI</span>
+            </motion.h2>
+            <motion.p
+              initial={{ opacity: 0, y: 32 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: false, amount: 'some' }}
+              transition={{ duration: 0.68, delay: 0.16, ease: [0.16, 1, 0.3, 1] }}
+              className="mt-1.5 max-w-[260px] text-[11px] font-medium text-[#E9DEC9]/80"
+            >
+              Scroll ke bawah atau tap salah satu piring untuk lihat bahan &amp; saus aslinya.
+            </motion.p>
+          </motion.div>
+
           {/* MAIN INTERACTIVE STAGE VIEWPORT */}
-          <div className="relative z-10 mx-auto flex w-full max-w-[1440px] flex-1 flex-col justify-center px-5 sm:px-10 lg:px-16">
-            <div className="relative flex h-full w-full items-center justify-center">
+          <div className="relative z-10 mx-auto flex w-full max-w-[1440px] flex-1 flex-col justify-end px-3 pb-[74px] sm:px-8 sm:pb-[11vh] xl:justify-center xl:px-16 xl:pb-0">
+            <div className="relative flex h-full w-full flex-col items-center justify-end xl:flex-row xl:items-center xl:justify-center">
               {/* ========================================================= */}
-              {/* LEFT PRINTED MENU CARD (HIGH-CONTRAST, SYMMETRICAL!)      */}
+              {/* PRINTED MENU CARD (BOTTOM FULL-WIDTH HP | LEFT DESKTOP!)  */}
               {/* ========================================================= */}
               <motion.div
                 style={{
                   opacity: leftPanelOpacity,
                   x: leftPanelX,
+                  y: leftPanelY,
                 }}
-                className={`relative z-30 mr-auto w-full max-w-[495px] transition-all ${
+                className={`relative z-30 mx-auto w-full max-w-[366px] sm:max-w-[540px] xl:mr-auto xl:ml-0 xl:max-w-[495px] transition-all ${
                   isZoomedByScroll ? 'pointer-events-auto' : 'pointer-events-none'
                 }`}
               >
-                <div className="relative overflow-hidden rounded-[28px] border-2 border-[#161412] bg-[#FFF9F0] p-5 text-[#161412] shadow-[0_28px_70px_rgba(0,0,0,0.55),8px_8px_0px_#EAA221] sm:p-6">
+                {/* MOBILE DOWNWARD GOLD POINTER ARROW RIGHT ABOVE CARD */}
+                <div className="pointer-events-none mb-1.5 flex justify-center xl:hidden">
+                  <motion.div
+                    animate={{ y: [0, 3, 0] }}
+                    transition={{ repeat: Infinity, duration: 1.5, ease: 'easeInOut' }}
+                    className="flex h-6 w-6 items-center justify-center rounded-full bg-[#C92A2A] text-white shadow-[0_0_14px_rgba(247,190,56,0.7)] ring-2 ring-[#F7BE38]"
+                  >
+                    <ArrowDown className="h-3 w-3" />
+                  </motion.div>
+                </div>
+
+                <div className="relative overflow-hidden rounded-[18px] border-2 border-[#161412] bg-[#FFF9F0] p-2.5 text-[#161412] shadow-[0_18px_42px_rgba(0,0,0,0.58),4px_4px_0px_#EAA221] sm:rounded-[24px] sm:p-4 xl:rounded-[28px] xl:p-6 xl:shadow-[0_28px_70px_rgba(0,0,0,0.55),8px_8px_0px_#EAA221]">
                   {/* Top warm accent bar */}
                   <div
                     aria-hidden="true"
-                    className="pointer-events-none absolute top-0 right-0 left-0 h-1.5 bg-gradient-to-r from-[#C92A2A] via-[#EAA221] to-[#C92A2A]"
+                    className="pointer-events-none absolute top-0 right-0 left-0 h-1 bg-gradient-to-r from-[#C92A2A] via-[#EAA221] to-[#C92A2A] xl:h-1.5"
                   />
 
                   <AnimatePresence mode="wait">
@@ -257,64 +322,64 @@ export const SignatureStageSection: React.FC<SignatureStageSectionProps> = ({
                       transition={{ duration: 0.25 }}
                     >
                       {/* 1. Meta Strip */}
-                      <div className="flex flex-wrap items-center justify-between gap-2">
-                        <div className="flex items-center gap-2">
-                          <span className="rounded-md bg-[#161412] px-2.5 py-0.5 font-mono-receipt text-[10px] font-extrabold text-[#F7BE38]">
+                      <div className="flex flex-wrap items-center justify-between gap-1 xl:gap-2">
+                        <div className="flex items-center gap-1 xl:gap-2">
+                          <span className="rounded bg-[#161412] px-1.5 py-0.5 font-mono-receipt text-[8px] font-extrabold text-[#F7BE38] xl:rounded-md xl:px-2.5 xl:text-[10px]">
                             {dish.code}
                           </span>
-                          <span className="font-mono-receipt text-[11px] font-extrabold tracking-[0.18em] text-[#9A2121] uppercase">
+                          <span className="font-mono-receipt text-[8.5px] font-extrabold tracking-[0.14em] text-[#9A2121] uppercase xl:text-[11px] xl:tracking-[0.18em]">
                             {dish.origin}
                           </span>
                           {dish.isBestSeller && (
-                            <span className="inline-flex items-center gap-1 rounded-full bg-[#C92A2A] px-2.5 py-0.5 font-mono-receipt text-[9px] font-extrabold text-white">
-                              <Flame className="h-2.5 w-2.5 fill-current" />
+                            <span className="inline-flex items-center gap-0.5 rounded-full bg-[#C92A2A] px-1.5 py-0.5 font-mono-receipt text-[7.5px] font-extrabold text-white xl:gap-1 xl:px-2.5 xl:text-[9px]">
+                              <Flame className="h-2 w-2 fill-current xl:h-2.5 xl:w-2.5" />
                               FAVORIT
                             </span>
                           )}
                         </div>
-                        <span className="inline-flex items-center gap-1 rounded-full border border-[#161412]/15 bg-[#F6EFE2] px-2.5 py-0.5 font-mono-receipt text-[11px] font-bold text-[#161412]/75">
-                          <Clock className="h-3 w-3 text-[#C92A2A]" />
-                          ~{dish.prepMinutes} menit
+                        <span className="inline-flex items-center gap-0.5 rounded-full border border-[#161412]/15 bg-[#F6EFE2] px-1.5 py-0.5 font-mono-receipt text-[8px] font-bold text-[#161412]/75 xl:gap-1 xl:px-2.5 xl:text-[11px]">
+                          <Clock className="h-2 w-2 text-[#C92A2A] xl:h-3 xl:w-3" />
+                          ~{dish.prepMinutes}m
                         </span>
                       </div>
 
-                      {/* 2. Full-Width Title + Balanced Price Row (Zero Overflow for Long Names!) */}
-                      <div className="mt-3">
-                        <h2 className="font-brand text-[26px] leading-tight text-[#161412] uppercase sm:text-[31px]">
+                      {/* 2. Full-Width Title + Balanced Price Row */}
+                      <div className="mt-1 flex flex-wrap items-baseline justify-between gap-x-2 gap-y-0.5 xl:mt-3 xl:block">
+                        <h2 className="font-brand text-[17px] leading-tight text-[#161412] uppercase sm:text-[24px] xl:text-[31px]">
                           {dish.name}
                         </h2>
-                        <div className="mt-1.5 flex flex-wrap items-center gap-2">
-                          <span className="inline-flex items-center rounded-lg bg-[#C92A2A]/10 px-2.5 py-0.5 font-mono-receipt text-base font-black text-[#C92A2A]">
+                        <div className="flex flex-wrap items-center gap-1 xl:mt-1.5 xl:gap-2">
+                          <span className="inline-flex items-center rounded bg-[#C92A2A]/10 px-1.5 py-0.5 font-mono-receipt text-[10.5px] font-black text-[#C92A2A] xl:rounded-lg xl:px-2.5 xl:text-base">
                             {priceLabel}
                           </span>
-                          <span className="font-mono-receipt text-[10px] font-bold tracking-wider text-[#161412]/55 uppercase">
+                          <span className="hidden font-mono-receipt text-[10px] font-bold tracking-wider text-[#161412]/55 uppercase xl:inline">
                             • Harga asli lapak
                           </span>
                         </div>
                       </div>
 
-                      {/* Short 1-line Flavor Summary */}
-                      <p className="mt-2 text-[13px] leading-snug font-medium text-[#4A372B]">
+                      {/* Short 1-line Flavor Summary (hidden on short mobile so the big round table shines!) */}
+                      <p className="mt-1 hidden text-[11px] leading-snug font-medium text-[#4A372B] sm:block xl:mt-2 xl:text-[13px]">
                         {dish.tastingNote}
                       </p>
 
-                      {/* 3. Spacious 2x2 Taste Profile (Instant Dot Meter — Symmetrical!) */}
-                      <div className="mt-3.5 grid grid-cols-2 gap-x-6 gap-y-2 rounded-2xl border border-[#161412]/12 bg-[#F6EFE2] px-4 py-2.5">
+                      {/* 3. Spacious 2x2 Taste Profile (Super slim dot row on HP!) */}
+                      <div className="mt-1.5 grid grid-cols-2 gap-x-3 gap-y-1 rounded-lg border border-[#161412]/12 bg-[#F6EFE2] px-2.5 py-1.5 xl:mt-3.5 xl:gap-x-6 xl:gap-y-2 xl:rounded-2xl xl:px-4 xl:py-2.5">
                         {FLAVOR_KEYS.map((f) => {
                           const score = dish.flavorProfile[f.key];
                           return (
-                            <div key={f.key} className="flex items-center justify-between gap-2">
-                              <span className="text-xs font-extrabold text-[#161412]/80">
+                            <div key={f.key} className="flex items-center justify-between gap-1 xl:gap-2">
+                              <span className="text-[9px] font-extrabold text-[#161412]/80 xl:text-xs">
                                 {f.label}
                               </span>
                               <div
-                                className="flex items-center gap-1"
+                                className="flex items-center gap-[3px] xl:gap-1"
                                 aria-label={`${f.label} ${score} dari 5`}
                               >
                                 {[1, 2, 3, 4, 5].map((dot) => (
                                   <span
                                     key={dot}
-                                    className={`h-2 w-2 rounded-full transition-colors ${
+                                    className={`h-1.5 w-1.5 rounded-full transition-colors xl:h-2 xl:w-2 ${
                                       dot <= score ? 'bg-[#C92A2A]' : 'bg-[#161412]/15'
                                     }`}
                                   />
@@ -325,33 +390,33 @@ export const SignatureStageSection: React.FC<SignatureStageSectionProps> = ({
                         })}
                       </div>
 
-                      {/* 4. Clean Non-Repetitive Ingredients & Sauce Spec (Fixed-Width Aligned Labels!) */}
-                      <div className="mt-3 space-y-2.5 rounded-2xl border border-[#161412]/12 bg-white px-4 py-3">
-                        <div className="flex items-start gap-3">
-                          <span className="mt-0.5 inline-flex w-[74px] shrink-0 items-center justify-center gap-1 rounded-md bg-[#EAA221]/25 py-0.5 text-[10px] font-extrabold text-[#161412] uppercase">
-                            <Layers className="h-3 w-3 text-[#C92A2A]" />
+                      {/* 4. Ultra-Slim Ingredients & Sauce Spec on HP, Full on Desktop */}
+                      <div className="mt-1.5 space-y-1 rounded-lg border border-[#161412]/12 bg-white px-2.5 py-1.5 xl:mt-3 xl:space-y-2.5 xl:rounded-2xl xl:px-4 xl:py-3">
+                        <div className="flex items-start gap-1.5 xl:gap-3">
+                          <span className="mt-0.5 inline-flex w-[44px] shrink-0 items-center justify-center gap-1 rounded bg-[#EAA221]/25 py-0.5 text-[7.5px] font-extrabold text-[#161412] uppercase xl:w-[74px] xl:rounded-md xl:text-[10px]">
+                            <Layers className="hidden h-3 w-3 text-[#C92A2A] xl:inline" />
                             Bahan
                           </span>
-                          <p className="flex-1 text-xs leading-relaxed text-[#2C211B]">
+                          <p className="line-clamp-1 flex-1 text-[9.5px] leading-snug text-[#2C211B] xl:line-clamp-none xl:text-xs xl:leading-relaxed">
                             {dish.filling}
                           </p>
                         </div>
 
-                        <div className="flex items-start gap-3 border-t border-dashed border-[#161412]/12 pt-2.5">
-                          <span className="mt-0.5 inline-flex w-[74px] shrink-0 items-center justify-center gap-1 rounded-md bg-[#C92A2A]/12 py-0.5 text-[10px] font-extrabold text-[#9A2121] uppercase">
-                            <Droplets className="h-3 w-3 text-[#C92A2A]" />
+                        <div className="flex items-start gap-1.5 border-t border-dashed border-[#161412]/12 pt-1 xl:gap-3 xl:pt-2.5">
+                          <span className="mt-0.5 inline-flex w-[44px] shrink-0 items-center justify-center gap-1 rounded bg-[#C92A2A]/12 py-0.5 text-[7.5px] font-extrabold text-[#9A2121] uppercase xl:w-[74px] xl:rounded-md xl:text-[10px]">
+                            <Droplets className="hidden h-3 w-3 text-[#C92A2A] xl:inline" />
                             Saus
                           </span>
-                          <p className="flex-1 text-xs leading-relaxed text-[#2C211B]">
+                          <p className="line-clamp-1 flex-1 text-[9.5px] leading-snug text-[#2C211B] xl:line-clamp-none xl:text-xs xl:leading-relaxed">
                             {dish.sauce}
                           </p>
                         </div>
                       </div>
 
-                      {/* 5. Compact Available Variants Info + Direct Jump to Rakit Nampan */}
-                      <div className="mt-3.5 flex flex-wrap items-center justify-between gap-2.5">
+                      {/* 5. Compact Variants (desktop/tablet) + Rakit Button */}
+                      <div className="mt-1.5 hidden flex-wrap items-center justify-between gap-2 xl:mt-3.5 xl:flex xl:gap-2.5">
                         <div className="flex flex-wrap items-center gap-1.5">
-                          {dish.variants.map((v) => (
+                          {dish.variants.slice(0, 3).map((v) => (
                             <span
                               key={v.id}
                               className="rounded-lg border border-[#161412]/15 bg-[#F6EFE2] px-2.5 py-1 font-mono-receipt text-[11px] font-bold text-[#161412]"
@@ -364,7 +429,7 @@ export const SignatureStageSection: React.FC<SignatureStageSectionProps> = ({
                         <button
                           type="button"
                           onClick={scrollToTrayBuilder}
-                          className="inline-flex items-center gap-1.5 rounded-full border-2 border-[#161412] bg-[#EAA221] px-4 py-2 text-[11px] font-extrabold tracking-wider text-[#161412] uppercase shadow-[3px_3px_0px_#161412] transition hover:bg-[#F7BE38] active:translate-y-[1px]"
+                          className="inline-flex items-center justify-center gap-1.5 rounded-full border-2 border-[#161412] bg-[#EAA221] px-4 py-2 text-[11px] font-extrabold tracking-wider text-[#161412] uppercase shadow-[3px_3px_0px_#161412] transition hover:bg-[#F7BE38] active:translate-y-[1px]"
                         >
                           Rakit di Bawah
                           <ArrowDown className="h-3.5 w-3.5" />
@@ -373,36 +438,36 @@ export const SignatureStageSection: React.FC<SignatureStageSectionProps> = ({
                     </motion.div>
                   </AnimatePresence>
 
-                  {/* 7. Bottom Dish Switcher Controls */}
-                  <div className="mt-4 flex items-center gap-2 border-t border-[#161412]/12 pt-3">
+                  {/* 7. Bottom Compact Controls + Mobile Rakit Pill on ONE Sleek Row! */}
+                  <div className="mt-2 flex items-center gap-1.5 border-t border-[#161412]/12 pt-2 xl:mt-4 xl:gap-2 xl:pt-3">
                     <button
                       type="button"
                       onClick={() => selectDish(activeIndex - 1)}
                       aria-label="Menu sebelumnya"
-                      className="flex h-8 w-8 items-center justify-center rounded-full border border-[#161412]/25 bg-white text-[#161412] transition hover:border-[#161412] hover:bg-[#161412] hover:text-[#F7BE38]"
+                      className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full border border-[#161412]/25 bg-white text-[#161412] transition hover:border-[#161412] hover:bg-[#161412] hover:text-[#F7BE38] xl:h-8 xl:w-8"
                     >
-                      <ArrowLeft className="h-3.5 w-3.5" />
+                      <ArrowLeft className="h-3 w-3 xl:h-3.5 xl:w-3.5" />
                     </button>
                     <button
                       type="button"
                       onClick={() => selectDish(activeIndex + 1)}
                       aria-label="Menu berikutnya"
-                      className="flex h-8 w-8 items-center justify-center rounded-full border border-[#161412]/25 bg-white text-[#161412] transition hover:border-[#161412] hover:bg-[#161412] hover:text-[#F7BE38]"
+                      className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full border border-[#161412]/25 bg-white text-[#161412] transition hover:border-[#161412] hover:bg-[#161412] hover:text-[#F7BE38] xl:h-8 xl:w-8"
                     >
-                      <ArrowRight className="h-3.5 w-3.5" />
+                      <ArrowRight className="h-3 w-3 xl:h-3.5 xl:w-3.5" />
                     </button>
 
-                    <div className="ml-1 flex items-center gap-1.5">
+                    <div className="ml-0.5 flex items-center gap-1 xl:ml-1 xl:gap-1.5">
                       {MENU_ITEMS.map((m, idx) => (
                         <button
                           key={m.id}
                           type="button"
                           onClick={() => selectDish(idx)}
                           aria-label={`Pilih ${m.name}`}
-                          className={`h-2 rounded-full transition-all ${
+                          className={`h-1.5 rounded-full transition-all xl:h-2 ${
                             idx === activeIndex
-                              ? 'w-6 bg-[#C92A2A]'
-                              : 'w-2 bg-[#161412]/20 hover:bg-[#161412]/45'
+                              ? 'w-4 bg-[#C92A2A] xl:w-6'
+                              : 'w-1.5 bg-[#161412]/20 hover:bg-[#161412]/45 xl:w-2'
                           }`}
                         />
                       ))}
@@ -410,8 +475,17 @@ export const SignatureStageSection: React.FC<SignatureStageSectionProps> = ({
 
                     <button
                       type="button"
+                      onClick={scrollToTrayBuilder}
+                      className="ml-auto inline-flex items-center gap-1 rounded-full border border-[#161412] bg-[#EAA221] px-2.5 py-1 text-[9px] font-extrabold tracking-wider text-[#161412] uppercase shadow-[2px_2px_0px_#161412] xl:hidden"
+                    >
+                      Rakit
+                      <ArrowDown className="h-2.5 w-2.5" />
+                    </button>
+
+                    <button
+                      type="button"
                       onClick={() => setIsAutoCyclingZoomed((v) => !v)}
-                      className={`ml-auto rounded-full border px-2.5 py-0.5 font-mono-receipt text-[10px] font-extrabold tracking-wider uppercase transition ${
+                      className={`hidden rounded-full border px-2.5 py-0.5 font-mono-receipt text-[10px] font-extrabold tracking-wider uppercase transition xl:ml-auto xl:inline-block ${
                         isAutoCyclingZoomed
                           ? 'border-[#161412]/15 bg-[#F6EFE2] text-[#161412]/75 hover:border-[#161412] hover:text-[#161412]'
                           : 'border-[#161412] bg-[#EAA221] text-[#161412] hover:bg-[#F7BE38]'
@@ -428,7 +502,7 @@ export const SignatureStageSection: React.FC<SignatureStageSectionProps> = ({
               {/* ========================================================= */}
               <motion.div
                 style={{ opacity: leftPanelOpacity }}
-                className="pointer-events-none absolute top-[50%] left-[41%] z-30 hidden -translate-y-1/2 items-center lg:flex"
+                className="pointer-events-none absolute top-[50%] left-[41%] z-30 hidden -translate-y-1/2 items-center xl:flex"
               >
                 <div className="h-[2px] w-10 bg-gradient-to-r from-transparent via-[#EAA221] to-[#F7BE38]" />
                 <motion.div
@@ -449,13 +523,20 @@ export const SignatureStageSection: React.FC<SignatureStageSectionProps> = ({
                   x: tableX,
                   y: tableY,
                 }}
-                className="pointer-events-auto absolute z-20 flex items-center justify-center will-change-transform"
+                className="pointer-events-auto absolute top-1/2 left-1/2 z-20 flex -translate-x-1/2 -translate-y-1/2 items-center justify-center will-change-transform"
               >
-                <div className="pointer-events-none absolute h-[340px] w-[340px] rounded-full bg-[#EAA221]/14 blur-3xl sm:h-[520px] sm:w-[520px]" />
+                <motion.div
+                  initial={{ opacity: 0, scale: 0.86, y: 58 }}
+                  whileInView={{ opacity: 1, scale: 1, y: 0 }}
+                  viewport={{ once: false, amount: 'some' }}
+                  transition={{ duration: 0.88, delay: 0.08, ease: [0.16, 1, 0.3, 1] }}
+                  className="relative flex items-center justify-center"
+                >
+                <div className="pointer-events-none absolute h-[320px] w-[320px] rounded-full bg-[#EAA221]/14 blur-3xl sm:h-[520px] sm:w-[520px]" />
 
                 <motion.div
                   style={{ rotate: smoothRotation }}
-                  className="parchment-texture relative h-[300px] w-[300px] rounded-full border-[8px] border-[#8B5A2B] shadow-[0_34px_95px_rgba(0,0,0,0.68),inset_0_4px_24px_rgba(22,20,18,0.18)] ring-4 ring-[#C92A2A]/70 will-change-transform sm:h-[460px] sm:w-[460px] lg:h-[520px] lg:w-[520px]"
+                  className="parchment-texture relative h-[264px] w-[264px] rounded-full border-[6px] border-[#8B5A2B] shadow-[0_24px_65px_rgba(0,0,0,0.68),inset_0_4px_18px_rgba(22,20,18,0.18)] ring-4 ring-[#C92A2A]/70 will-change-transform sm:h-[420px] sm:w-[420px] sm:border-[7px] xl:h-[520px] xl:w-[520px] xl:border-[8px]"
                 >
                   <div className="pointer-events-none absolute inset-2.5 rounded-full border-2 border-[#C92A2A]/40" />
                   <div className="pointer-events-none absolute inset-4 rounded-full border border-dashed border-[#EAA221]/65" />
@@ -498,10 +579,28 @@ export const SignatureStageSection: React.FC<SignatureStageSectionProps> = ({
 
                     const calloutAngles =
                       item.ingredients.length >= 5
-                        ? [-90, -142, -38, 148, 32]
-                        : [-132, -48, 148, 32];
-                    const calloutRx = isDesktop ? 76 : 52;
-                    const calloutRy = isDesktop ? 66 : 46;
+                        ? isDesktop
+                          ? [-90, -142, -38, 148, 32]
+                          : [-168, -12, -138, -42, 152]
+                        : isDesktop
+                          ? [-132, -48, 148, 32]
+                          : [-160, -20, 152, 28];
+                    const calloutRx = isDesktop ? 76 : 82;
+                    const calloutRy = isDesktop ? 66 : 44;
+                    const targetScale = isDesktop
+                      ? isExploded
+                        ? 1.2
+                        : isFocused
+                          ? 1.16
+                          : 0.92
+                      : isZoomedByScroll
+                        ? isExploded
+                          ? 1.62
+                          : isFocused
+                            ? 1.56
+                            : 0.66
+                        : 0.94;
+                    const targetOpacity = !isDesktop && isZoomedByScroll && !isFocused ? 0.42 : 1;
 
                     return (
                       <motion.button
@@ -510,43 +609,59 @@ export const SignatureStageSection: React.FC<SignatureStageSectionProps> = ({
                         onClick={() => handlePlateClick(idx)}
                         aria-label={`Klik ${item.name} untuk intip bahan`}
                         style={{ left: `${xPct}%`, top: `${yPct}%`, rotate: counterRotation }}
-                        animate={{
-                          scale: isExploded ? 1.2 : isFocused ? 1.16 : 0.92,
-                        }}
-                        whileHover={{ scale: isFocused ? 1.22 : 1.04 }}
-                        whileTap={{ scale: isFocused ? 1.12 : 0.96 }}
+                        animate={{ opacity: targetOpacity }}
+                        whileHover={{ opacity: 1 }}
                         transition={{ type: 'spring', stiffness: 180, damping: 20 }}
                         className={`group absolute -translate-x-1/2 -translate-y-1/2 rounded-full will-change-transform focus:outline-none ${
                           isFocused ? 'z-40' : 'z-10 hover:z-20'
                         }`}
                       >
-                        {/* Tactile Sizzle Ripple Burst on Click */}
-                        {isExploded && (
-                          <motion.span
-                            key={`burst-${item.id}-${burstTick}`}
-                            aria-hidden="true"
-                            initial={{ scale: 0.92, opacity: 0.9 }}
-                            animate={{ scale: 1.52, opacity: 0 }}
-                            transition={{ duration: 0.65, ease: 'easeOut' }}
-                            className="pointer-events-none absolute inset-0 rounded-full border-2 border-[#F7BE38]"
-                          />
-                        )}
-
-                        <div
-                          className={`relative h-[68px] w-[68px] overflow-hidden rounded-full border-[3px] bg-[#241F1B] transition-shadow sm:h-[104px] sm:w-[104px] lg:h-[118px] lg:w-[118px] ${
-                            isExploded
-                              ? 'border-[#FFFDF9] shadow-[0_20px_48px_rgba(0,0,0,0.72),0_0_0_4px_#C92A2A,0_0_0_7px_#F7BE38]'
-                              : isFocused
-                                ? 'border-[#FFFDF9] shadow-[0_18px_40px_rgba(0,0,0,0.6),0_0_0_4px_#EAA221]'
-                                : 'border-[#FFFDF9]/90 shadow-[0_10px_24px_rgba(22,20,18,0.38)]'
-                          }`}
+                        {/* ONLY the food dish circle scales up — text pill & stickers stay crisp normal size! */}
+                        <motion.div
+                          animate={{ scale: targetScale }}
+                          whileHover={{ scale: isFocused ? targetScale + 0.06 : 1.04 }}
+                          whileTap={{ scale: isFocused ? targetScale - 0.04 : 0.96 }}
+                          transition={{ type: 'spring', stiffness: 180, damping: 20 }}
+                          className="relative rounded-full will-change-transform"
                         >
-                          <img
-                            src={item.image}
-                            alt={item.name}
-                            className="h-full w-full scale-108 object-cover"
-                          />
-                        </div>
+                          {/* Warm Golden Spotlight Halo behind the Pointed Dish */}
+                          {isFocused && (
+                            <span
+                              aria-hidden="true"
+                              className="pointer-events-none absolute -inset-2 rounded-full bg-[#F7BE38]/35 blur-md xl:hidden"
+                            />
+                          )}
+
+                          {/* Tactile Sizzle Ripple Burst on Click */}
+                          {isExploded && (
+                            <motion.span
+                              key={`burst-${item.id}-${burstTick}`}
+                              aria-hidden="true"
+                              initial={{ scale: 0.92, opacity: 0.9 }}
+                              animate={{ scale: 1.52, opacity: 0 }}
+                              transition={{ duration: 0.65, ease: 'easeOut' }}
+                              className="pointer-events-none absolute inset-0 rounded-full border-2 border-[#F7BE38]"
+                            />
+                          )}
+
+                          <div
+                            className={`relative h-[60px] w-[60px] overflow-hidden rounded-full border-[2.5px] bg-[#241F1B] transition-all duration-300 sm:h-[86px] sm:w-[86px] xl:h-[118px] xl:w-[118px] xl:border-[3px] ${
+                              isExploded
+                                ? 'border-[#FFFDF9] shadow-[0_20px_48px_rgba(0,0,0,0.72),0_0_0_4px_#C92A2A,0_0_0_7px_#F7BE38]'
+                                : isFocused
+                                  ? 'border-[#FFFDF9] shadow-[0_20px_48px_rgba(0,0,0,0.72),0_0_0_3.5px_#F7BE38,0_0_0_6px_rgba(201,42,42,0.5)] xl:shadow-[0_18px_40px_rgba(0,0,0,0.6),0_0_0_4px_#EAA221]'
+                                  : isZoomedByScroll
+                                    ? 'border-[#FFFDF9]/65 grayscale-[35%] shadow-[0_6px_14px_rgba(22,20,18,0.28)] xl:border-[#FFFDF9]/90 xl:grayscale-0 xl:shadow-[0_10px_24px_rgba(22,20,18,0.38)]'
+                                    : 'border-[#FFFDF9]/90 shadow-[0_10px_24px_rgba(22,20,18,0.38)]'
+                            }`}
+                          >
+                            <img
+                              src={item.image}
+                              alt={item.name}
+                              className="h-full w-full scale-108 object-cover"
+                            />
+                          </div>
+                        </motion.div>
 
                         {/* RADIAL POP-OUT INGREDIENT & FLAVOR STICKERS ON CLICK (NO POPUP MODAL!) */}
                         <AnimatePresence>
@@ -616,7 +731,7 @@ export const SignatureStageSection: React.FC<SignatureStageSectionProps> = ({
 
                         {isFocused && (
                           <span
-                            className={`pointer-events-none absolute -bottom-5 left-1/2 flex -translate-x-1/2 items-center gap-1 whitespace-nowrap rounded-full border border-[#161412] px-2 py-0.5 font-mono-receipt text-[7.5px] font-black shadow transition-colors ${
+                            className={`pointer-events-none absolute -bottom-8 left-1/2 flex -translate-x-1/2 items-center gap-1 whitespace-nowrap rounded-full border border-[#161412] px-2 py-0.5 font-mono-receipt text-[7px] font-black shadow transition-colors xl:-bottom-7 xl:px-2.5 xl:text-[8px] ${
                               isExploded
                                 ? 'bg-[#C92A2A] text-[#FFFDF9]'
                                 : 'bg-[#F7BE38] text-[#161412]'
@@ -636,22 +751,32 @@ export const SignatureStageSection: React.FC<SignatureStageSectionProps> = ({
                     style={{ opacity: centerLogoOpacity, rotate: counterRotation }}
                     className="pointer-events-none absolute top-1/2 left-1/2 z-20 flex -translate-x-1/2 -translate-y-1/2 flex-col items-center"
                   >
-                    <div className="rounded-full border-2 border-[#C92A2A]/40 bg-[#FFFDF9] p-3 shadow-xl">
-                      <KhantakoLogo className="h-12 w-auto sm:h-16" />
+                    <div className="rounded-full border-2 border-[#C92A2A]/40 bg-[#FFFDF9] p-2 shadow-xl xl:p-3">
+                      <KhantakoLogo className="h-9 w-auto sm:h-12 xl:h-16" />
                     </div>
                   </motion.div>
                 </motion.div>
+                </motion.div>
               </motion.div>
 
-              <motion.button
-                type="button"
+              <motion.div
                 style={{ opacity: scrollCueOpacity }}
-                onClick={() => scrollToStage('zoomed')}
-                className="absolute bottom-6 left-1/2 z-30 flex -translate-x-1/2 items-center gap-2 rounded-full border border-[#F7BE38]/40 bg-black/55 px-4 py-1.5 font-mono-receipt text-[10px] font-bold tracking-[0.2em] text-[#F7BE38] uppercase backdrop-blur-md transition hover:bg-[#EAA221] hover:text-[#161412]"
+                className="absolute bottom-20 left-1/2 z-30 -translate-x-1/2 xl:bottom-6"
               >
-                SCROLL KE BAWAH UNTUK ZOOM 8 MENU
-                <ChevronDown className="h-3.5 w-3.5 animate-bounce" />
-              </motion.button>
+                <motion.button
+                  type="button"
+                  initial={{ opacity: 0, y: 36, scale: 0.94 }}
+                  whileInView={{ opacity: 1, y: 0, scale: 1 }}
+                  viewport={{ once: false, amount: 'some' }}
+                  transition={{ duration: 0.72, delay: 0.2, ease: [0.16, 1, 0.3, 1] }}
+                  onClick={() => scrollToStage('zoomed')}
+                  className="flex items-center gap-1.5 whitespace-nowrap rounded-full border border-[#F7BE38]/40 bg-black/55 px-3.5 py-1.5 font-mono-receipt text-[9px] font-bold tracking-[0.16em] text-[#F7BE38] uppercase backdrop-blur-md transition hover:bg-[#EAA221] hover:text-[#161412] xl:gap-2 xl:px-4 xl:text-[10px] xl:tracking-[0.2em]"
+                >
+                  <span className="xl:hidden">SCROLL UNTUK ZOOM 7 MENU</span>
+                  <span className="hidden xl:inline">SCROLL KE BAWAH UNTUK ZOOM 7 MENU</span>
+                  <ChevronDown className="h-3.5 w-3.5 animate-bounce" />
+                </motion.button>
+              </motion.div>
             </div>
           </div>
         </div>
@@ -662,10 +787,10 @@ export const SignatureStageSection: React.FC<SignatureStageSectionProps> = ({
         aria-hidden="true"
         viewBox="0 0 1440 72"
         preserveAspectRatio="none"
-        className="pointer-events-none absolute right-0 bottom-0 left-0 z-20 h-10 w-full sm:h-14"
+        className="pointer-events-none absolute right-0 -bottom-[2px] left-0 z-20 block h-10 w-full sm:h-14"
       >
         <path
-          d="M0,46 C320,-4 1120,-4 1440,46 L1440,72 L0,72 Z"
+          d="M0,46 C320,-4 1120,-4 1440,46 L1440,74 L0,74 Z"
           fill="#F6EFE2"
         />
         <path

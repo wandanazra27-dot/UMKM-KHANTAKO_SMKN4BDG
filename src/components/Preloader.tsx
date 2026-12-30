@@ -69,30 +69,30 @@ export const Preloader: React.FC<PreloaderProps> = ({ onComplete }) => {
             initial={{ scale: 0.85, opacity: 0 }}
             animate={{ scale: 1, opacity: 1 }}
             transition={{ duration: 0.5 }}
-            className="relative z-10 flex flex-col items-center"
+            className="relative z-10 flex w-full max-w-3xl flex-col items-center px-4 text-center"
           >
             <motion.div
               animate={{ y: [0, -6, 0] }}
               transition={{ repeat: Infinity, duration: 2.2, ease: 'easeInOut' }}
-              className="mb-3 drop-shadow-[0_14px_30px_rgba(234,162,33,0.35)]"
+              className="mb-3 drop-shadow-[0_14px_30px_rgba(234,162,33,0.35)] sm:mb-4"
             >
-              <KhantakoLogo className="h-28 w-auto sm:h-32" />
+              <KhantakoLogo className="h-22 w-auto sm:h-32" />
             </motion.div>
 
-            <div className="mb-3 flex items-center gap-2 rounded-full border border-[#EAA221]/40 bg-[#EAA221]/10 px-4 py-1 text-[11px] font-semibold tracking-[0.25em] text-[#F7BE38] uppercase">
-              <span className="h-2 w-2 animate-pulse rounded-full bg-[#EAA221]" />
-              Japanese &amp; Korean Street Food • たこ焼
+            <div className="mb-6 inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border border-[#EAA221]/40 bg-[#EAA221]/10 px-3 py-1 text-[8.5px] font-semibold tracking-[0.14em] text-[#F7BE38] uppercase sm:mb-7 sm:gap-2 sm:px-4 sm:text-[11px] sm:tracking-[0.25em]">
+              <span className="h-1.5 w-1.5 shrink-0 animate-pulse rounded-full bg-[#EAA221] sm:h-2 sm:w-2" />
+              <span>Japanese &amp; Korean Street Food • たこ焼</span>
             </div>
 
             <div className="relative flex items-center">
-              <h1 className="font-display text-6xl tracking-wider text-[#FFFDF9] sm:text-8xl">
+              <h1 className="font-display whitespace-nowrap text-5xl tracking-wider text-[#FFFDF9] sm:text-8xl">
                 KHANTAK
                 <span className="relative inline-block text-[#EAA221]">
                   O
                   {/* Rising flame/steam accent over the O */}
                   <motion.svg
                     viewBox="0 0 36 36"
-                    className="absolute -top-7 left-1/2 h-9 w-9 -translate-x-1/2 text-[#C92A2A]"
+                    className="absolute -top-6 left-1/2 h-7 w-7 -translate-x-1/2 text-[#C92A2A] sm:-top-7 sm:h-9 sm:w-9"
                     animate={{ y: [0, -5, 0], scale: [1, 1.08, 1] }}
                     transition={{ repeat: Infinity, duration: 1.1, ease: 'easeInOut' }}
                   >
@@ -110,14 +110,14 @@ export const Preloader: React.FC<PreloaderProps> = ({ onComplete }) => {
             </div>
 
             {/* Progress bar */}
-            <div className="mt-8 w-56 overflow-hidden rounded-full bg-white/10 p-0.5">
+            <div className="mt-6 w-48 overflow-hidden rounded-full bg-white/10 p-0.5 sm:mt-8 sm:w-56">
               <motion.div
                 className="h-1.5 rounded-full bg-gradient-to-r from-[#C92A2A] via-[#EAA221] to-[#F7BE38]"
                 style={{ width: `${progress}%` }}
               />
             </div>
 
-            <p className="font-mono-receipt mt-3 text-xs tracking-[0.28em] text-[#E9DEC9]/80 uppercase">
+            <p className="font-mono-receipt mt-2.5 text-[10px] tracking-[0.2em] text-[#E9DEC9]/80 uppercase sm:mt-3 sm:text-xs sm:tracking-[0.28em]">
               MEMANASKAN PAN KHANTAKO... {progress}%
             </p>
           </motion.div>

@@ -1,4 +1,4 @@
-import { Clock, MessageCircle, Mail, MapPin, ArrowUpRight } from 'lucide-react';
+import { Clock, MessageCircle, MapPin, ArrowUpRight } from 'lucide-react';
 import { branches, BRANCH_SELECT_EVENT } from '../data/branches';
 import {
   brandInfo as defaultBrandInfo,
@@ -10,7 +10,8 @@ import {
   type ContactInfo,
   type SocialLinkItem,
 } from '../data/siteConfig';
-import { InstagramGlyph, TikTokGlyph } from './BrandMarks';
+import { InstagramGlyph } from './BrandMarks';
+import { ScrollReveal } from './ScrollReveal';
 
 export interface FooterProps {
   id?: string;
@@ -24,17 +25,14 @@ function renderSocialIcon(socialId: SocialLinkItem['id']) {
   if (socialId === 'instagram') {
     return <InstagramGlyph size={15} />;
   }
-  if (socialId === 'tiktok') {
-    return <TikTokGlyph size={15} />;
-  }
   return <MessageCircle className="h-[15px] w-[15px]" strokeWidth={2} />;
 }
 
 const columnTitleClass =
-  'mb-3 text-xs font-bold tracking-[0.12em] text-[#EAA221] uppercase sm:text-[13px]';
+  'mb-2 text-[10px] font-bold tracking-[0.12em] text-[#EAA221] uppercase sm:mb-2.5 sm:text-[11px]';
 
 const textLinkClass =
-  'rounded text-xs font-semibold text-[#FFFDF9] transition-colors duration-200 hover:text-[#EAA221] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-bright-amber sm:text-sm';
+  'rounded text-[11px] font-semibold text-[#FFFDF9] transition-colors duration-200 hover:text-[#EAA221] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-bright-amber sm:text-xs';
 
 export default function Footer({
   id = 'footer',
@@ -56,15 +54,15 @@ export default function Footer({
     >
       <p
         aria-hidden="true"
-        className="pointer-events-none absolute right-4 bottom-1 font-display text-[3.5rem] leading-none font-black tracking-[0.06em] text-soft-cream/[0.03] uppercase select-none sm:right-8 sm:text-[5rem]"
+        className="pointer-events-none absolute right-4 bottom-1 font-display text-[2.5rem] leading-none font-black tracking-[0.06em] text-soft-cream/[0.03] uppercase select-none sm:right-8 sm:text-[4rem]"
       >
         KHANTAKO
       </p>
 
-      <div className="relative z-10 mx-auto w-full max-w-[1320px] px-5 pt-8 pb-5 sm:px-8 lg:px-10">
+      <div className="relative z-10 mx-auto w-full max-w-[1320px] px-4 pt-5 pb-20 sm:px-8 sm:pt-7 md:pb-5 lg:px-10">
         {/* Top bar: Emblem + tagline di kiri, CTA GoFood & WhatsApp di kanan */}
-        <div className="flex flex-col justify-between gap-4 border-b border-espresso-leather pb-6 sm:flex-row sm:items-center">
-          <div className="flex items-center gap-3.5">
+        <div className="flex flex-col justify-between gap-3 border-b border-espresso-leather pb-4 sm:flex-row sm:items-center sm:pb-5">
+          <ScrollReveal direction="up" distance={34} className="flex items-center gap-2.5 sm:gap-3">
             <a
               href="#beranda"
               aria-label={brand.name}
@@ -73,25 +71,25 @@ export default function Footer({
               <img
                 src="/khantako-logo.png"
                 alt={brand.name}
-                className="h-11 w-auto object-contain sm:h-12"
+                className="h-9 w-auto object-contain sm:h-11"
               />
             </a>
             <div className="min-w-0">
-              <p className="text-xs font-bold tracking-[0.12em] text-[#EAA221] uppercase">
+              <p className="text-[10px] font-bold tracking-[0.12em] text-[#EAA221] uppercase sm:text-[11px]">
                 {brand.tagline}
               </p>
-              <p className="mt-0.5 max-w-md text-xs leading-relaxed text-[#E9DEC9] sm:text-[13px]">
+              <p className="mt-0.5 max-w-md text-[10.5px] leading-snug text-[#E9DEC9] sm:text-xs">
                 Takoyaki &amp; street food hangat dari Bandung — dimasak segar setiap pesanan.
               </p>
             </div>
-          </div>
+          </ScrollReveal>
 
-          <div className="flex flex-wrap items-center gap-2.5">
+          <ScrollReveal direction="right" delay={0.08} className="flex flex-wrap items-center gap-2">
             <a
               href={contact.gofoodUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex min-h-9 items-center justify-center gap-2 rounded-full bg-[#EAA221] px-4 py-1.5 text-xs font-extrabold tracking-[0.06em] text-[#161412] uppercase transition-colors duration-200 hover:bg-[#F7BE38] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-bright-amber"
+              className="inline-flex min-h-8 items-center justify-center gap-1.5 rounded-full bg-[#EAA221] px-3.5 py-1 text-[10.5px] font-extrabold tracking-[0.06em] text-[#161412] uppercase transition-colors duration-200 hover:bg-[#F7BE38] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-bright-amber sm:min-h-9 sm:px-4 sm:text-[11px]"
             >
               <img
                 src="/gofood.jfif"
@@ -106,29 +104,30 @@ export default function Footer({
               href={contact.whatsappHref}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex min-h-9 items-center justify-center gap-2 rounded-full border border-linen-parchment/70 bg-soft-charcoal px-4 py-1.5 text-xs font-extrabold tracking-[0.06em] text-paper-white uppercase transition-colors duration-200 hover:border-bright-amber hover:text-bright-amber focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-bright-amber"
+              className="inline-flex min-h-8 items-center justify-center gap-1.5 rounded-full border border-linen-parchment/70 bg-soft-charcoal px-3.5 py-1 text-[10.5px] font-extrabold tracking-[0.06em] text-paper-white uppercase transition-colors duration-200 hover:border-bright-amber hover:text-bright-amber focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-bright-amber sm:min-h-9 sm:px-4 sm:text-[11px]"
             >
               <MessageCircle className="h-3.5 w-3.5 shrink-0" strokeWidth={2.2} />
               <span>WhatsApp</span>
             </a>
-          </div>
+          </ScrollReveal>
         </div>
 
-        {/* Grid utama 3 blok */}
-        <div className="grid grid-cols-1 gap-7 py-6 md:grid-cols-3 lg:gap-10">
-          {/* Blok (a): Navigasi list vertikal editorial */}
-          <nav aria-label="Navigasi Footer">
+        {/* Grid utama 3 blok — proporsional & seimbang di desktop maupun HP */}
+        <ScrollReveal direction="up" distance={46} delay={0.14}>
+        <div className="grid grid-cols-1 gap-6 py-5 sm:grid-cols-2 md:grid-cols-12 md:gap-8 md:py-6 lg:gap-10">
+          {/* Blok (a): Navigasi 2 kolom compact biar tinggi sejajar dengan Cabang & Kontak */}
+          <nav aria-label="Navigasi Footer" className="md:col-span-4">
             <h3 className={columnTitleClass}>Navigasi</h3>
-            <ul className="space-y-1.5">
+            <ul className="grid grid-cols-2 gap-x-4 gap-y-2">
               {navLinks.map((link) => (
                 <li key={link.label}>
                   <a
                     href={link.href}
-                    className="group inline-flex items-center gap-1.5 whitespace-nowrap rounded text-sm font-medium text-soft-cream transition-colors duration-200 hover:text-[#EAA221] focus-visible:text-[#EAA221] focus-visible:ring-1 focus-visible:ring-[#EAA221] focus-visible:outline-none motion-reduce:transition-none"
+                    className="group inline-flex items-center gap-1 whitespace-nowrap rounded text-[11px] font-medium text-soft-cream transition-colors duration-200 hover:text-[#EAA221] focus-visible:text-[#EAA221] focus-visible:ring-1 focus-visible:ring-[#EAA221] focus-visible:outline-none motion-reduce:transition-none sm:text-xs"
                   >
                     <span
                       aria-hidden="true"
-                      className="h-px w-0 bg-[#EAA221] transition-all duration-200 group-hover:w-3 motion-reduce:transition-none"
+                      className="h-px w-0 bg-[#EAA221] transition-all duration-200 group-hover:w-2.5 motion-reduce:transition-none"
                     />
                     <span className="relative transition-transform duration-200 group-hover:translate-x-0.5 motion-reduce:transition-none">
                       {link.label}
@@ -137,12 +136,6 @@ export default function Footer({
                         className="absolute -bottom-0.5 left-0 h-px w-full origin-left scale-x-0 bg-[#EAA221] transition-transform duration-200 group-hover:scale-x-100 motion-reduce:transition-none"
                       />
                     </span>
-                    <span
-                      aria-hidden="true"
-                      className="text-xs text-[#EAA221] opacity-0 -translate-x-1 transition-all duration-200 group-hover:translate-x-0 group-hover:opacity-100 motion-reduce:transition-none"
-                    >
-                      →
-                    </span>
                   </a>
                 </li>
               ))}
@@ -150,15 +143,15 @@ export default function Footer({
           </nav>
 
           {/* Blok (b): Daftar 5 cabang sebagai mini-row interaktif berikon pin */}
-          <div>
+          <div className="md:col-span-4">
             <h3 className={columnTitleClass}>Cabang Resmi</h3>
-            <ul className="space-y-2">
+            <ul className="space-y-1.5">
               {permanentBranches.map((branch) => (
                 <li key={branch.id}>
                   <a
                     href="#lokasi"
                     onClick={() => selectBranch(branch.id)}
-                    className="group relative flex items-center justify-between overflow-hidden rounded-lg border border-espresso-leather/80 bg-soft-charcoal/50 px-3 py-1.5 text-xs font-medium text-[#F6EFE2] transition-all duration-300 hover:-translate-y-0.5 hover:border-[#EAA221]/60 hover:bg-[#EAA221]/[0.06] hover:shadow-[0_6px_18px_rgb(234_162_33/0.12)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-bright-amber motion-reduce:transition-none sm:text-sm"
+                    className="group relative flex items-center justify-between overflow-hidden rounded-lg border border-espresso-leather/80 bg-soft-charcoal/50 px-3 py-1.5 text-[11px] font-medium text-[#F6EFE2] transition-all duration-300 hover:-translate-y-0.5 hover:border-[#EAA221]/60 hover:bg-[#EAA221]/[0.06] hover:shadow-[0_6px_18px_rgb(234_162_33/0.12)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-bright-amber motion-reduce:transition-none sm:text-xs"
                   >
                     <span
                       aria-hidden="true"
@@ -175,7 +168,7 @@ export default function Footer({
                       </span>
                     </span>
                     <ArrowUpRight
-                      className="relative z-10 h-3.5 w-3.5 shrink-0 -translate-x-1 text-[#EAA221] opacity-0 transition-all duration-300 group-hover:translate-x-0 group-hover:opacity-100 motion-reduce:transition-none"
+                      className="relative z-10 h-3.5 w-3.5 shrink-0 text-[#EAA221]/50 transition-all duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-[#EAA221] motion-reduce:transition-none"
                       strokeWidth={2.2}
                       aria-hidden="true"
                     />
@@ -186,19 +179,19 @@ export default function Footer({
           </div>
 
           {/* Blok (c): Jam buka, WA, Email, Ikon Sosial */}
-          <div>
+          <div className="sm:col-span-2 md:col-span-4">
             <h3 className={columnTitleClass}>Kontak Pusat</h3>
             <ul className="flex flex-col gap-2.5">
-              <li className="flex items-start gap-2.5 text-xs leading-relaxed text-[#F6EFE2] sm:text-sm">
+              <li className="flex items-start gap-2.5 text-[11px] leading-snug text-[#F6EFE2] sm:text-xs">
                 <span
                   aria-hidden="true"
-                  className="grid h-7 w-7 shrink-0 place-items-center rounded-md border border-linen-parchment/60 bg-espresso-leather text-bright-amber"
+                  className="grid h-7 w-7 shrink-0 place-items-center rounded-md border border-linen-parchment/45 bg-espresso-leather text-bright-amber"
                 >
                   <Clock className="h-3.5 w-3.5" strokeWidth={2} />
                 </span>
                 <span>
                   <span className="block font-semibold text-[#FFFDF9]">{contact.hours}</span>
-                  <span className="block text-[11px] text-[#E9DEC9] sm:text-xs">
+                  <span className="block text-[10.5px] text-[#E9DEC9]/80 sm:text-[11px]">
                     {contact.hoursNote}
                   </span>
                 </span>
@@ -207,7 +200,7 @@ export default function Footer({
               <li className="flex items-center gap-2.5">
                 <span
                   aria-hidden="true"
-                  className="grid h-7 w-7 shrink-0 place-items-center rounded-md border border-linen-parchment/60 bg-espresso-leather text-bright-amber"
+                  className="grid h-7 w-7 shrink-0 place-items-center rounded-md border border-linen-parchment/45 bg-espresso-leather text-bright-amber"
                 >
                   <MessageCircle className="h-3.5 w-3.5" strokeWidth={2} />
                 </span>
@@ -224,42 +217,49 @@ export default function Footer({
               <li className="flex items-center gap-2.5">
                 <span
                   aria-hidden="true"
-                  className="grid h-7 w-7 shrink-0 place-items-center rounded-md border border-linen-parchment/60 bg-espresso-leather text-bright-amber"
+                  className="grid h-7 w-7 shrink-0 place-items-center rounded-md border border-linen-parchment/45 bg-espresso-leather text-bright-amber"
                 >
-                  <Mail className="h-3.5 w-3.5" strokeWidth={2} />
+                  <InstagramGlyph size={14} />
                 </span>
-                <a href={contact.emailHref} className={textLinkClass}>
-                  {contact.email}
+                <a
+                  href={socials.find((s) => s.id === 'instagram')?.href ?? 'https://www.instagram.com/khantako_takoyaki/'}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className={textLinkClass}
+                >
+                  @khantako_takoyaki
                 </a>
               </li>
             </ul>
 
-            <div className="mt-3.5 flex items-center gap-2" aria-label="Media sosial KHANTAKO">
-              {socials.map((item) => (
-                <a
-                  key={item.id}
-                  href={item.href}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  aria-label={item.label}
-                  title={item.label}
-                  className="grid h-8 w-8 place-items-center rounded-full border border-linen-parchment/60 bg-espresso-leather text-paper-white transition-all duration-200 hover:-translate-y-0.5 hover:border-bright-amber hover:bg-mustard-gold hover:text-charcoal-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-bright-amber"
-                >
-                  {renderSocialIcon(item.id)}
-                </a>
-              ))}
+            <div className="mt-3.5 flex flex-wrap items-center justify-between gap-2.5 border-t border-espresso-leather/60 pt-3">
+              <div className="flex items-center gap-2" aria-label="Media sosial KHANTAKO">
+                {socials.map((item) => (
+                  <a
+                    key={item.id}
+                    href={item.href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label={item.label}
+                    title={item.label}
+                    className="grid h-8 w-8 place-items-center rounded-full border border-linen-parchment/50 bg-espresso-leather text-paper-white transition-all duration-200 hover:-translate-y-0.5 hover:border-bright-amber hover:bg-mustard-gold hover:text-charcoal-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-bright-amber"
+                  >
+                    {renderSocialIcon(item.id)}
+                  </a>
+                ))}
+              </div>
+              <span className="text-[10.5px] font-medium text-[#E9DEC9]/80">
+                WA &amp; Instagram Resmi
+              </span>
             </div>
-
-            <p className="mt-3 text-[11px] leading-relaxed text-[#E9DEC9] sm:text-xs">
-              Tersedia juga di event &amp; bazar tertentu — update di @khantako_takoyaki.
-            </p>
           </div>
         </div>
+        </ScrollReveal>
 
         {/* Bottom bar */}
-        <div className="flex flex-col items-start justify-between gap-2 border-t border-espresso-leather pt-4 sm:flex-row sm:items-center">
-          <p className="text-[11px] text-[#F6EFE2] sm:text-xs">{brand.copyright}</p>
-          <span className="text-[11px] font-semibold tracking-[0.08em] text-[#E9DEC9] uppercase sm:text-xs">
+        <div className="flex flex-col items-start justify-between gap-1.5 border-t border-espresso-leather pt-3 sm:flex-row sm:items-center">
+          <p className="text-[10px] text-[#F6EFE2] sm:text-[11px]">{brand.copyright}</p>
+          <span className="text-[10px] font-semibold tracking-[0.08em] text-[#E9DEC9] uppercase sm:text-[11px]">
             {brand.cityLabel}
           </span>
         </div>

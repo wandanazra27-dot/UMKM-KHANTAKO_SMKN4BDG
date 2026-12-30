@@ -12,7 +12,6 @@ const AMBIENT_BACKGROUNDS: { menuId: string; src: string }[] = [
   { menuId: 'mac-n-cheese', src: '/assets/builder-ambient/backgrounds/macncheese.png' },
   { menuId: 'bungeoppang', src: '/assets/builder-ambient/backgrounds/bungeoppang.png' },
   { menuId: 'dimsum', src: '/assets/builder-ambient/backgrounds/dimsum.png' },
-  { menuId: 'sosis-bakar', src: '/assets/builder-ambient/backgrounds/sosisbakar.png' },
 ];
 
 const SAKURA_SRC = '/assets/builder-ambient/particles/sakura-petal.png';

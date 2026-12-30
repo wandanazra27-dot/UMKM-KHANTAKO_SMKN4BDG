@@ -49,8 +49,6 @@ export function normalizeVariantKey(menuId: string, variantId: string): string {
       return 'isi-6';
     case 'bungeoppang':
       return '2pcs';
-    case 'sosis-bakar':
-      return 'jumbo';
     default:
       return variantId || 'default';
   }
@@ -229,18 +227,6 @@ export const DIMSUM_V1_ASSETS = {
   } as Record<string, string>,
 } as const;
 
-export const SOSIS_BAKAR_V1_ASSETS = {
-  base: '/assets/rakit-box/sosisbakar/v1/base/sosis-bakar-jumbo.png',
-  sauces: {
-    'saus-tomat': '/assets/rakit-box/sosisbakar/v1/sauce/sauce-tomat.png',
-    'saus-pedas': '/assets/rakit-box/sosisbakar/v1/sauce/sauce-pedas.png',
-    mayonnaise: '/assets/rakit-box/sosisbakar/v1/sauce/sauce-mayo.png',
-  } as Record<string, string>,
-  toppings: {
-    'chili-flakes': '/assets/rakit-box/sosisbakar/v1/toppings/chili-powder.png',
-  } as Record<string, string>,
-} as const;
-
 export const RAKIT_BOX_MANIFEST: ManifestAssetEntry[] = [
   // OKONOMIYAKI (V1 transparent RGBA assets)
   {
@@ -347,14 +333,6 @@ export const RAKIT_BOX_MANIFEST: ManifestAssetEntry[] = [
     menuId: 'mac-n-cheese',
     variantKey: 'mozzarella',
     path: MAC_N_CHEESE_V1_ASSETS.base.mozzarella,
-  },
-
-  // SOSIS BAKAR (V1 transparent RGBA base bowl + realistic zigzag sauce overlays)
-  {
-    key: 'sosis-bakar__jumbo',
-    menuId: 'sosis-bakar',
-    variantKey: 'jumbo',
-    path: SOSIS_BAKAR_V1_ASSETS.base,
   },
 ];
 

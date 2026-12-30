@@ -18,6 +18,7 @@ import {
   Users,
   UtensilsCrossed,
 } from 'lucide-react';
+import { ScrollReveal } from './ScrollReveal';
 
 type FlowTab = 'walkin' | 'preorder';
 
@@ -37,11 +38,11 @@ interface WalkinStep {
 const WALKIN_STEPS: WalkinStep[] = [
   {
     num: '01',
-    shortLabel: 'Cek Lokasi',
-    kicker: 'TITIK 01 / CEK OUTLET',
-    title: 'Pilih Cabang Terdekat & Jam Buka',
-    desc: 'Lihat dulu lokasi 5 cabang resmi Khantako di Bandung dan rute petanya sebelum jalan, biar datangnya pas booth sudah buka.',
-    footnote: '5 Outlet Bandung • Umumnya buka 10.00–21.30 WIB',
+    shortLabel: 'Lokasi',
+    kicker: '01 • CEK CABANG',
+    title: 'Pilih Cabang & Jam Buka',
+    desc: 'Cek 5 cabang Bandung & rute peta sebelum jalan.',
+    footnote: '5 Outlet • Buka 10.00–21.30 WIB',
     icon: MapPin,
     pinX: 90,
     pinY: 68,
@@ -49,11 +50,11 @@ const WALKIN_STEPS: WalkinStep[] = [
   },
   {
     num: '02',
-    shortLabel: 'Pilih Menu',
-    kicker: 'TITIK 02 / RACIK DARI JALAN',
-    title: 'Tentukan Isian & Saus Sebelum Tiba',
-    desc: 'Intip menu dan mix isian kesukaanmu dari web sambil di jalan. Sampai depan booth tinggal pesan, tidak perlu mikir lama.',
-    footnote: 'Bisa lihat detail bahan & pilihan saus di Buku Menu',
+    shortLabel: 'Menu',
+    kicker: '02 • PILIH MENU',
+    title: 'Tentukan Isian & Saus',
+    desc: 'Pilih mix menu dari web biar di booth nggak lama.',
+    footnote: 'Bebas mix isian & saus',
     icon: UtensilsCrossed,
     pinX: 320,
     pinY: 162,
@@ -61,11 +62,11 @@ const WALKIN_STEPS: WalkinStep[] = [
   },
   {
     num: '03',
-    shortLabel: 'Bayar Kasir',
-    kicker: 'TITIK 03 / DEPAN BOOTH',
-    title: 'Pesan Langsung & Bayar di Kasir',
-    desc: 'Dapat harga asli lapak tanpa biaya tambahan aplikasi. Kalau jajan bareng teman, tinggal lihat hitungan patungan dari nampanmu.',
-    footnote: 'Split Bill hanya keterangan patungan • Bayar langsung di kasir',
+    shortLabel: 'Kasir',
+    kicker: '03 • BAYAR DI KASIR',
+    title: 'Pesan & Bayar Langsung',
+    desc: 'Harga asli lapak. Patungan otomatis di nampan.',
+    footnote: 'Bayar langsung di kasir',
     icon: Users,
     pinX: 102,
     pinY: 274,
@@ -73,11 +74,11 @@ const WALKIN_STEPS: WalkinStep[] = [
   },
   {
     num: '04',
-    shortLabel: 'Masak Fresh',
-    kicker: 'TITIK 04 / DARI PAN',
-    title: 'Dimasak Dadakan, Disantap Hangat',
-    desc: 'Semua pesanan langsung dipanggang panas di pan begitu kamu pesan, jadi takoyaki dan kejunya tetap lumer.',
-    footnote: 'Waktu masak sekitar 5–12 menit tergantung antrean booth',
+    shortLabel: 'Pan',
+    kicker: '04 • MASAK DADAKAN',
+    title: 'Disantap Selagi Hangat',
+    desc: 'Dipanggang fresh saat pesan (±5–12 menit).',
+    footnote: 'Fresh dari pan panas',
     icon: Flame,
     pinX: 326,
     pinY: 374,
@@ -89,33 +90,33 @@ const PREORDER_STEPS = [
   {
     num: '01',
     kicker: 'SUSUN NAMPAN',
-    title: 'Rakit Pesanan Rombongan & Mix Saus',
-    desc: 'Cocok kalau beli banyak dengan variasi beda-beda. Atur isian, saus, dan patungan 1–5 orang, lalu salin ke grup teman bila perlu.',
-    footnote: 'Bisa bebas mix isian & saus secara visual',
+    title: 'Rakit Menu & Mix Saus',
+    desc: 'Atur isian, saus, dan patungan 1–5 orang.',
+    footnote: 'Bebas mix visual',
     icon: UtensilsCrossed,
   },
   {
     num: '02',
     kicker: 'PILIH CABANG',
-    title: 'Tentukan Outlet & Ambil / Delivery',
-    desc: 'Pilih salah satu dari 5 cabang resmi Bandung untuk ambil langsung di booth atau delivery khusus area sekitar cabang.',
-    footnote: 'Ongkir delivery dikonfirmasi penjual lewat WhatsApp',
+    title: 'Pilih Outlet & Ambil / Antar',
+    desc: 'Ambil di booth atau delivery area sekitar.',
+    footnote: 'Ongkir via WA',
     icon: Truck,
   },
   {
     num: '03',
-    kicker: 'KIRIM FORMAT WA',
-    title: 'Kirim Daftar Rapi Lewat WhatsApp',
-    desc: 'Format pesanan, kode #KTK, cabang, dan estimasi harga asli lapak langsung rapi tanpa ketik ulang satu per satu.',
-    footnote: 'Harga asli lapak • Tanpa mark-up aplikasi ojol',
+    kicker: 'KIRIM WA',
+    title: 'Kirim Format Rapi ke WA',
+    desc: 'Kode #KTK & estimasi harga langsung siap kirim.',
+    footnote: 'Harga asli lapak',
     icon: MessageCircle,
   },
   {
     num: '04',
-    kicker: 'KONFIRMASI PENJUAL',
-    title: 'Tunggu Konfirmasi & Ambil Hangat',
-    desc: 'Pesanan mulai dimasak setelah dibalas penjual di WhatsApp. Pembayaran tetap dilakukan di kasir atau saat pesanan diterima.',
-    footnote: 'Tidak ada pembayaran online di website',
+    kicker: 'KONFIRMASI',
+    title: 'Tunggu Balas & Ambil Hangat',
+    desc: 'Dimasak setelah dibalas. Bayar di kasir/tempat.',
+    footnote: 'Tanpa bayar online',
     icon: CheckCircle2,
   },
 ];
@@ -325,10 +326,10 @@ const PreorderSlipPreview: React.FC<{ stepIdx: number }> = ({ stepIdx }) => {
                 <div className="rounded-xl border border-[#161412]/15 bg-[#FFFDF9] p-3">
                   <div className="flex justify-between text-xs font-extrabold">
                     <span>Estimasi Total</span>
-                    <span className="font-mono-receipt text-[#C92A2A]">Rp 65.000</span>
+                    <span className="font-mono-receipt text-[#C92A2A]">Rp 60.000</span>
                   </div>
                   <p className="mt-1 font-mono-receipt text-[10px] font-bold text-[#4A2218]/75">
-                    Patungan 3 org: Rp 21.700/org [Kasir]
+                    Patungan 3 org: Rp 20.000/org [Kasir]
                   </p>
                 </div>
               </motion.div>
@@ -375,13 +376,12 @@ const PreorderSlipPreview: React.FC<{ stepIdx: number }> = ({ stepIdx }) => {
                   ))}
                 </div>
 
-                <div className="grid grid-cols-2 gap-1.5">
-                  <div className="flex items-center justify-center gap-1 rounded-xl bg-[#161412] py-2 text-[10px] font-extrabold text-[#F7BE38]">
-                    <Store className="h-3 w-3" /> Ambil Booth
-                  </div>
-                  <div className="flex items-center justify-center gap-1 rounded-xl border border-[#161412]/20 bg-[#FFFDF9] py-2 text-[10px] font-bold text-[#161412]">
-                    <Truck className="h-3 w-3" /> Delivery
-                  </div>
+                <div className="flex items-center justify-center gap-1.5 rounded-xl border border-[#161412]/20 bg-[#FFFDF9] px-3 py-2 text-[10px] font-extrabold text-[#161412]">
+                  <Store className="h-3 w-3 text-[#C92A2A]" />
+                  <span>Ambil Booth</span>
+                  <span className="font-mono-receipt text-[#161412]/40">/</span>
+                  <Truck className="h-3 w-3 text-[#C92A2A]" />
+                  <span>Delivery</span>
                 </div>
               </motion.div>
             )}
@@ -393,38 +393,82 @@ const PreorderSlipPreview: React.FC<{ stepIdx: number }> = ({ stepIdx }) => {
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: -12 }}
                 transition={{ duration: 0.28 }}
-                className="flex h-full flex-col justify-between"
+                className="flex h-full flex-col justify-between gap-1.5"
               >
-                <div className="flex items-center gap-2.5 rounded-xl bg-[#075E54] px-3 py-2 text-white">
-                  <div className="flex h-7 w-7 items-center justify-center rounded-full bg-[#FFFDF9] font-display text-[11px] text-[#C92A2A]">
+                <div className="flex shrink-0 items-center gap-2 rounded-xl bg-[#075E54] px-2.5 py-1.5 text-white">
+                  <div className="flex h-6 w-6 items-center justify-center rounded-full bg-[#FFFDF9] font-display text-[10px] text-[#C92A2A]">
                     KTK
                   </div>
                   <div>
-                    <p className="text-[11px] font-extrabold">KHANTAKO Gading Tutuka</p>
-                    <p className="text-[9px] text-white/80">0878-2105-3997</p>
+                    <p className="text-[10.5px] leading-tight font-extrabold">
+                      KHANTAKO Gading Tutuka
+                    </p>
+                    <p className="text-[8.5px] text-white/80">0878-2105-3997</p>
                   </div>
                 </div>
 
-                <div className="ml-4 rounded-2xl rounded-br-xs border border-[#161412]/10 bg-[#DCF8C6] p-3 text-left text-[10px] leading-relaxed text-[#161412] shadow-xs">
+                <div className="menu-scroll ml-2 flex-1 overflow-y-auto rounded-2xl rounded-br-xs border border-[#161412]/10 bg-[#DCF8C6] px-2.5 py-2 text-left text-[8px] leading-[1.35] text-[#161412] shadow-xs">
+                  <p>
+                    Halo <strong>KHANTAKO</strong>! Saya mau pesan lewat website:
+                  </p>
                   <p className="font-mono-receipt font-extrabold text-[#075E54]">
-                    *Kode Pesanan: #KTK-482*
+                    Kode Pesanan: #KTK-482
                   </p>
-                  <p className="mt-1">
-                    1. Takoyaki Isi 10 (Mix Keju+Beef) ×2
-                    <br />
-                    2. Dimsum 4 Pcs + Chilli Oil ×1
+
+                  <div className="mt-1 space-y-0.5 text-[#161412]/85">
+                    <p>Cabang: Khantako Gading Tutuka (Soreang)</p>
+                    <p>Nama: Nasywa</p>
+                    <p>Pengambilan: Ambil di Booth (15–20 menit lagi)</p>
+                  </div>
+
+                  <p className="mt-1.5 font-extrabold">Daftar Pesanan (Harga Asli Lapak):</p>
+                  <div className="mt-0.5 space-y-1">
+                    <div>
+                      <p className="font-semibold">
+                        1. [Pesanan #1] Takoyaki (Isi 10) ×2 = Rp 40.000
+                      </p>
+                      <p className="pl-2.5 italic text-[#161412]/75">
+                        Isian: 5× Keju, 5× Beef
+                      </p>
+                      <p className="pl-2.5 italic text-[#161412]/75">
+                        Saus: Saus Takoyaki, Mayonnaise
+                      </p>
+                      <p className="pl-2.5 italic text-[#161412]/75">
+                        Topping: Katsuobushi
+                      </p>
+                    </div>
+                    <div>
+                      <p className="font-semibold">
+                        2. [Pesanan #2] Dimsum (Dimsum Mix 4 Pcs) ×1 = Rp 20.000
+                      </p>
+                      <p className="pl-2.5 italic text-[#161412]/75">
+                        Isian: 2× Siomay Ayam, 2× Kulit Tahu
+                      </p>
+                      <p className="pl-2.5 italic text-[#161412]/75">
+                        Saus: Chilli Oil, Saus Dimsum
+                      </p>
+                    </div>
+                  </div>
+
+                  <div className="mt-1.5 border-t border-[#161412]/15 pt-1 font-mono-receipt">
+                    <p>Subtotal: Rp 60.000</p>
+                    <p className="font-extrabold">
+                      Total Estimasi: Rp 60.000 [Bayar di kasir]
+                    </p>
+                  </div>
+
+                  <p className="mt-1 text-[7.5px] text-[#161412]/80">
+                    Mohon konfirmasi ketersediaan &amp; estimasi siapnya ya. Terima kasih!
                   </p>
-                  <p className="mt-1.5 border-t border-[#161412]/15 pt-1 font-mono-receipt font-bold">
-                    Total: Rp 65.000 [Bayar di kasir]
-                  </p>
-                  <div className="mt-1 flex items-center justify-end gap-1 text-[9px] text-sky-700">
+
+                  <div className="mt-0.5 flex items-center justify-end gap-1 text-[8px] text-sky-700">
                     <span>16:30</span>
-                    <CheckCheck className="h-3.5 w-3.5" />
+                    <CheckCheck className="h-3 w-3" />
                   </div>
                 </div>
 
-                <p className="text-center font-mono-receipt text-[9px] font-bold text-[#4A2218]/75">
-                  Rapi otomatis • Tanpa salah catat
+                <p className="shrink-0 text-center font-mono-receipt text-[8.5px] font-bold text-[#4A2218]/75">
+                  Format sama persis seperti Struk Rakit Nampan
                 </p>
               </motion.div>
             )}
@@ -479,6 +523,7 @@ export const OrderFlowSection: React.FC = () => {
   const [activeTab, setActiveTab] = useState<FlowTab>('walkin');
   const [activeStep, setActiveStep] = useState(0);
   const [autoPlay, setAutoPlay] = useState(true);
+  const [mobileShowMap, setMobileShowMap] = useState(false);
 
   const stepCount = activeTab === 'walkin' ? WALKIN_STEPS.length : PREORDER_STEPS.length;
 
@@ -493,6 +538,7 @@ export const OrderFlowSection: React.FC = () => {
   const switchTab = (tab: FlowTab) => {
     setActiveTab(tab);
     setActiveStep(0);
+    setMobileShowMap(false);
   };
 
   const currentWalkin = WALKIN_STEPS[activeStep] ?? WALKIN_STEPS[0];
@@ -500,17 +546,17 @@ export const OrderFlowSection: React.FC = () => {
   return (
     <section
       id="alur-pesan"
-      className="relative overflow-hidden bg-[#161412] pt-24 pb-24 text-[#FFFDF9] sm:pt-28 sm:pb-28"
+      className="relative overflow-hidden bg-[#161412] pt-9 pb-10 text-[#FFFDF9] sm:pt-20 sm:pb-20 lg:pt-28 lg:pb-28"
     >
       {/* Crisp Sculpted Wave Divider from GallerySection (#FFFDF9) — ZERO muddy gray smudge! */}
       <svg
         aria-hidden="true"
         viewBox="0 0 1440 72"
         preserveAspectRatio="none"
-        className="pointer-events-none absolute top-0 right-0 left-0 z-10 h-10 w-full sm:h-14"
+        className="pointer-events-none absolute -top-[2px] right-0 left-0 z-10 block h-10 w-full sm:h-14"
       >
         <path
-          d="M0,0 L1440,0 L1440,26 C1120,76 320,76 0,26 Z"
+          d="M0,-2 L1440,-2 L1440,26 C1120,76 320,76 0,26 Z"
           fill="#FFFDF9"
         />
         <path
@@ -533,23 +579,20 @@ export const OrderFlowSection: React.FC = () => {
 
       <div className="relative z-10 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         {/* Clean Editorial Header */}
-        <div className="flex flex-col items-center text-center">
-          <span className="font-mono-receipt text-[11px] font-bold tracking-[0.28em] text-[#F7BE38] uppercase">
-            PANDUAN JAJAN • DUA CARA PESAN
+        <ScrollReveal direction="up" distance={46} className="flex flex-col items-center text-center">
+          <span className="font-mono-receipt text-[9.5px] font-bold tracking-[0.22em] text-[#F7BE38] uppercase sm:text-[11px] sm:tracking-[0.28em]">
+            ALUR PESAN MUDAH
           </span>
-          <h2 className="font-display mt-3 text-4xl leading-[0.95] tracking-wide uppercase sm:text-6xl">
-            MAU DATANG LANGSUNG <span className="text-[#EAA221]">ATAU PESAN DARI RUMAH?</span>
+          <h2 className="font-display mt-1.5 text-[21px] leading-[1.05] tracking-wide uppercase sm:mt-2.5 sm:text-[2.15rem] md:text-[2.6rem] xl:mt-3 xl:text-6xl">
+            CARA PESAN DI <span className="text-[#EAA221]">KHANTAKO</span>
           </h2>
-          <p className="mt-2.5 max-w-lg text-sm leading-relaxed text-[#E9DEC9]/80">
-            Cek langkah cepatnya biar sampai booth nggak perlu antre lama.
-          </p>
 
           {/* Crisp Tactile Tab Switcher */}
-          <div className="mt-7 inline-flex rounded-full border-2 border-[#E9DEC9]/20 bg-[#241F1B] p-1.5">
+          <div className="mt-3.5 inline-flex max-w-full rounded-full border-2 border-[#E9DEC9]/20 bg-[#241F1B] p-1 sm:mt-7 sm:p-1.5">
             {(
               [
                 { id: 'walkin', label: 'Datang ke Booth', icon: Store },
-                { id: 'preorder', label: 'Pre-Order / Delivery WA', icon: MessageCircle },
+                { id: 'preorder', label: 'Pre-Order / WA', icon: MessageCircle },
               ] as const
             ).map((tab) => {
               const Icon = tab.icon;
@@ -559,7 +602,7 @@ export const OrderFlowSection: React.FC = () => {
                   key={tab.id}
                   type="button"
                   onClick={() => switchTab(tab.id)}
-                  className={`relative flex items-center gap-2 rounded-full px-5 py-2.5 text-xs font-extrabold tracking-wide transition-colors sm:px-6 ${
+                  className={`relative flex items-center gap-1.5 rounded-full px-3.5 py-2 text-[11px] font-extrabold tracking-wide whitespace-nowrap transition-colors sm:gap-2 sm:px-6 sm:py-2.5 sm:text-xs ${
                     isActive ? 'text-[#161412]' : 'text-[#E9DEC9]/80 hover:text-white'
                   }`}
                 >
@@ -578,8 +621,9 @@ export const OrderFlowSection: React.FC = () => {
               );
             })}
           </div>
-        </div>
+        </ScrollReveal>
 
+        <ScrollReveal direction="rise" delay={0.12}>
         <AnimatePresence mode="wait">
           {activeTab === 'walkin' ? (
             /* ================================================================ */
@@ -593,13 +637,56 @@ export const OrderFlowSection: React.FC = () => {
               transition={{ duration: 0.35 }}
               onMouseEnter={() => setAutoPlay(false)}
               onMouseLeave={() => setAutoPlay(true)}
-              className="mt-10 grid grid-cols-1 items-center gap-8 rounded-[28px] border-2 border-[#161412] bg-[#F6EFE2] p-5 text-[#161412] shadow-[10px_10px_0px_#C92A2A] sm:p-8 lg:grid-cols-12"
+              className="mt-4 grid grid-cols-1 items-center gap-3 rounded-[20px] border-2 border-[#161412] bg-[#F6EFE2] p-3 text-[#161412] shadow-[5px_5px_0px_#C92A2A] sm:mt-10 sm:gap-8 sm:rounded-[28px] sm:p-8 sm:shadow-[10px_10px_0px_#C92A2A] lg:grid-cols-12"
             >
-              {/* LEFT: INK-DRAWN WINDING STREET MAP ON WARM LINEN */}
-              <div className="relative lg:col-span-6">
-                <div className="mb-3 flex items-center justify-between border-b-2 border-[#161412]/15 pb-2.5">
-                  <span className="font-mono-receipt text-[10px] font-extrabold tracking-[0.22em] text-[#C92A2A] uppercase">
-                    PETA KUNJUNGAN BOOTH • JAWA BARAT
+              {/* MOBILE HORIZONTAL STEP RAIL + MAP TOGGLE (< lg): Zero vertical map+card stack! */}
+              <div className="lg:col-span-6">
+                <div className="mb-2.5 flex items-center justify-between gap-2 lg:hidden">
+                  <div
+                    style={{
+                      maskImage:
+                        'linear-gradient(to right, black 0%, black 86%, transparent 100%)',
+                      WebkitMaskImage:
+                        'linear-gradient(to right, black 0%, black 86%, transparent 100%)',
+                    }}
+                    className="no-scrollbar flex flex-1 gap-1.5 overflow-x-auto pr-4"
+                  >
+                    {WALKIN_STEPS.map((s, idx) => (
+                      <button
+                        key={s.num}
+                        type="button"
+                        onClick={() => {
+                          setActiveStep(idx);
+                          setMobileShowMap(false);
+                        }}
+                        className={`shrink-0 rounded-full border-2 border-[#161412] px-2.5 py-1 font-mono-receipt text-[10px] font-black transition ${
+                          idx === activeStep && !mobileShowMap
+                            ? 'bg-[#C92A2A] text-white shadow-[2px_2px_0px_#161412]'
+                            : 'bg-[#FFFDF9] text-[#161412]'
+                        }`}
+                      >
+                        {s.num} {s.shortLabel}
+                      </button>
+                    ))}
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setMobileShowMap((v) => !v)}
+                    className={`shrink-0 rounded-full border-2 border-[#161412] px-2.5 py-1 font-mono-receipt text-[10px] font-extrabold uppercase ${
+                      mobileShowMap
+                        ? 'bg-[#161412] text-[#F7BE38]'
+                        : 'bg-[#EAA221] text-[#161412]'
+                    }`}
+                  >
+                    {mobileShowMap ? 'Detail' : 'Peta'}
+                  </button>
+                </div>
+
+                {/* INK-DRAWN WINDING STREET MAP (Always visible lg+, toggleable on mobile!) */}
+                <div className={`relative ${mobileShowMap ? 'block' : 'hidden lg:block'}`}>
+                <div className="mb-2.5 flex items-center justify-between border-b-2 border-[#161412]/15 pb-2 sm:mb-3 sm:pb-2.5">
+                  <span className="font-mono-receipt text-[9.5px] font-extrabold tracking-[0.18em] text-[#C92A2A] uppercase sm:text-[10px] sm:tracking-[0.22em]">
+                    PETA KUNJUNGAN BOOTH • BANDUNG
                   </span>
                   <button
                     type="button"
@@ -611,7 +698,7 @@ export const OrderFlowSection: React.FC = () => {
                   </button>
                 </div>
 
-                <div className="relative mx-auto aspect-[420/440] w-full max-w-[430px] rounded-2xl border-2 border-[#161412] bg-[#EFE5D2] p-2">
+                <div className="relative mx-auto aspect-[420/440] w-full max-w-[300px] rounded-2xl border-2 border-[#161412] bg-[#EFE5D2] p-2 sm:max-w-[430px]">
                   {/* Subtle vintage stamp in corner */}
                   <div
                     aria-hidden="true"
@@ -698,10 +785,15 @@ export const OrderFlowSection: React.FC = () => {
                     );
                   })}
                 </div>
+                </div>
               </div>
 
               {/* RIGHT: STORYBOARD DETAIL SHEET */}
-              <div className="flex flex-col justify-between lg:col-span-6">
+              <div
+                className={`flex-col justify-between lg:col-span-6 lg:flex ${
+                  mobileShowMap ? 'hidden lg:flex' : 'flex'
+                }`}
+              >
                 <AnimatePresence mode="wait">
                   <motion.div
                     key={`walkin-${activeStep}`}
@@ -717,55 +809,55 @@ export const OrderFlowSection: React.FC = () => {
                       <span className="font-mono-receipt text-[11px] font-extrabold tracking-[0.2em] text-[#C92A2A] uppercase">
                         {currentWalkin.kicker}
                       </span>
-                      <h3 className="font-display mt-1.5 text-3xl leading-tight text-[#161412] uppercase sm:text-4xl">
+                      <h3 className="font-display mt-1 text-xl leading-tight text-[#161412] uppercase sm:mt-1.5 sm:text-3xl lg:text-4xl">
                         {currentWalkin.title}
                       </h3>
-                      <p className="mt-2 text-sm leading-relaxed text-[#161412]/80">
+                      <p className="mt-1.5 text-xs leading-relaxed text-[#161412]/80 sm:mt-2 sm:text-sm">
                         {currentWalkin.desc}
                       </p>
-                      <div className="mt-4 inline-block rounded-lg border-2 border-[#161412] bg-[#FFFDF9] px-3.5 py-2 font-mono-receipt text-[11px] font-bold text-[#161412] shadow-[3px_3px_0px_#EAA221]">
+                      <div className="mt-3 inline-block rounded-lg border-2 border-[#161412] bg-[#FFFDF9] px-2.5 py-1.5 font-mono-receipt text-[9.5px] font-bold text-[#161412] shadow-[2px_2px_0px_#EAA221] sm:mt-4 sm:px-3.5 sm:py-2 sm:text-[11px] sm:shadow-[3px_3px_0px_#EAA221]">
                         {currentWalkin.footnote}
                       </div>
                     </div>
                   </motion.div>
                 </AnimatePresence>
 
-                <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t-2 border-dashed border-[#161412]/20 pt-5">
-                  <div className="flex items-center gap-2">
+                <div className="mt-3.5 flex flex-col gap-2.5 border-t border-dashed border-[#161412]/20 pt-3 sm:mt-6 sm:flex-row sm:items-center sm:justify-between sm:gap-3 sm:border-t-2 sm:pt-5">
+                  <div className="flex items-center justify-center gap-2.5 sm:justify-start">
                     <button
                       type="button"
                       onClick={() =>
                         setActiveStep((p) => (p - 1 + WALKIN_STEPS.length) % WALKIN_STEPS.length)
                       }
                       aria-label="Langkah sebelumnya"
-                      className="flex h-10 w-10 items-center justify-center rounded-full border-2 border-[#161412] bg-[#FFFDF9] text-[#161412] transition hover:bg-[#161412] hover:text-[#F7BE38]"
+                      className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border-2 border-[#161412] bg-[#FFFDF9] text-[#161412] transition hover:bg-[#161412] hover:text-[#F7BE38] sm:h-10 sm:w-10"
                     >
                       <ChevronLeft className="h-4 w-4" />
                     </button>
+                    <span className="shrink-0 whitespace-nowrap font-mono-receipt text-xs font-extrabold text-[#161412]/70">
+                      {activeStep + 1} / {WALKIN_STEPS.length}
+                    </span>
                     <button
                       type="button"
                       onClick={() => setActiveStep((p) => (p + 1) % WALKIN_STEPS.length)}
                       aria-label="Langkah berikutnya"
-                      className="flex h-10 w-10 items-center justify-center rounded-full border-2 border-[#161412] bg-[#FFFDF9] text-[#161412] transition hover:bg-[#161412] hover:text-[#F7BE38]"
+                      className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border-2 border-[#161412] bg-[#FFFDF9] text-[#161412] transition hover:bg-[#161412] hover:text-[#F7BE38] sm:h-10 sm:w-10"
                     >
                       <ChevronRight className="h-4 w-4" />
                     </button>
-                    <span className="ml-1 font-mono-receipt text-xs font-extrabold text-[#161412]/65">
-                      {activeStep + 1} / {WALKIN_STEPS.length}
-                    </span>
                   </div>
 
-                  <div className="flex flex-wrap gap-2">
+                  <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap">
                     <a
                       href="#rakit-jajan"
-                      className="inline-flex items-center gap-1.5 rounded-full border-2 border-[#161412] bg-[#EAA221] px-5 py-2.5 text-xs font-extrabold tracking-wider text-[#161412] uppercase shadow-[3px_3px_0px_#161412] transition hover:translate-y-[-1px]"
+                      className="inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-full border-2 border-[#161412] bg-[#EAA221] px-4 py-2 text-[11px] font-extrabold tracking-wider text-[#161412] uppercase shadow-[2px_2px_0px_#161412] transition hover:translate-y-[-1px] sm:px-5 sm:py-2.5 sm:text-xs sm:shadow-[3px_3px_0px_#161412]"
                     >
                       Rakit Nampan
-                      <ArrowRight className="h-3.5 w-3.5" />
+                      <ArrowRight className="h-3.5 w-3.5 shrink-0" />
                     </a>
                     <a
                       href="#lokasi"
-                      className="inline-flex items-center gap-1.5 rounded-full border-2 border-[#161412] bg-[#FFFDF9] px-4 py-2.5 text-xs font-extrabold text-[#161412] uppercase transition hover:bg-[#161412] hover:text-white"
+                      className="inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-full border-2 border-[#161412] bg-[#FFFDF9] px-4 py-2 text-[11px] font-extrabold text-[#161412] uppercase shadow-[2px_2px_0px_#161412] transition hover:bg-[#161412] hover:text-white sm:py-2.5 sm:text-xs sm:shadow-none"
                     >
                       Peta Cabang
                     </a>
@@ -786,20 +878,54 @@ export const OrderFlowSection: React.FC = () => {
               transition={{ duration: 0.35 }}
               onMouseEnter={() => setAutoPlay(false)}
               onMouseLeave={() => setAutoPlay(true)}
-              className="mt-10 grid grid-cols-1 items-center gap-8 rounded-[28px] border-2 border-[#EAA221]/40 bg-[#1F1A17] p-5 text-[#FFFDF9] shadow-[10px_10px_0px_#EAA221] sm:p-8 lg:grid-cols-12"
+              className="mt-4 grid grid-cols-1 items-center gap-3 rounded-[20px] border-2 border-[#EAA221]/40 bg-[#1F1A17] p-3 text-[#FFFDF9] shadow-[5px_5px_0px_#EAA221] sm:mt-8 sm:gap-6 sm:rounded-[28px] sm:p-6 sm:shadow-[10px_10px_0px_#EAA221] lg:grid-cols-12 lg:p-7"
             >
+              {/* MOBILE HORIZONTAL PREORDER STEP BAR + SCREEN TOGGLE (< lg) */}
+              <div className="flex items-center justify-between gap-2 lg:hidden">
+                <div className="no-scrollbar flex flex-1 gap-1.5 overflow-x-auto">
+                  {PREORDER_STEPS.map((st, idx) => (
+                    <button
+                      key={st.num}
+                      type="button"
+                      onClick={() => {
+                        setActiveStep(idx);
+                        setMobileShowMap(false);
+                      }}
+                      className={`shrink-0 rounded-full border border-[#EAA221]/40 px-2.5 py-1 font-mono-receipt text-[10px] font-black transition ${
+                        idx === activeStep && !mobileShowMap
+                          ? 'bg-[#EAA221] text-[#161412]'
+                          : 'bg-[#161412] text-[#E9DEC9]/80'
+                      }`}
+                    >
+                      {st.num}
+                    </button>
+                  ))}
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setMobileShowMap((v) => !v)}
+                  className="shrink-0 rounded-full bg-[#C92A2A] px-2.5 py-1 font-mono-receipt text-[9.5px] font-extrabold text-white uppercase"
+                >
+                  {mobileShowMap ? 'Langkah' : 'Layar HP'}
+                </button>
+              </div>
+
               {/* LEFT: HANDHELD LIVE ORDER SCREEN */}
-              <div className="flex flex-col items-center lg:col-span-5">
-                <div className="mb-3 flex w-full max-w-[320px] items-center justify-between">
-                  <span className="font-mono-receipt text-[10px] font-extrabold tracking-[0.2em] text-[#F7BE38] uppercase">
-                    SIMULASI LAYAR PESANAN
+              <div
+                className={`flex-col items-center lg:col-span-5 lg:flex ${
+                  mobileShowMap ? 'flex' : 'hidden lg:flex'
+                }`}
+              >
+                <div className="mb-2 flex w-full max-w-[300px] items-center justify-between sm:mb-3 sm:max-w-[320px]">
+                  <span className="font-mono-receipt text-[9.5px] font-extrabold tracking-[0.18em] text-[#F7BE38] uppercase sm:text-[10px]">
+                    SIMULASI WA
                   </span>
                   <button
                     type="button"
                     onClick={() => setAutoPlay((v) => !v)}
-                    className="inline-flex items-center gap-1 rounded-md border border-white/15 bg-[#161412] px-2.5 py-1 font-mono-receipt text-[10px] font-bold text-[#E9DEC9] hover:border-[#EAA221]"
+                    className="inline-flex items-center gap-1 rounded-md border border-white/15 bg-[#161412] px-2 py-0.5 font-mono-receipt text-[9.5px] font-bold text-[#E9DEC9] hover:border-[#EAA221] sm:px-2.5 sm:py-1 sm:text-[10px]"
                   >
-                    {autoPlay ? <Pause className="h-3 w-3" /> : <Play className="h-3 w-3" />}
+                    {autoPlay ? <Pause className="h-2.5 w-2.5 sm:h-3 sm:w-3" /> : <Play className="h-2.5 w-2.5 sm:h-3 sm:w-3" />}
                     {autoPlay ? 'AUTO' : 'JEDA'}
                   </button>
                 </div>
@@ -807,18 +933,22 @@ export const OrderFlowSection: React.FC = () => {
                 <PreorderSlipPreview stepIdx={activeStep} />
               </div>
 
-              {/* RIGHT: NUMBERED EDITORIAL INDEX ACCORDION */}
-              <div className="flex flex-col justify-between lg:col-span-7">
-                <div className="mb-5 border-b border-white/15 pb-4">
-                  <span className="font-mono-receipt text-[10px] font-extrabold tracking-[0.22em] text-[#F7BE38] uppercase">
-                    PRE-ORDER &amp; DELIVERY WHATSAPP
+              {/* RIGHT: COMPACT NUMBERED STEPS */}
+              <div
+                className={`flex-col justify-between lg:col-span-7 lg:flex ${
+                  mobileShowMap ? 'hidden lg:flex' : 'flex'
+                }`}
+              >
+                <div className="mb-2.5 border-b border-white/12 pb-2 sm:mb-4 sm:pb-3">
+                  <span className="font-mono-receipt text-[9px] font-extrabold tracking-[0.2em] text-[#F7BE38] uppercase sm:text-[10px]">
+                    PRE-ORDER VIA WA
                   </span>
-                  <h3 className="font-display mt-1 text-3xl tracking-wide text-[#FFFDF9] uppercase">
-                    PESAN DARI RUMAH, DATANG TINGGAL AMBIL
+                  <h3 className="font-display mt-0.5 text-lg leading-tight tracking-wide text-[#FFFDF9] uppercase sm:mt-1 sm:text-2xl lg:text-3xl">
+                    PESAN DARI RUMAH, TINGGAL AMBIL
                   </h3>
                 </div>
 
-                <div className="divide-y divide-white/12 border-y border-white/12">
+                <div className="divide-y divide-white/10 border-y border-white/10">
                   {PREORDER_STEPS.map((step, idx) => {
                     const isActive = idx === activeStep;
                     return (
@@ -826,25 +956,25 @@ export const OrderFlowSection: React.FC = () => {
                         key={step.num}
                         type="button"
                         onClick={() => setActiveStep(idx)}
-                        className={`relative block w-full py-4 text-left transition ${
-                          isActive ? 'bg-white/[0.04] px-4' : 'px-2 hover:bg-white/[0.02]'
+                        className={`relative block w-full py-2.5 text-left transition sm:py-3 ${
+                          isActive ? 'bg-white/[0.05] px-2.5 sm:px-3.5' : 'px-1.5 hover:bg-white/[0.02] sm:px-2'
                         }`}
                       >
-                        <div className="flex items-baseline gap-4">
+                        <div className="flex items-start gap-2.5 sm:items-baseline sm:gap-3.5">
                           <span
-                            className={`font-display text-2xl leading-none ${
+                            className={`font-display shrink-0 text-lg leading-none sm:text-2xl ${
                               isActive ? 'text-[#EAA221]' : 'text-white/25'
                             }`}
                           >
                             {step.num}
                           </span>
                           <div className="min-w-0 flex-1">
-                            <span className="font-mono-receipt text-[10px] font-bold tracking-[0.2em] text-[#E9DEC9]/55 uppercase">
+                            <span className="hidden font-mono-receipt text-[9.5px] font-bold tracking-[0.18em] text-[#E9DEC9]/55 uppercase sm:inline">
                               {step.kicker}
                             </span>
                             <h4
-                              className={`mt-0.5 text-base font-extrabold ${
-                                isActive ? 'text-[#FFFDF9]' : 'text-[#E9DEC9]/80'
+                              className={`text-[13px] leading-snug font-extrabold sm:mt-0.5 sm:text-sm lg:text-base ${
+                                isActive ? 'text-[#FFFDF9]' : 'text-[#E9DEC9]/75'
                               }`}
                             >
                               {step.title}
@@ -856,13 +986,13 @@ export const OrderFlowSection: React.FC = () => {
                                   initial={{ height: 0, opacity: 0 }}
                                   animate={{ height: 'auto', opacity: 1 }}
                                   exit={{ height: 0, opacity: 0 }}
-                                  transition={{ duration: 0.26 }}
+                                  transition={{ duration: 0.24 }}
                                   className="overflow-hidden"
                                 >
-                                  <p className="mt-2 text-xs leading-relaxed text-[#E9DEC9]/85 sm:text-[13px]">
+                                  <p className="mt-1 text-[11px] leading-snug text-[#E9DEC9]/80 sm:mt-1.5 sm:text-xs">
                                     {step.desc}
                                   </p>
-                                  <p className="mt-2 font-mono-receipt text-[10px] font-bold text-[#F7BE38]">
+                                  <p className="mt-1 font-mono-receipt text-[9.5px] font-bold text-[#F7BE38] sm:mt-1.5 sm:text-[10px]">
                                     → {step.footnote}
                                   </p>
                                 </motion.div>
@@ -885,22 +1015,23 @@ export const OrderFlowSection: React.FC = () => {
                   })}
                 </div>
 
-                <div className="mt-6 flex flex-wrap items-center justify-between gap-3">
-                  <span className="font-mono-receipt text-[11px] text-[#E9DEC9]/65">
-                    Klik nomor langkah untuk ganti tampilan di layar HP
+                <div className="mt-3 flex flex-wrap items-center justify-between gap-2 sm:mt-4 sm:gap-3">
+                  <span className="hidden font-mono-receipt text-[10.5px] text-[#E9DEC9]/60 sm:inline">
+                    Klik angka untuk ganti simulasi layar
                   </span>
                   <a
                     href="#rakit-jajan"
-                    className="inline-flex items-center gap-2 rounded-full border-2 border-[#161412] bg-[#EAA221] px-6 py-2.5 text-xs font-extrabold tracking-wider text-[#161412] uppercase shadow-[3px_3px_0px_#0D0B0A] transition hover:bg-[#F7BE38]"
+                    className="inline-flex w-full items-center justify-center gap-1.5 rounded-full border-2 border-[#161412] bg-[#EAA221] px-5 py-2 text-[11px] font-extrabold tracking-wider text-[#161412] uppercase shadow-[2px_2px_0px_#0D0B0A] transition hover:bg-[#F7BE38] sm:w-auto sm:py-2.5 sm:text-xs sm:shadow-[3px_3px_0px_#0D0B0A]"
                   >
-                    Mulai Rakit Pesanan
-                    <ArrowRight className="h-4 w-4" />
+                    Rakit Pesanan
+                    <ArrowRight className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
                   </a>
                 </div>
               </div>
             </motion.div>
           )}
         </AnimatePresence>
+        </ScrollReveal>
       </div>
     </section>
   );

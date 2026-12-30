@@ -1,252 +1,975 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { Check, Flame, Plus, Sparkles, X } from 'lucide-react';
-import { MENU_ITEMS, formatRupiah } from '../data/menuData';
-import { useCart } from '../context/CartContext';
+import {
+  ArrowRight,
+  Bot,
+  Flame,
+  RotateCcw,
+  Send,
+  Sparkles,
+  X,
+} from 'lucide-react';
+import {
+  COMBO_PACKAGES,
+  MENU_ITEMS,
+  type MenuItem,
+  type MenuVariant,
+  formatRupiah,
+} from '../data/menuData';
+import { KHANTAKO_BRANCHES, useCart } from '../context/CartContext';
 
 type BudgetOption = 'hemat' | 'sedang' | 'rame';
-type MoodOption = 'lumer' | 'gurih' | 'pedas' | 'dimsum' | 'bakar' | 'manis';
+type MoodOption = 'lumer' | 'gurih' | 'pedas' | 'dimsum' | 'manis';
+
+interface RecommendationCard {
+  menu: MenuItem;
+  variant: MenuVariant;
+  qty: number;
+  customLabel?: string;
+  reason: string;
+}
+
+interface QuickChip {
+  label: string;
+  action: 'send' | 'navigate' | 'change-budget' | 'change-mood';
+  value: string;
+  accent?: 'gold' | 'red' | 'subtle';
+}
+
+interface ChatMessage {
+  id: string;
+  sender: 'bot' | 'user';
+  text: string;
+  recommendations?: RecommendationCard[];
+  totalPrice?: number;
+  chips?: QuickChip[];
+  tip?: string;
+}
+
+const MOOD_CHIPS: QuickChip[] = [
+  { label: 'Keju Lumer', action: 'send', value: 'Lagi pengin Keju Lumer' },
+  { label: 'Gurih Jepang', action: 'send', value: 'Lagi pengin Gurih Jepang' },
+  { label: 'Pedas Korea', action: 'send', value: 'Lagi pengin Pedas Korea' },
+  { label: 'Dimsum & Kukus', action: 'send', value: 'Lagi pengin Dimsum & Kukus' },
+  { label: 'Manis Hangat', action: 'send', value: 'Lagi pengin Manis Hangat' },
+];
+
+const BUDGET_CHIPS: QuickChip[] = [
+  { label: 'Hemat (≤ 20K)', action: 'send', value: 'Budget Hemat (≤ 20K)', accent: 'gold' },
+  { label: 'Puas (25K–45K)', action: 'send', value: 'Budget Puas (25K–45K)', accent: 'gold' },
+  { label: 'Rame-Rame (50K+)', action: 'send', value: 'Budget Rame-Rame (50K+)', accent: 'gold' },
+];
+
+const STARTER_PROMPTS = [
+  { label: 'Daftar Menu', value: 'Menu apa aja yang ada?' },
+  { label: 'Best Seller', value: 'Menu best seller paling laris apa?' },
+  { label: 'Ramah Anak', value: 'Menu tidak pedas untuk anak' },
+  { label: 'Info Alergi', value: 'Info alergi seafood & telur' },
+  { label: 'Cara Pesan', value: 'Gimana cara pesan & bayarnya?' },
+  { label: '5 Cabang', value: 'Lokasi 5 cabang dan jam buka' },
+  { label: 'Sewa Booth', value: 'Info sewa booth live untuk acara' },
+];
+
+const MOOD_LABELS: Record<MoodOption, string> = {
+  lumer: 'Keju Lumer',
+  gurih: 'Gurih Jepang',
+  pedas: 'Pedas Korea',
+  dimsum: 'Dimsum & Kukus',
+  manis: 'Manis Hangat',
+};
+
+const BUDGET_LABELS: Record<BudgetOption, string> = {
+  hemat: 'Hemat (≤ 20K)',
+  sedang: 'Puas (25K–45K)',
+  rame: 'Rame-Rame (50K+)',
+};
+
+function buildMenuCard(
+  menuId: string,
+  variantId: string,
+  reason: string,
+  qty = 1,
+  customLabel?: string
+): RecommendationCard | null {
+  const menu = MENU_ITEMS.find((m) => m.id === menuId);
+  if (!menu) return null;
+  const variant = menu.variants.find((v) => v.id === variantId) ?? menu.variants[0];
+  return { menu, variant, qty, customLabel, reason };
+}
+
+function getRecommendationsFor(
+  mood: MoodOption,
+  budget: BudgetOption
+): { cards: RecommendationCard[]; intro: string; tip: string } {
+  const raw: (RecommendationCard | null)[] = [];
+  let intro = '';
+  let tip = 'Kamu bisa langsung racik isian, saus & toppingnya di bagian Rakit Nampan.';
+
+  if (mood === 'manis') {
+    if (budget === 'hemat') {
+      raw.push(
+        buildMenuCard(
+          'bungeoppang',
+          'bung-2pcs',
+          '2 pcs kue ikan panggang hangat, renyah di luar & lumer manis di dalam!',
+          1,
+          '2 Pcs • Mix Coklat & Redbean'
+        )
+      );
+      intro = 'Pas banget buat ngemil manis hangat hemat! Ini pilihan Bungeoppang terbaik buat kamu:';
+    } else if (budget === 'sedang') {
+      raw.push(
+        buildMenuCard(
+          'bungeoppang',
+          'bung-2pcs',
+          'Isian coklat lumer hangat yang bikin mood langsung naik.',
+          1,
+          '2 Pcs • Full Coklat Lumer'
+        ),
+        buildMenuCard(
+          'bungeoppang',
+          'bung-2pcs',
+          'Perpaduan manis kacang merah & gurih lembut keju hangat.',
+          1,
+          '2 Pcs • Mix Keju & Redbean'
+        )
+      );
+      intro = 'Untuk tim Manis Hangat yang pengin puas (atau berdua), duet 4 kue ikan hangat ini juara banget:';
+    } else {
+      raw.push(
+        buildMenuCard(
+          'bungeoppang',
+          'bung-2pcs',
+          '2 porsi (4 pcs) wangi mentega dengan isian coklat & kacang merah klasik.',
+          2,
+          'Mix Coklat & Redbean'
+        ),
+        buildMenuCard(
+          'bungeoppang',
+          'bung-2pcs',
+          '2 porsi (4 pcs) kombinasi manis coklat & keju hangat favorit semua umur.',
+          2,
+          'Mix Coklat & Keju'
+        )
+      );
+      intro = 'Nongkrong rame-rame tim Manis Hangat? 8 pcs Bungeoppang mix semua rasa ini dijamin ludes cepat:';
+    }
+    tip = 'Semua Bungeoppang dipanggang dadakan tanpa saus — nikmati selagi kulitnya renyah hangat!';
+  } else if (mood === 'lumer') {
+    if (budget === 'hemat') {
+      raw.push(
+        buildMenuCard('corndog', 'corn-full', 'Full mozzarella molor panjang, cuma 10K!'),
+        buildMenuCard('mac-n-cheese', 'mac-ori', 'Makaroni keju creamy hangat cuma 10K.')
+      );
+      intro = 'Budget hemat tapi pengin keju lumer maksimal? Kombinasi 20K ini paling worth it:';
+    } else if (budget === 'sedang') {
+      raw.push(
+        buildMenuCard('okonomiyaki', 'okono-moza', 'Pancake Jepang tebal + lelehan mozzarella melimpah.'),
+        buildMenuCard('corndog', 'corn-full', 'Tarikan keju krispi yang wajib banget dicoba.')
+      );
+      intro = 'Buat pecinta Keju Lumer sejati, duet ini kombinasi tekstur krispi & lumer paling mantap:';
+    } else {
+      raw.push(
+        buildMenuCard('okonomiyaki', 'okono-moza', 'Menu sharing utama yang tebal & lumer.'),
+        buildMenuCard('mac-n-cheese', 'mac-moza', 'Double keju super creamy di mangkuk hangat.'),
+        buildMenuCard('corndog', 'corn-sosis', 'Krispi hangat isi sosis & mozzarella.')
+      );
+      intro = 'Pesta Keju Lumer buat rame-rame! Ketiga menu ini bikin semua kebagian tarikan kejunya:';
+    }
+    tip = 'Tips: minta saus dipisah kalau dibawa pulang biar kulit Corndog tetap renyah!';
+  } else if (mood === 'pedas') {
+    if (budget === 'hemat') {
+      raw.push(
+        buildMenuCard(
+          'topokki',
+          'topo-odeng',
+          'Kue beras kenyal + ekstra odeng dalam kuah gochujang pedas-manis pekat!'
+        )
+      );
+      intro = 'Lagi ngidam Pedas Korea yang hemat? Topokki Extra Odeng ini paling pas di lidah & kantong:';
+    } else if (budget === 'sedang') {
+      raw.push(
+        buildMenuCard(
+          'topokki',
+          'topo-moza',
+          'Pedas gurih gochujang Korea makin nikmat dengan lelehan mozzarella.'
+        ),
+        buildMenuCard(
+          'corndog',
+          'corn-sosis',
+          'Pasangan krispi dengan siraman Saus Pedas & taburan bubuk cabai.',
+          1,
+          'Sosis Moza • Saus Pedas'
+        )
+      );
+      intro = 'Mood Pedas Korea yang nampol & bikin puas! Ini rekomendasi paling laris dari dapur kami:';
+    } else {
+      raw.push(
+        buildMenuCard('topokki', 'topo-moza', 'Menu utama pedas Korea lengkap odeng & keju molor.'),
+        buildMenuCard('topokki', 'topo-odeng', 'Porsi ekstra biar kuah gochujang cukup buat semua.'),
+        buildMenuCard(
+          'corndog',
+          'corn-sosis',
+          'Krispi hangat dengan Saus Pedas + bubuk cabai buat sharing.',
+          1,
+          'Sosis Moza • Saus Pedas'
+        )
+      );
+      intro = 'Nongkrong tim Pedas Korea! Kombinasi kuah gochujang hangat & Corndog pedas ini anti gagal:';
+    }
+    tip = 'Di Rakit Nampan kamu bisa pilih Saus Pedas atau Extra Bubuk Cabai sesuai level pedasmu.';
+  } else if (mood === 'dimsum') {
+    if (budget === 'hemat') {
+      raw.push(
+        buildMenuCard(
+          'dimsum',
+          'dim-mix',
+          '4 pcs dimsum kukus hangat padat daging + Saus Dimsum & Chilli Oil wangi!'
+        )
+      );
+      intro = 'Lagi pengin yang hangat & lembut? Dimsum Mix 4 Pcs ini paling favorit di lapak:';
+    } else if (budget === 'sedang') {
+      raw.push(
+        buildMenuCard('dimsum', 'dim-mix', 'Campuran 4 varian favorit dalam satu klakat hangat.'),
+        buildMenuCard('dimsum', 'dim-kulit-tahu', 'Siomay ayam balut kulit tahu lembut & gurih.')
+      );
+      intro = 'Pecinta Dimsum & Kukus wajib coba 2 klakat hangat (total 8 pcs) ini:';
+    } else {
+      raw.push(
+        buildMenuCard('dimsum', 'dim-seafood', '4 pcs Siomay Seafood lembut dengan aroma laut segar.'),
+        buildMenuCard('dimsum', 'dim-nori', '4 pcs Siomay Ayam balut nori gurih.'),
+        buildMenuCard('dimsum', 'dim-hisikatsu', '4 pcs Hisikatsu padat daging buat sharing ramean.')
+      );
+      intro = 'Klakat dimsum komplit buat rame-rame (total 12 pcs beragam rasa) — hangat & mengenyangkan:';
+    }
+    tip = 'Cocolan favorit: padukan Saus Dimsum manis-gurih + Chilli Oil biar aromanya makin keluar!';
+  } else {
+    if (budget === 'hemat') {
+      raw.push(
+        buildMenuCard(
+          'takoyaki',
+          'tako-10',
+          'Signature Khantako! 10 bola hangat bisa mix isian Tako, Keju, Beef & Crabstick.'
+        )
+      );
+      intro = 'Signature Gurih Jepang paling aman & pasti enak — Takoyaki Isi 10 juara banget:';
+    } else if (budget === 'sedang') {
+      raw.push(
+        buildMenuCard('takoyaki', 'tako-10', 'Mix bebas isian + katsuobushi goyang di atasnya.'),
+        buildMenuCard('okonomiyaki', 'okono-ori', 'Pancake gurih panggang khas Osaka yang padat & wangi.')
+      );
+      intro = 'Duet klasik Gurih Jepang paling sering dipesan di Khantako! Pas banget buat puas atau berdua:';
+    } else {
+      raw.push(
+        buildMenuCard('takoyaki', 'tako-15', 'Porsi jumbo 15 bola buat sharing, bebas mix 4 isian!'),
+        buildMenuCard('okonomiyaki', 'okono-moza', 'Okonomiyaki tebal + mozzarella lumer buat tengah meja.')
+      );
+      intro = 'Paket Gurih Jepang buat nongkrong rame-rame! Porsi besar, wangi panggangan, dijamin kenyang:';
+    }
+    tip = 'Di Rakit Nampan kamu bisa atur isian tiap bola Takoyaki satu per satu (Tako/Keju/Beef/Crabstick).';
+  }
+
+  return {
+    cards: raw.filter((c): c is RecommendationCard => Boolean(c)),
+    intro,
+    tip,
+  };
+}
+
+const OFFICIAL_SCOPE_SUMMARY =
+  'Yang tersedia & layanan resmi KHANTAKO saat ini hanya:\n' +
+  '• 7 Menu Resmi (100% Halal, dimasak dadakan): Takoyaki, Okonomiyaki, Topokki, Corndog, Mac n Cheese, Bungeoppang, dan Dimsum.\n' +
+  '• Pemesanan Harian: Rakit Nampan → kirim format pre-order/delivery sekitar booth via WhatsApp ke 5 cabang Bandung (Gading Tutuka, Gading Junti Asri, Miko Mall, Podomoro, Festival Citylink) atau via GoFood.\n' +
+  '• Layanan Acara: Pesan Box Acara & Sewa Booth Live-Cooking (ultah, sekolah/OSIS, arisan, bazar).\n' +
+  '• Pembayaran: Langsung di kasir booth (Tunai / QRIS, harga asli lapak — tanpa checkout online & tanpa kode promo).';
+
+function detectMood(text: string): MoodOption | null {
+  const q = text.toLowerCase();
+  if (/(manis|coklat|cokelat|redbean|kacang merah|bungeo|kue ikan|dessert)/.test(q)) {
+    return 'manis';
+  }
+  if (/(dimsum|siomay|kukus|hisikatsu|hisitkau|kulit tahu|klakat|chilli oil)/.test(q)) {
+    return 'dimsum';
+  }
+  if (/(pedas|pedes|korea|topokki|toppoki|tteok|odeng|gochujang|cabai|cabe)/.test(q)) {
+    return 'pedas';
+  }
+  if (/(keju|moza|mozarella|mozzarella|lumer|creamy|mac\s*n|macaroni|makaroni|corndog|molor)/.test(q)) {
+    return 'lumer';
+  }
+  if (/(gurih|jepang|tako|takoyaki|okono|okonomiyaki|katsuobushi|osaka|asin)/.test(q)) {
+    return 'gurih';
+  }
+  return null;
+}
+
+function detectBudget(text: string): BudgetOption | null {
+  const q = text.toLowerCase();
+
+  // 1. Parse full rupiah figures first (e.g. "15000", "15.000", "Rp 35.000", "100000")
+  const fullRpMatch = q.match(/(?:rp\.?\s*)?(\d{1,3}(?:[.,]\d{3})+|\d{4,6})\b/);
+  if (fullRpMatch) {
+    const rawDigits = fullRpMatch[1].replace(/[.,]/g, '');
+    const thousands = Number(rawDigits) / 1000;
+    if (thousands > 0 && thousands <= 22) return 'hemat';
+    if (thousands > 22 && thousands <= 48) return 'sedang';
+    if (thousands > 48) return 'rame';
+  }
+
+  // 2. Parse compact thousands (e.g. "15k", "20rb", "35 ribu", "50k+")
+  const compactMatch = q.match(/(?:rp\.?\s*)?(\d{1,3})\s*(?:k|rb|ribu)\b/);
+  if (compactMatch) {
+    const thousands = Number(compactMatch[1]);
+    if (thousands > 0 && thousands <= 22) return 'hemat';
+    if (thousands > 22 && thousands <= 48) return 'sedang';
+    if (thousands > 48) return 'rame';
+  }
+
+  // 3. Parse bare budget numbers with explicit context (e.g. "budget 15", "punya 30", "modal 60")
+  const contextNumMatch = q.match(
+    /(?:budget|bajet|uang|duit|modal|sekitar|kisaran|cuma|punya|maks|max)\s*(\d{1,3})\b/
+  );
+  if (contextNumMatch) {
+    const thousands = Number(contextNumMatch[1]);
+    if (thousands >= 5 && thousands <= 22) return 'hemat';
+    if (thousands > 22 && thousands <= 48) return 'sedang';
+    if (thousands > 48) return 'rame';
+  }
+
+  // 4. Keyword fallbacks
+  if (/(hemat|murah|irit|sendiri|pelajar|tipis|<= ?20|≤ ?20|di bawah 20)/.test(q)) {
+    return 'hemat';
+  }
+  if (/(rame|ramai|bareng|geng|keluarga|party|rombongan|50\+|di atas 50)/.test(q)) {
+    return 'rame';
+  }
+  if (/(puas|sedang|berdua|2 orang|standar)/.test(q)) {
+    return 'sedang';
+  }
+
+  return null;
+}
+
+function findMentionedMenu(text: string): MenuItem | null {
+  const q = text.toLowerCase();
+  if (/(takoyaki|\btako\b)/.test(q)) return MENU_ITEMS.find((m) => m.id === 'takoyaki') ?? null;
+  if (/(okonomiyaki|okono)/.test(q)) return MENU_ITEMS.find((m) => m.id === 'okonomiyaki') ?? null;
+  if (/(topokki|toppoki|tteok|odeng)/.test(q)) return MENU_ITEMS.find((m) => m.id === 'topokki') ?? null;
+  if (/(corndog|corn dog)/.test(q)) return MENU_ITEMS.find((m) => m.id === 'corndog') ?? null;
+  if (/(mac\s*n\s*cheese|macaroni|makaroni|\bmac\b)/.test(q)) {
+    return MENU_ITEMS.find((m) => m.id === 'mac-n-cheese') ?? null;
+  }
+  if (/(bungeoppang|bungeo|kue ikan)/.test(q)) {
+    return MENU_ITEMS.find((m) => m.id === 'bungeoppang') ?? null;
+  }
+  if (/(dimsum|siomay|hisikatsu|hisitkau|kulit tahu)/.test(q)) {
+    return MENU_ITEMS.find((m) => m.id === 'dimsum') ?? null;
+  }
+  return null;
+}
+
+function createWelcomeMessage(): ChatMessage {
+  return {
+    id: 'welcome-0',
+    sender: 'bot',
+    text: 'Halo! Aku Asisten AI KHANTAKO. Lagi bingung mau jajan apa? Pilih mood rasa di bawah, atau ketik langsung pertanyaanmu (misal: "manis 15rb", "harga takoyaki", "tidak pedas untuk anak", atau "5 cabang")!',
+    chips: MOOD_CHIPS,
+  };
+}
 
 export const SmartPickModal: React.FC = () => {
-  const { isSmartPickOpen, setIsSmartPickOpen, addItem, showToast } = useCart();
-  const [budget, setBudget] = useState<BudgetOption>('sedang');
-  const [mood, setMood] = useState<MoodOption>('lumer');
+  const { isSmartPickOpen, setIsSmartPickOpen } = useCart();
+  const [messages, setMessages] = useState<ChatMessage[]>(() => [createWelcomeMessage()]);
+  const [inputText, setInputText] = useState('');
+  const [isTyping, setIsTyping] = useState(false);
+  const [activeMood, setActiveMood] = useState<MoodOption | null>(null);
+  const [activeBudget, setActiveBudget] = useState<BudgetOption | null>(null);
 
-  const recommendation = useMemo(() => {
-    const picks: { menuId: string; variantId: string; reason: string; note?: string }[] = [];
+  // Refs prevent stale closures inside setTimeout replies
+  const pendingMoodRef = useRef<MoodOption | null>(null);
+  const pendingBudgetRef = useRef<BudgetOption | null>(null);
+  const messagesEndRef = useRef<HTMLDivElement>(null);
+  const inputRef = useRef<HTMLInputElement>(null);
+  const replyTimerRef = useRef<number | null>(null);
 
-    if (mood === 'dimsum') {
-      if (budget === 'hemat') {
-        picks.push({
-          menuId: 'dimsum',
-          variantId: 'dim-mix',
-          reason: '4 pcs dimsum kukus hangat + Chilli Oil wangi!',
-          note: 'Saus Dimsum + Chilli Oil',
-        });
-      } else if (budget === 'sedang') {
-        picks.push({
-          menuId: 'dimsum',
-          variantId: 'dim-mix',
-          reason: 'Dimsum Mix 4 Pcs padat daging.',
-          note: 'Saus Dimsum + Chilli Oil',
-        });
-        picks.push({
-          menuId: 'takoyaki',
-          variantId: 'tako-6',
-          reason: 'Pasangan gurih hangat dari pan.',
-        });
-      } else {
-        picks.push({
-          menuId: 'dimsum',
-          variantId: 'dim-seafood',
-          reason: 'Varian Siomay Seafood premium 4 pcs.',
-          note: 'Saus Dimsum + Chilli Oil',
-        });
-        picks.push({
-          menuId: 'dimsum',
-          variantId: 'dim-kulit-tahu',
-          reason: 'Siomay Kulit Tahu lembut buat sharing.',
-          note: 'Saus Dimsum + Chilli Oil',
-        });
-        picks.push({
-          menuId: 'takoyaki',
-          variantId: 'tako-10',
-          reason: 'Biar makin komplit & kenyang bareng!',
-        });
+  const setMoodSync = (mood: MoodOption | null) => {
+    pendingMoodRef.current = mood;
+    setActiveMood(mood);
+  };
+
+  const setBudgetSync = (budget: BudgetOption | null) => {
+    pendingBudgetRef.current = budget;
+    setActiveBudget(budget);
+  };
+
+  useEffect(() => {
+    if (isSmartPickOpen) {
+      messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
+    }
+  }, [messages, isTyping, isSmartPickOpen]);
+
+  useEffect(() => {
+    if (!isSmartPickOpen) return;
+    if (window.innerWidth >= 640) {
+      window.setTimeout(() => inputRef.current?.focus(), 180);
+    }
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setIsSmartPickOpen(false);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [isSmartPickOpen, setIsSmartPickOpen]);
+
+  useEffect(() => {
+    return () => {
+      if (replyTimerRef.current !== null) {
+        window.clearTimeout(replyTimerRef.current);
       }
-    } else if (mood === 'bakar') {
-      if (budget === 'hemat') {
-        picks.push({
-          menuId: 'sosis-bakar',
-          variantId: 'sosis-jumbo',
-          reason: 'Sosis jumbo juicy aroma bakaran cuma 15K!',
-        });
-      } else if (budget === 'sedang') {
-        picks.push({
-          menuId: 'sosis-bakar',
-          variantId: 'sosis-jumbo',
-          reason: 'Wangi smoky, saus tomat + mayo + pedas.',
-        });
-        picks.push({
-          menuId: 'dimsum',
-          variantId: 'dim-mix',
-          reason: 'Pendamping kukus lembut + Chilli Oil.',
-          note: 'Saus Dimsum + Chilli Oil',
-        });
-      } else {
-        picks.push({
-          menuId: 'sosis-bakar',
-          variantId: 'sosis-jumbo',
-          reason: 'Sosis bakar jumbo favorit nongkrong.',
-        });
-        picks.push({
-          menuId: 'takoyaki',
-          variantId: 'tako-15',
-          reason: 'Porsi isi 15 paling puas buat rame-rame.',
-        });
-        picks.push({
-          menuId: 'mac-n-cheese',
-          variantId: 'mac-moza',
-          reason: 'Tambahan creamy keju lumer.',
-        });
-      }
-    } else if (mood === 'pedas') {
-      if (budget === 'hemat') {
-        picks.push({
-          menuId: 'topokki',
-          variantId: 'topo-odeng',
-          reason: 'Pedas gurih gochujang pas di kantong!',
-        });
-      } else if (budget === 'sedang') {
-        picks.push({
-          menuId: 'topokki',
-          variantId: 'topo-odeng',
-          reason: 'Kuah gochujang pekat + odeng lembut.',
-        });
-        picks.push({
-          menuId: 'dimsum',
-          variantId: 'dim-mix',
-          reason: 'Dimsum kukus cocol Extra Chilli Oil pedas!',
-          note: 'Extra Chilli Oil (+2K)',
-        });
-      } else {
-        picks.push({
-          menuId: 'topokki',
-          variantId: 'topo-moza',
-          reason: 'Wajib ada buat pecinta pedas Korea.',
-        });
-        picks.push({
-          menuId: 'dimsum',
-          variantId: 'dim-mix',
-          reason: 'Dimsum + Chilli Oil makin nampol.',
-          note: 'Extra Chilli Oil (+2K)',
-        });
-        picks.push({
-          menuId: 'corndog',
-          variantId: 'corn-sosis',
-          reason: 'Sosis + moza penyeimbang pedas.',
-        });
-      }
-    } else if (mood === 'lumer') {
-      if (budget === 'hemat') {
-        picks.push({
-          menuId: 'corndog',
-          variantId: 'corn-full',
-          reason: 'Full mozzarella cuma 10K!',
-        });
-        picks.push({
-          menuId: 'mac-n-cheese',
-          variantId: 'mac-ori',
-          reason: 'Creamy keju hangat cuma 10K.',
-        });
-      } else if (budget === 'sedang') {
-        picks.push({
-          menuId: 'okonomiyaki',
-          variantId: 'okono-moza',
-          reason: 'Tebal, gurih, topping moza melimpah.',
-        });
-        picks.push({
-          menuId: 'corndog',
-          variantId: 'corn-full',
-          reason: 'Tarikan keju wajib coba.',
-        });
-      } else {
-        picks.push({
-          menuId: 'okonomiyaki',
-          variantId: 'okono-moza',
-          reason: 'Menu sharing paling lumer.',
-        });
-        picks.push({
-          menuId: 'mac-n-cheese',
-          variantId: 'mac-moza',
-          reason: 'Double keju super creamy.',
-        });
-        picks.push({
-          menuId: 'corndog',
-          variantId: 'corn-sosis',
-          reason: 'Krispi hangat isi sosis + moza.',
-        });
-      }
-    } else if (mood === 'manis') {
-      picks.push({
-        menuId: 'bungeoppang',
-        variantId: 'bung-2pcs',
-        reason: '2 pcs kue ikan hangat manis renyah!',
-        note: 'Mix Coklat & Keju',
-      });
-      if (budget !== 'hemat') {
-        picks.push({
-          menuId: 'takoyaki',
-          variantId: 'tako-6',
-          reason: 'Biar ada penyeimbang gurihnya.',
-        });
-      }
-      if (budget === 'rame') {
-        picks.push({
-          menuId: 'dimsum',
-          variantId: 'dim-mix',
-          reason: 'Tambahan dimsum hangat buat sharing.',
-        });
-      }
-    } else {
-      // gurih
-      if (budget === 'hemat') {
-        picks.push({
-          menuId: 'takoyaki',
-          variantId: 'tako-10',
-          reason: 'Isi 10 paling pas & kenyang.',
-        });
-      } else if (budget === 'sedang') {
-        picks.push({
-          menuId: 'takoyaki',
-          variantId: 'tako-10',
-          reason: 'Signature Khantako!',
-        });
-        picks.push({
-          menuId: 'okonomiyaki',
-          variantId: 'okono-ori',
-          reason: 'Duet Jepang paling mantap.',
-        });
-      } else {
-        picks.push({
-          menuId: 'takoyaki',
-          variantId: 'tako-15',
-          reason: 'Isi 15 buat sharing bareng.',
-        });
-        picks.push({
-          menuId: 'okonomiyaki',
-          variantId: 'okono-moza',
-          reason: 'Gurih + lumer bikin nagih.',
-        });
-        picks.push({
-          menuId: 'sosis-bakar',
-          variantId: 'sosis-jumbo',
-          reason: 'Sosis bakar jumbo pelengkap nongkrong.',
-        });
-      }
+    };
+  }, []);
+
+  const navigateToSection = (sectionId: string) => {
+    setIsSmartPickOpen(false);
+    window.setTimeout(() => {
+      const el = document.getElementById(sectionId);
+      if (el) el.scrollIntoView({ behavior: 'smooth' });
+    }, 120);
+  };
+
+  const handleReset = () => {
+    if (replyTimerRef.current !== null) {
+      window.clearTimeout(replyTimerRef.current);
+    }
+    setIsTyping(false);
+    setMoodSync(null);
+    setBudgetSync(null);
+    setInputText('');
+    setMessages([createWelcomeMessage()]);
+  };
+
+  const makeMsgId = () => `bot-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
+
+  const enqueueBotReply = (userLabel: string, buildReply: () => ChatMessage) => {
+    if (isTyping) return;
+    if (replyTimerRef.current !== null) {
+      window.clearTimeout(replyTimerRef.current);
     }
 
-    return picks.map((p) => {
-      const menu = MENU_ITEMS.find((m) => m.id === p.menuId)!;
-      const variant = menu.variants.find((v) => v.id === p.variantId) ?? menu.variants[0];
-      return { menu, variant, reason: p.reason, note: p.note };
-    });
-  }, [budget, mood]);
+    const userMsg: ChatMessage = {
+      id: `user-${Date.now()}-${Math.random().toString(36).slice(2, 5)}`,
+      sender: 'user',
+      text: userLabel,
+    };
 
-  const totalPrice = recommendation.reduce((sum, r) => sum + r.variant.price, 0);
+    setMessages((prev) => [...prev, userMsg]);
+    setInputText('');
+    setIsTyping(true);
 
-  const addAllRecommendations = () => {
-    recommendation.forEach((r) => addItem(r.menu.id, r.variant.id, 1, r.note));
-    showToast('Semua rekomendasi masuk ke Nampan!');
-    setIsSmartPickOpen(false);
-    const el = document.getElementById('rakit-jajan');
-    if (el) el.scrollIntoView({ behavior: 'smooth' });
+    replyTimerRef.current = window.setTimeout(() => {
+      const botMsg = buildReply();
+      setMessages((prev) => [...prev, botMsg]);
+      setIsTyping(false);
+    }, 320);
+  };
+
+  const generateBotReply = (rawInput: string): ChatMessage => {
+    const q = rawInput.toLowerCase().trim();
+    const id = makeMsgId();
+
+    // 1. Explicit change budget request
+    if (/(ganti|ubah|tukar|beda|lain)\s*(budget|bajet|harga|kisaran)/.test(q)) {
+      setBudgetSync(null);
+      const currentMood = pendingMoodRef.current;
+      return {
+        id,
+        sender: 'bot',
+        text: currentMood
+          ? `Oke, kita ganti budget untuk tim ${MOOD_LABELS[currentMood]}! Mau pakai kisaran budget berapa sekarang?`
+          : 'Siap! Kira-kira budget jajanmu di kisaran berapa nih?',
+        chips: [
+          ...BUDGET_CHIPS,
+          { label: 'Ganti Mood Rasa', action: 'change-mood', value: 'change-mood' },
+        ],
+      };
+    }
+
+    // 2. Explicit reset / change mood / "bingung pilih mana" request
+    if (
+      /(ganti mood|mood lain|pilih mood|menu lain|ulang|reset|mulai lagi|cari mood|bingung|pilih mana|pilihin|pilihkan|mau jajan apa|beli apa ya)/.test(
+        q
+      ) &&
+      !detectMood(q) &&
+      !detectBudget(q)
+    ) {
+      setMoodSync(null);
+      setBudgetSync(null);
+      return {
+        id,
+        sender: 'bot',
+        text: 'Tenang, biar aku bantu pilihkan! Dari 7 menu resmi KHANTAKO, kamu lagi pengin mood rasa yang seperti apa nih?',
+        chips: MOOD_CHIPS,
+      };
+    }
+
+    // 3. Thanks / acknowledgement
+    if (/^(makasih|terima kasih|trims|thanks|thx|tq|oke|ok|siap|sip|mantap|noted|keren)[!.,?\s]*$/.test(q)) {
+      return {
+        id,
+        sender: 'bot',
+        text: 'Sama-sama! Kalau sudah ketemu menu incaranmu, langsung racik isian & sausnya di Rakit Nampan ya. Kalau masih mau tanya-tanya, aku siap bantu!',
+        chips: [
+          { label: 'Buka Rakit Nampan', action: 'navigate', value: 'rakit-jajan', accent: 'gold' },
+          { label: 'Ganti Mood Rasa', action: 'change-mood', value: 'change-mood' },
+        ],
+      };
+    }
+
+    // 4. Pure greeting
+    if (/^(halo|hai|hi|hello|hey|p|permisi|assalamualaikum|selamat pagi|selamat siang|selamat sore|selamat malam)[!.,?\s]*$/.test(q)) {
+      return {
+        id,
+        sender: 'bot',
+        text: 'Halo! Selamat datang di KHANTAKO AI. Mau aku pilihkan jajan sesuai mood & budget, atau mau cek daftar menu, best seller, alergi, dan 5 cabang Bandung?',
+        chips: MOOD_CHIPS,
+      };
+    }
+
+    // 5. Unavailable menus & out-of-scope service checks (clear scope boundary)
+    if (
+      /(minuman|minum|es teh|kopi|coffee|boba|matcha|thai tea|jus|juice|air mineral|aqua|soda|latte|milkshake|es jeruk)/.test(
+        q
+      )
+    ) {
+      return {
+        id,
+        sender: 'bot',
+        text: `Maaf, saat ini KHANTAKO belum menyediakan menu minuman.\n\n${OFFICIAL_SCOPE_SUMMARY}\n\nMau aku pilihkan dari 7 menu makanan resmi kami?`,
+        chips: [
+          ...MOOD_CHIPS.slice(0, 3),
+          { label: 'Daftar 7 Menu', action: 'send', value: 'Menu apa aja yang ada?', accent: 'gold' },
+        ],
+      };
+    }
+
+    if (
+      /(luar kota|luar bandung|jakarta|surabaya|bekasi|depok|bogor|tangerang|jogja|semarang|bali|jne|jnt|j&t|sicepat|anteraja|ekspedisi|kirim paket|shopee|tokopedia|lazada|frozen|beku)/.test(
+        q
+      )
+    ) {
+      return {
+        id,
+        sender: 'bot',
+        text: `Maaf, KHANTAKO belum melayani pengiriman luar kota/ekspedisi maupun produk frozen karena semua menu dimasak segar dadakan.\n\n${OFFICIAL_SCOPE_SUMMARY}`,
+        chips: [
+          { label: 'Lihat 5 Cabang Bandung', action: 'navigate', value: 'lokasi', accent: 'gold' },
+          { label: 'Atur Paket Acara', action: 'navigate', value: 'paket-acara' },
+        ],
+      };
+    }
+
+    if (
+      /(kode promo|voucher|kupon|cashback|paylater|kartu kredit|credit card|cicilan|checkout online|bayar di web|franchise|waralaba|kemitraan|loker|lowongan)/.test(
+        q
+      )
+    ) {
+      return {
+        id,
+        sender: 'bot',
+        text: `Maaf, layanan tersebut tidak tersedia di website ini.\n\n${OFFICIAL_SCOPE_SUMMARY}\n\nKalau cari harga lebih hemat, kamu bisa cek 4 Paket Bundling resmi kami!`,
+        chips: [
+          { label: 'Lihat 4 Paket Bundling', action: 'navigate', value: 'paket', accent: 'gold' },
+          { label: 'Lihat Alur Pesan', action: 'navigate', value: 'alur-pesan' },
+        ],
+      };
+    }
+
+    if (
+      /(nasi goreng|nasi uduk|nasi|mie ayam|mie goreng|indomie|bakso|seblak|ayam geprek|ayam goreng|geprek|sate|burger|pizza|sushi|ramen|udon|kebab|cilok|cireng|batagor|martabak|donat|croffle|es krim|ice cream|steak|pasta|spaghetti|kentang goreng|french fries|rotibakar|roti bakar|pempek|soto|rendang|warteg)/.test(
+        q
+      ) &&
+      !findMentionedMenu(q)
+    ) {
+      return {
+        id,
+        sender: 'bot',
+        text: `Maaf, menu tersebut tidak tersedia di KHANTAKO.\n\n${OFFICIAL_SCOPE_SUMMARY}\n\nMau aku rekomendasikan menu KHANTAKO yang paling cocok sama seleramu?`,
+        chips: [
+          ...MOOD_CHIPS.slice(0, 3),
+          { label: 'Daftar 7 Menu', action: 'send', value: 'Menu apa aja yang ada?', accent: 'gold' },
+        ],
+      };
+    }
+
+    if (
+      /(cuaca|prakiraan|politik|presiden|pemilu|berita|persib|sepak bola|film|drakor|lagu|musik|konser|game|mobile legends|valorant|matematika|rumus|coding|koding|python|javascript|html|css|saham|crypto|kripto|jodoh|pacar|mantan|curhat|galau|gosip|resep bikin|cara bikin sendiri|cara buat sendiri|bikin puisi|cerpen|terjemahkan|translate)/.test(
+        q
+      )
+    ) {
+      return {
+        id,
+        sender: 'bot',
+        text: `Maaf, pertanyaan tersebut di luar cakupan layanan KHANTAKO AI. Aku khusus membantu informasi & rekomendasi seputar KHANTAKO saja ya!\n\n${OFFICIAL_SCOPE_SUMMARY}\n\nAda yang bisa aku bantu dari menu atau layanan KHANTAKO di atas?`,
+        chips: [
+          { label: 'Pilih Mood Rasa', action: 'change-mood', value: 'change-mood', accent: 'gold' },
+          { label: 'Daftar 7 Menu', action: 'send', value: 'Menu apa aja yang ada?' },
+          { label: 'Lihat 5 Cabang', action: 'navigate', value: 'lokasi' },
+          { label: 'Atur Paket Acara', action: 'navigate', value: 'paket-acara' },
+        ],
+      };
+    }
+
+    // 6. Full menu list query
+    if (/(daftar menu|semua menu|menu apa|ada menu|jual apa|ada apa aja|pilihan menu|list menu|menu khantako)/.test(q)) {
+      const list = MENU_ITEMS.map((m) => {
+        const minPrice = Math.min(...m.variants.map((v) => v.price));
+        return `• ${m.name} (${m.origin}) — mulai ${formatRupiah(minPrice)}`;
+      }).join('\n');
+      return {
+        id,
+        sender: 'bot',
+        text: `KHANTAKO punya 7 menu resmi (total 19 varian):\n${list}\n\nMau aku pilihkan sesuai mood rasamu sekarang?`,
+        chips: [
+          { label: 'Buka Rakit Nampan', action: 'navigate', value: 'rakit-jajan', accent: 'gold' },
+          ...MOOD_CHIPS.slice(0, 4),
+        ],
+      };
+    }
+
+    // 7. Best seller / favorite query (when no specific mood or budget given)
+    const foundMood = detectMood(q);
+    const foundBudget = detectBudget(q);
+
+    if (
+      /(best seller|bestseller|terlaris|paling laris|favorit|recommended|rekomendasi|paling enak|enak apa|andalan|signature)/.test(q) &&
+      !foundMood &&
+      !foundBudget
+    ) {
+      const cards = [
+        buildMenuCard('takoyaki', 'tako-10', 'Signature paling laris! Bisa mix isian Tako, Keju, Beef & Crabstick.'),
+        buildMenuCard('okonomiyaki', 'okono-moza', 'Pancake Jepang tebal + lelehan mozzarella melimpah.'),
+        buildMenuCard('dimsum', 'dim-mix', '4 pcs dimsum kukus hangat + Saus Dimsum & Chilli Oil wangi.'),
+      ].filter((c): c is RecommendationCard => Boolean(c));
+      return {
+        id,
+        sender: 'bot',
+        text: 'Ini 3 menu Best Seller yang paling sering dipesan pelanggan di 5 cabang KHANTAKO:',
+        recommendations: cards,
+        totalPrice: cards.reduce((s, c) => s + c.variant.price * c.qty, 0),
+        tip: 'Mau rekomendasi yang disesuaikan sama budgetmu? Pilih mood rasa atau ketik budgetnya aja!',
+        chips: [
+          { label: 'Buka Rakit Nampan', action: 'navigate', value: 'rakit-jajan', accent: 'gold' },
+          { label: 'Lihat Paket Bundling', action: 'navigate', value: 'paket' },
+          { label: 'Pilih Mood & Budget', action: 'change-mood', value: 'change-mood' },
+        ],
+      };
+    }
+
+    // 8. Kid-friendly / non-spicy query
+    if (/(anak|bocil|tidak pedas|ga pedas|gak pedas|tanpa pedas|0% pedas|nggak pedas|ngga pedas)/.test(q)) {
+      const cards = [
+        buildMenuCard('bungeoppang', 'bung-2pcs', 'Manis hangat isi Coklat/Keju, 0% pedas & pasti disukai anak!', 1, '2 Pcs • Coklat & Keju'),
+        buildMenuCard('mac-n-cheese', 'mac-ori', 'Makaroni keju creamy lembut tanpa cabai.'),
+        buildMenuCard('takoyaki', 'tako-6', 'Pilih isian Keju/Beef dengan Saus Tomat + Mayo (tanpa saus pedas).'),
+      ].filter((c): c is RecommendationCard => Boolean(c));
+      return {
+        id,
+        sender: 'bot',
+        text: 'Tenang, ini 3 menu KHANTAKO yang 100% ramah anak & tidak pedas sama sekali:',
+        recommendations: cards,
+        totalPrice: cards.reduce((s, c) => s + c.variant.price * c.qty, 0),
+        tip: 'Di Rakit Nampan tinggal pilih Saus Tomat & Mayonnaise (skip Saus Pedas).',
+        chips: [
+          { label: 'Racik di Rakit Nampan', action: 'navigate', value: 'rakit-jajan', accent: 'gold' },
+          { label: 'Ganti Mood Rasa', action: 'change-mood', value: 'change-mood' },
+        ],
+      };
+    }
+
+    // 9. Specific menu detail / price lookup (e.g. "harga takoyaki", "dimsum ada varian apa", "bungeoppang isi apa")
+    const mentionedMenu = findMentionedMenu(q);
+    const isMoodChipPhrase = q.startsWith('lagi pengin ');
+    const isAskingMenuDetail =
+      mentionedMenu &&
+      !foundBudget &&
+      !isMoodChipPhrase &&
+      (/(harga|berapa|varian|isi|isian|rasa|apa aja|detail|info|deskripsi|porsi|pcs|ada apa)/.test(q) ||
+        q.split(/\s+/).length <= 3);
+
+    if (isAskingMenuDetail && mentionedMenu) {
+      const variantLines = mentionedMenu.variants
+        .map((v) => `• ${v.label} — ${formatRupiah(v.price)}${v.tag ? ` (${v.tag})` : ''}`)
+        .join('\n');
+      const card: RecommendationCard = {
+        menu: mentionedMenu,
+        variant: mentionedMenu.variants[0],
+        qty: 1,
+        customLabel: `${mentionedMenu.variants.length} varian • mulai ${formatRupiah(
+          Math.min(...mentionedMenu.variants.map((v) => v.price))
+        )}`,
+        reason: mentionedMenu.tastingNote,
+      };
+      return {
+        id,
+        sender: 'bot',
+        text: `Info ${mentionedMenu.name} (${mentionedMenu.origin}):\n${variantLines}\n\n• Isian: ${mentionedMenu.filling}\n• Saus: ${mentionedMenu.sauce}\n• Estimasi masak dadakan: ±${mentionedMenu.prepMinutes} menit.`,
+        recommendations: [card],
+        tip: 'Mau racik isian & sausnya? Klik Buka Rakit Nampan di bawah!',
+        chips: [
+          { label: 'Buka Rakit Nampan', action: 'navigate', value: 'rakit-jajan', accent: 'gold' },
+          { label: 'Rekomendasi Sesuai Budget', action: 'change-budget', value: 'change-budget' },
+          { label: 'Lihat Daftar Menu', action: 'send', value: 'Menu apa aja yang ada?' },
+        ],
+      };
+    }
+
+    // 10. Bundling / package query
+    if (/(paket|bundling|promo|diskon|hemat banget|combo)/.test(q) && !foundMood) {
+      const summary = COMBO_PACKAGES.map(
+        (p) =>
+          `• ${p.name} — ${formatRupiah(p.price)} (hemat ${formatRupiah(p.originalPrice - p.price)})`
+      ).join('\n');
+      return {
+        id,
+        sender: 'bot',
+        text: `Ada 4 Paket Bundling KHANTAKO yang lebih hemat sampai Rp 11.000:\n${summary}`,
+        chips: [
+          { label: 'Lihat 4 Paket Bundling', action: 'navigate', value: 'paket', accent: 'gold' },
+          ...MOOD_CHIPS.slice(0, 3),
+        ],
+      };
+    }
+
+    // 11. Allergen query
+    if (/(alergi|seafood|telur|gluten|susu|pantangan|ikan|udang|gurita)/.test(q)) {
+      return {
+        id,
+        sender: 'bot',
+        text: 'Info Alergen KHANTAKO:\n• Mengandung telur & terigu: Takoyaki, Okonomiyaki, Corndog, Bungeoppang.\n• Mengandung seafood: isian Tako, Crabstick, Siomay Seafood, & taburan Katsuobushi (ikan).\n\nKalau alergi seafood, aman pilih Takoyaki full Keju/Beef tanpa katsuobushi, Mac n Cheese, Corndog, Bungeoppang, atau Dimsum Ayam—jangan lupa tulis info alergi di catatan pesanan ya!',
+        chips: [
+          { label: 'Buka Rakit Nampan', action: 'navigate', value: 'rakit-jajan', accent: 'gold' },
+          ...MOOD_CHIPS.slice(0, 3),
+        ],
+      };
+    }
+
+    // 12. Halal query
+    if (/(halal|haram|babi|pork|mirin|sake|alkohol|bahan)/.test(q)) {
+      return {
+        id,
+        sender: 'bot',
+        text: '100% Halal! Semua bahan & saus di 7 menu KHANTAKO (Takoyaki, Okonomiyaki, Topokki, Corndog, Mac n Cheese, Bungeoppang, Dimsum) menggunakan bahan halal, tanpa mirin/alkohol, dan dimasak segar setiap pesanan.',
+        chips: [
+          { label: 'Buka Buku Panduan 3D', action: 'navigate', value: 'craving', accent: 'gold' },
+          ...MOOD_CHIPS.slice(0, 3),
+        ],
+      };
+    }
+
+    // 13. Sauces & toppings query
+    if (/(saus|saos|topping|toping|katsuobushi|mayo|chilli oil|gochujang|dipisah)/.test(q) && !foundBudget) {
+      return {
+        id,
+        sender: 'bot',
+        text: 'Pilihan Saus & Topping KHANTAKO:\n• Gurih Jepang & Corndog: Saus Tomat, Mayonnaise, Saus Pedas + Katsuobushi (bisa request Tidak Pedas atau Saus Dipisah).\n• Topokki: Kuah Gochujang Korea pedas-manis pekat.\n• Dimsum: Saus Dimsum + opsi Extra Chilli Oil (+2K).\n• Bungeoppang: Tanpa saus — langsung nikmat hangat dengan isian Coklat, Keju, atau Redbean!',
+        chips: [
+          { label: 'Buka Buku Panduan 3D', action: 'navigate', value: 'craving', accent: 'gold' },
+          { label: 'Buka Rakit Nampan', action: 'navigate', value: 'rakit-jajan' },
+        ],
+      };
+    }
+
+    // 14. Shelf-life / reheating query
+    if (/(tahan|basi|hangat|panas|panasin|air fryer|microwave|lembek|dingin|bawa pulang|awet)/.test(q)) {
+      return {
+        id,
+        sender: 'bot',
+        text: 'Paling nikmat disantap dalam 30–45 menit selagi hangat. Tips bawa pulang:\n• Minta saus dipisah biar kulit tetap renyah.\n• Untuk menghangatkan ulang di rumah, pakai air fryer atau teflon api kecil 2–3 menit tanpa minyak (hindari microwave terlalu lama untuk Corndog & Bungeoppang agar tidak lembek).',
+        chips: [
+          { label: 'Lihat Panduan Rasa 3D', action: 'navigate', value: 'craving', accent: 'gold' },
+          { label: 'Pilih Mood Rasa', action: 'change-mood', value: 'change-mood' },
+        ],
+      };
+    }
+
+    // 15. How to order / Delivery / GoFood / Payment / Cancel / Busy hours
+    if (/(cara pesan|cara order|gimana pesan|pesan gimana|delivery|antar|gofood|go food|grabfood|grab food|ojol|pre.?order|pesan online)/.test(q)) {
+      return {
+        id,
+        sender: 'bot',
+        text: 'Cara Pesan di KHANTAKO super simpel:\n1. Racik menu, isian & saus di bagian Rakit Nampan.\n2. Pilih 1 dari 5 cabang terdekat & pilih Ambil Sendiri atau Delivery sekitar booth.\n3. Klik kirim ke WhatsApp — format pesanan + kode #KTK langsung rapi otomatis.\n4. Bayar langsung Tunai atau QRIS di kasir booth (harga asli lapak, tanpa mark-up ojol!). Cabang Miko Mall juga tersedia di GoFood.',
+        chips: [
+          { label: 'Lihat Alur Pesan', action: 'navigate', value: 'alur-pesan', accent: 'gold' },
+          { label: 'Buka Rakit Nampan', action: 'navigate', value: 'rakit-jajan' },
+        ],
+      };
+    }
+
+    if (/(bayar|pembayaran|qris|tunai|cash|transfer|batal|cancel|ubah pesanan|jam ramai|antre|antri|stok|habis)/.test(q)) {
+      return {
+        id,
+        sender: 'bot',
+        text: 'Info Praktis Booth KHANTAKO:\n• Pembayaran: Tunai & QRIS langsung di kasir booth (website ini tanpa checkout online & tanpa biaya tambahan).\n• Ubah/Batal: Masih bisa selama adonan belum mulai dimasak di pan.\n• Jam Ramai: Sekitar 16.00–20.30 WIB & akhir pekan — disarankan konfirmasi lebih awal kalau pesan banyak.',
+        chips: [
+          { label: 'Lihat Alur Pesan', action: 'navigate', value: 'alur-pesan', accent: 'gold' },
+          { label: 'Pilih Mood Rasa', action: 'change-mood', value: 'change-mood' },
+        ],
+      };
+    }
+
+    // 16. Prep time & event lead time
+    if (/(berapa lama|lama masak|menit|tunggu|h-berapa|h berapa|h-1|h-7|booking|minimal pesan)/.test(q)) {
+      return {
+        id,
+        sender: 'bot',
+        text: 'Estimasi Waktu KHANTAKO:\n• Jajan harian: 6–10 menit per porsi karena semua dimasak dadakan (made to order).\n• Pesan Box Acara (>20 porsi): idealnya konfirmasi minimal H-1.\n• Sewa Booth Live-Cooking: disarankan booking H-7 sampai H-3 agar jadwal kru & perlengkapan aman.',
+        chips: [
+          { label: 'Atur Paket Acara', action: 'navigate', value: 'paket-acara', accent: 'gold' },
+          { label: 'Buka Rakit Nampan', action: 'navigate', value: 'rakit-jajan' },
+        ],
+      };
+    }
+
+    // 17. Branch / location / hours query
+    if (/(cabang|lokasi|alamat|dimana|di mana|buka|tutup|jam|maps|bandung|miko|gading|podomoro|citylink|junti|terdekat)/.test(q)) {
+      const branchList = KHANTAKO_BRANCHES.map((b) => `• ${b.name} (${b.hours})`).join('\n');
+      return {
+        id,
+        sender: 'bot',
+        text: `KHANTAKO punya 5 outlet resmi di Bandung:\n${branchList}\n\nKamu bisa langsung lihat rute Google Maps & chat WA tiap cabang di bagian Lokasi.`,
+        chips: [
+          { label: 'Lihat Peta 5 Cabang', action: 'navigate', value: 'lokasi', accent: 'gold' },
+          { label: 'Pilih Mood Rasa', action: 'change-mood', value: 'change-mood' },
+        ],
+      };
+    }
+
+    // 18. Event / Booth rental query
+    if (/(event|acara|ultah|ulang tahun|osis|sekolah|arisan|bazar|sewa booth|catering|katering|nikahan|kampus)/.test(q)) {
+      return {
+        id,
+        sender: 'bot',
+        text: 'Bisa banget! KHANTAKO melayani:\n• Pesan Box Acara — bebas pilih menu dari 7 menu resmi sesuai jumlah tamu.\n• Sewa Booth Live-Cooking — masak langsung di lokasi acara (1 hari hingga beberapa hari) untuk ultah, sekolah/OSIS, arisan, atau bazar!',
+        chips: [
+          { label: 'Atur Paket Acara', action: 'navigate', value: 'paket-acara', accent: 'gold' },
+          { label: 'Pilih Mood Rasa', action: 'change-mood', value: 'change-mood' },
+        ],
+      };
+    }
+
+    // 19. Mood & Budget Recommendation Engine (using synchronous refs!)
+    const resolvedMood = foundMood ?? pendingMoodRef.current;
+    const resolvedBudget = foundBudget ?? pendingBudgetRef.current;
+
+    if (foundMood && !resolvedBudget) {
+      setMoodSync(foundMood);
+      return {
+        id,
+        sender: 'bot',
+        text: `Sip, tim ${MOOD_LABELS[foundMood]}! Kira-kira budget jajanmu di kisaran berapa nih biar aku pilihkan kombinasi paling pas?`,
+        chips: BUDGET_CHIPS,
+      };
+    }
+
+    if (foundBudget && !resolvedMood) {
+      setBudgetSync(foundBudget);
+      return {
+        id,
+        sender: 'bot',
+        text: `Oke, budget ${BUDGET_LABELS[foundBudget]} ya! Biar makin pas di lidah, kamu lagi pengin rasa apa?`,
+        chips: MOOD_CHIPS,
+      };
+    }
+
+    if (resolvedMood && resolvedBudget) {
+      setMoodSync(resolvedMood);
+      setBudgetSync(resolvedBudget);
+      const { cards, intro, tip } = getRecommendationsFor(resolvedMood, resolvedBudget);
+      const totalPrice = cards.reduce((sum, c) => sum + c.variant.price * c.qty, 0);
+
+      return {
+        id,
+        sender: 'bot',
+        text: intro,
+        recommendations: cards,
+        totalPrice,
+        tip,
+        chips: [
+          { label: 'Buka Rakit Nampan', action: 'navigate', value: 'rakit-jajan', accent: 'gold' },
+          { label: 'Ganti Budget', action: 'change-budget', value: 'change-budget' },
+          { label: 'Ganti Mood Rasa', action: 'change-mood', value: 'change-mood' },
+        ],
+      };
+    }
+
+    // 20. Out-of-Topic (OOT) Fallback with explicit KHANTAKO scope
+    return {
+      id,
+      sender: 'bot',
+      text: `Maaf, pertanyaan tersebut di luar cakupan layanan KHANTAKO AI. Aku khusus membantu informasi & rekomendasi seputar KHANTAKO saja ya!\n\n${OFFICIAL_SCOPE_SUMMARY}\n\nMau pilih mood rasa atau cek menu & cabang kami?`,
+      chips: [
+        { label: 'Pilih Mood Rasa', action: 'change-mood', value: 'change-mood', accent: 'gold' },
+        { label: 'Daftar 7 Menu', action: 'send', value: 'Menu apa aja yang ada?' },
+        { label: 'Lihat 5 Cabang', action: 'navigate', value: 'lokasi' },
+        { label: 'Atur Paket Acara', action: 'navigate', value: 'paket-acara' },
+      ],
+    };
+  };
+
+  const handleSendText = (rawText: string) => {
+    const clean = rawText.trim();
+    if (!clean || isTyping) return;
+    enqueueBotReply(clean, () => generateBotReply(clean));
+  };
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    handleSendText(inputText);
+  };
+
+  const handleChipClick = (chip: QuickChip) => {
+    if (chip.action === 'navigate') {
+      navigateToSection(chip.value);
+      return;
+    }
+
+    if (isTyping) return;
+
+    if (chip.action === 'change-budget') {
+      setBudgetSync(null);
+      const currentMood = pendingMoodRef.current;
+      enqueueBotReply('Ganti Budget', () => ({
+        id: makeMsgId(),
+        sender: 'bot',
+        text: currentMood
+          ? `Oke, masih tim ${MOOD_LABELS[currentMood]} ya! Mau pilih kisaran budget berapa sekarang?`
+          : 'Boleh! Kira-kira budget jajanmu di kisaran berapa sekarang?',
+        chips: [
+          ...BUDGET_CHIPS,
+          { label: 'Ganti Mood Rasa', action: 'change-mood', value: 'change-mood' },
+        ],
+      }));
+      return;
+    }
+
+    if (chip.action === 'change-mood') {
+      setMoodSync(null);
+      setBudgetSync(null);
+      enqueueBotReply('Ganti Mood Rasa', () => ({
+        id: makeMsgId(),
+        sender: 'bot',
+        text: 'Siap, kita pilih ulang dari awal ya! Lagi pengin rasa yang seperti apa nih?',
+        chips: MOOD_CHIPS,
+      }));
+      return;
+    }
+
+    handleSendText(chip.value);
   };
 
   return (
     <AnimatePresence>
       {isSmartPickOpen && (
-        <div className="fixed inset-0 z-[90] flex items-center justify-center p-4">
+        <div className="fixed inset-0 z-[90] flex items-end justify-center p-2 sm:items-center sm:p-4">
           <motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
@@ -256,138 +979,237 @@ export const SmartPickModal: React.FC = () => {
           />
 
           <motion.div
-            initial={{ opacity: 0, scale: 0.94, y: 20 }}
+            initial={{ opacity: 0, scale: 0.95, y: 24 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
-            exit={{ opacity: 0, scale: 0.94, y: 20 }}
-            className="relative z-10 max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-3xl bg-[#161412] p-6 text-[#FFFDF9] shadow-2xl ring-1 ring-[#EAA221]/30"
+            exit={{ opacity: 0, scale: 0.95, y: 20 }}
+            transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
+            className="relative z-10 flex h-[86svh] max-h-[670px] w-full max-w-lg flex-col overflow-hidden rounded-[26px] border border-[#EAA221]/35 bg-[#161412] text-[#FFFDF9] shadow-[0_28px_80px_rgba(0,0,0,0.65)] sm:h-[640px] sm:rounded-3xl"
           >
-            <div className="flex items-start justify-between">
-              <div>
-                <span className="inline-flex items-center gap-1.5 rounded-full bg-[#EAA221]/15 px-3 py-1 text-[10px] font-bold tracking-widest text-[#F7BE38] uppercase">
-                  <Sparkles className="h-3.5 w-3.5" />
-                  SMART CRAVING FINDER
-                </span>
-                <h3 className="font-display mt-2 text-3xl tracking-wide text-[#FFFDF9]">
-                  BINGUNG MAU JAJAN APA?
-                </h3>
-                <p className="mt-1 text-xs text-[#E9DEC9]/70">
-                  Pilih budget &amp; mood rasamu, biar Khantako pilihkan kombinasi paling pas!
-                </p>
-              </div>
-              <button
-                type="button"
-                onClick={() => setIsSmartPickOpen(false)}
-                aria-label="Tutup"
-                className="flex h-9 w-9 items-center justify-center rounded-full bg-white/10 text-white hover:bg-[#EAA221] hover:text-[#161412]"
-              >
-                <X className="h-4 w-4" />
-              </button>
-            </div>
-
-            {/* Step 1: Budget */}
-            <div className="mt-5">
-              <p className="text-[11px] font-bold tracking-widest text-[#E9DEC9]/60 uppercase">
-                1. Budget Jajan
-              </p>
-              <div className="mt-2 grid grid-cols-3 gap-2">
-                {[
-                  { id: 'hemat' as const, label: 'Hemat', sub: '≤ 20K' },
-                  { id: 'sedang' as const, label: 'Puas', sub: '25K – 45K' },
-                  { id: 'rame' as const, label: 'Rame-Rame', sub: '50K+' },
-                ].map((opt) => (
-                  <button
-                    key={opt.id}
-                    type="button"
-                    onClick={() => setBudget(opt.id)}
-                    className={`rounded-2xl border p-3 text-left transition ${
-                      budget === opt.id
-                        ? 'border-[#EAA221] bg-[#EAA221] text-[#161412]'
-                        : 'border-white/10 bg-white/5 text-[#E9DEC9] hover:border-[#EAA221]/50'
-                    }`}
-                  >
-                    <p className="text-xs font-extrabold">{opt.label}</p>
-                    <p className="font-mono-receipt text-[11px] opacity-80">{opt.sub}</p>
-                  </button>
-                ))}
-              </div>
-            </div>
-
-            {/* Step 2: Mood (All 8 Khantako Menus Covered including Dimsum & Sosis Bakar!) */}
-            <div className="mt-4">
-              <p className="text-[11px] font-bold tracking-widest text-[#E9DEC9]/60 uppercase">
-                2. Lagi Pengin Rasa Apa?
-              </p>
-              <div className="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-3">
-                {[
-                  { id: 'lumer' as const, label: 'Keju Lumer' },
-                  { id: 'gurih' as const, label: 'Gurih Jepang' },
-                  { id: 'pedas' as const, label: 'Pedas Korea' },
-                  { id: 'dimsum' as const, label: 'Dimsum & Kukus' },
-                  { id: 'bakar' as const, label: 'Bakar & Smoky' },
-                  { id: 'manis' as const, label: 'Manis Hangat' },
-                ].map((opt) => (
-                  <button
-                    key={opt.id}
-                    type="button"
-                    onClick={() => setMood(opt.id)}
-                    className={`rounded-xl border px-3 py-2.5 text-xs font-bold transition ${
-                      mood === opt.id
-                        ? 'border-[#C92A2A] bg-[#C92A2A] text-white'
-                        : 'border-white/10 bg-white/5 text-[#E9DEC9] hover:border-white/30'
-                    }`}
-                  >
-                    {opt.label}
-                  </button>
-                ))}
-              </div>
-            </div>
-
-            {/* Result Cards */}
-            <div className="mt-5 rounded-2xl bg-white/[0.04] p-4 ring-1 ring-white/10">
-              <div className="mb-3 flex items-center justify-between">
-                <span className="flex items-center gap-1.5 text-xs font-bold text-[#F7BE38]">
-                  <Flame className="h-4 w-4" />
-                  REKOMENDASI UNTUKMU
-                </span>
-                <span className="font-mono-receipt text-sm font-extrabold text-white">
-                  Total {formatRupiah(totalPrice)}
-                </span>
-              </div>
-
-              <div className="space-y-2.5">
-                {recommendation.map((rec) => (
-                  <div
-                    key={`${rec.menu.id}-${rec.variant.id}`}
-                    className="flex items-center gap-3 rounded-xl bg-white/5 p-2.5"
-                  >
-                    <img
-                      src={rec.menu.image}
-                      alt={rec.menu.name}
-                      className="h-12 w-12 shrink-0 rounded-full border border-[#EAA221]/50 object-cover"
-                    />
-                    <div className="min-w-0 flex-1">
-                      <p className="text-xs font-extrabold text-white">
-                        {rec.menu.name}{' '}
-                        <span className="text-[#F7BE38]">({rec.variant.label})</span>
-                      </p>
-                      <p className="text-[11px] text-[#E9DEC9]/70">{rec.reason}</p>
-                    </div>
-                    <span className="font-mono-receipt text-xs font-bold text-[#F7BE38]">
-                      {formatRupiah(rec.variant.price)}
+            {/* CHATBOT HEADER */}
+            <div className="flex shrink-0 items-center justify-between gap-3 border-b border-white/10 bg-gradient-to-r from-[#241612] via-[#1C1412] to-[#161412] px-4 py-3.5 sm:px-5">
+              <div className="flex min-w-0 items-center gap-3">
+                <div className="relative flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl border border-[#EAA221]/50 bg-gradient-to-br from-[#C92A2A] to-[#EAA221] text-white shadow-lg">
+                  <Bot className="h-5 w-5" />
+                  <span className="absolute -right-0.5 -bottom-0.5 h-3 w-3 rounded-full border-2 border-[#161412] bg-emerald-400" />
+                </div>
+                <div className="min-w-0">
+                  <div className="flex items-center gap-1.5">
+                    <h3 className="font-display truncate text-lg leading-none tracking-wide text-[#FFFDF9] uppercase">
+                      KHANTAKO AI
+                    </h3>
+                    <span className="inline-flex items-center gap-0.5 rounded-full bg-[#EAA221]/18 px-2 py-0.5 font-mono-receipt text-[9px] font-extrabold text-[#F7BE38] uppercase">
+                      <Sparkles className="h-2.5 w-2.5" />
+                      ONLINE
                     </span>
                   </div>
+                  <p className="mt-0.5 truncate text-[11px] text-[#E9DEC9]/70">
+                    {activeMood || activeBudget
+                      ? `Aktif: ${activeMood ? MOOD_LABELS[activeMood] : 'Semua Rasa'}${
+                          activeBudget ? ` • ${BUDGET_LABELS[activeBudget]}` : ''
+                        }`
+                      : 'Asisten jajan • Bantu pilih menu, rasa & budget'}
+                  </p>
+                </div>
+              </div>
+
+              <div className="flex shrink-0 items-center gap-1.5">
+                <button
+                  type="button"
+                  onClick={handleReset}
+                  title="Mulai chat baru"
+                  aria-label="Mulai chat baru"
+                  className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-full border border-white/12 bg-white/5 text-[#E9DEC9] transition hover:border-[#EAA221]/50 hover:text-[#F7BE38]"
+                >
+                  <RotateCcw className="h-3.5 w-3.5" />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setIsSmartPickOpen(false)}
+                  aria-label="Tutup"
+                  className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-full bg-white/10 text-white transition hover:bg-[#EAA221] hover:text-[#161412]"
+                >
+                  <X className="h-4 w-4" />
+                </button>
+              </div>
+            </div>
+
+            {/* CHAT MESSAGES STREAM */}
+            <div className="menu-scroll flex-1 space-y-3.5 overflow-y-auto px-3.5 py-4 sm:px-5">
+              {messages.map((msg) => {
+                const isUser = msg.sender === 'user';
+                return (
+                  <motion.div
+                    key={msg.id}
+                    initial={{ opacity: 0, y: 10 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ duration: 0.2 }}
+                    className={`flex gap-2.5 ${isUser ? 'justify-end' : 'justify-start'}`}
+                  >
+                    {!isUser && (
+                      <span className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-[#EAA221]/40 bg-[#261914] text-[#F7BE38]">
+                        <Sparkles className="h-3.5 w-3.5" />
+                      </span>
+                    )}
+
+                    <div
+                      className={`max-w-[86%] space-y-2.5 ${
+                        isUser ? 'items-end' : 'items-start'
+                      }`}
+                    >
+                      {/* Text Bubble */}
+                      <div
+                        className={`rounded-2xl px-3.5 py-2.5 text-xs leading-relaxed whitespace-pre-line sm:text-[13px] ${
+                          isUser
+                            ? 'rounded-br-xs bg-[#EAA221] font-bold text-[#161412] shadow-md'
+                            : 'rounded-bl-xs border border-white/10 bg-white/[0.06] text-[#FFF8EC]'
+                        }`}
+                      >
+                        {msg.text}
+                      </div>
+
+                      {/* Embedded Recommendation Cards (Pure Info — ZERO Add-to-Cart Button!) */}
+                      {msg.recommendations && msg.recommendations.length > 0 && (
+                        <div className="rounded-2xl border border-[#EAA221]/25 bg-[#1F1815] p-3 shadow-lg">
+                          <div className="mb-2 flex items-center justify-between gap-2 border-b border-dashed border-white/12 pb-2">
+                            <span className="inline-flex items-center gap-1 font-mono-receipt text-[10px] font-extrabold tracking-wider text-[#F7BE38] uppercase">
+                              <Flame className="h-3.5 w-3.5 text-[#C92A2A]" />
+                              Rekomendasi Untukmu
+                            </span>
+                            {msg.totalPrice !== undefined && (
+                              <span className="font-mono-receipt text-xs font-extrabold text-white">
+                                Estimasi {formatRupiah(msg.totalPrice)}
+                              </span>
+                            )}
+                          </div>
+
+                          <div className="space-y-2">
+                            {msg.recommendations.map((rec, idx) => (
+                              <div
+                                key={`${rec.menu.id}-${rec.variant.id}-${idx}`}
+                                className="flex items-center gap-2.5 rounded-xl bg-white/[0.05] p-2"
+                              >
+                                <img
+                                  src={rec.menu.image}
+                                  alt={rec.menu.name}
+                                  className="h-11 w-11 shrink-0 rounded-full border border-[#EAA221]/50 object-cover"
+                                />
+                                <div className="min-w-0 flex-1">
+                                  <p className="text-[11.5px] leading-snug font-extrabold text-white">
+                                    {rec.qty > 1 ? `${rec.qty}× ` : ''}
+                                    {rec.menu.name}{' '}
+                                    <span className="text-[#F7BE38]">
+                                      ({rec.customLabel ?? rec.variant.label})
+                                    </span>
+                                  </p>
+                                  <p className="mt-0.5 text-[10.5px] leading-snug text-[#E9DEC9]/75">
+                                    {rec.reason}
+                                  </p>
+                                </div>
+                                <span className="shrink-0 font-mono-receipt text-[11px] font-bold text-[#F7BE38]">
+                                  {formatRupiah(rec.variant.price * rec.qty)}
+                                </span>
+                              </div>
+                            ))}
+                          </div>
+
+                          {msg.tip && (
+                            <p className="mt-2.5 rounded-lg bg-[#EAA221]/10 px-2.5 py-1.5 text-[10.5px] leading-snug text-[#FDE6A8]">
+                              💡 {msg.tip}
+                            </p>
+                          )}
+                        </div>
+                      )}
+
+                      {/* Interactive Quick-Reply / Navigation Chips */}
+                      {msg.chips && msg.chips.length > 0 && (
+                        <div className="flex flex-wrap gap-1.5 pt-0.5">
+                          {msg.chips.map((chip) => (
+                            <button
+                              key={`${msg.id}-${chip.label}`}
+                              type="button"
+                              disabled={isTyping && chip.action !== 'navigate'}
+                              onClick={() => handleChipClick(chip)}
+                              className={`inline-flex cursor-pointer items-center gap-1 rounded-full border px-3 py-1.5 text-[11px] font-bold transition active:scale-95 disabled:cursor-not-allowed disabled:opacity-50 ${
+                                chip.accent === 'gold'
+                                  ? 'border-[#EAA221]/60 bg-[#EAA221]/18 text-[#F7BE38] hover:bg-[#EAA221] hover:text-[#161412]'
+                                  : 'border-white/15 bg-white/[0.06] text-[#E9DEC9] hover:border-[#EAA221]/50 hover:bg-white/12 hover:text-white'
+                              }`}
+                            >
+                              <span>{chip.label}</span>
+                              {chip.action === 'navigate' && (
+                                <ArrowRight className="h-3 w-3 shrink-0" />
+                              )}
+                            </button>
+                          ))}
+                        </div>
+                      )}
+                    </div>
+                  </motion.div>
+                );
+              })}
+
+              {/* AI Typing Indicator */}
+              {isTyping && (
+                <div className="flex items-center gap-2.5">
+                  <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-[#EAA221]/40 bg-[#261914] text-[#F7BE38]">
+                    <Sparkles className="h-3.5 w-3.5" />
+                  </span>
+                  <div className="inline-flex items-center gap-1 rounded-2xl rounded-bl-xs border border-white/10 bg-white/[0.06] px-3.5 py-2.5">
+                    {[0, 1, 2].map((dot) => (
+                      <motion.span
+                        key={dot}
+                        animate={{ opacity: [0.3, 1, 0.3], y: [0, -3, 0] }}
+                        transition={{
+                          repeat: Infinity,
+                          duration: 0.9,
+                          delay: dot * 0.18,
+                        }}
+                        className="h-1.5 w-1.5 rounded-full bg-[#F7BE38]"
+                      />
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              <div ref={messagesEndRef} />
+            </div>
+
+            {/* QUICK STARTER BAR + CHAT INPUT */}
+            <div className="shrink-0 border-t border-white/10 bg-[#1B1613] px-3 pt-2 pb-3 sm:px-4">
+              <div className="no-scrollbar mb-2 flex items-center gap-1.5 overflow-x-auto pb-0.5">
+                {STARTER_PROMPTS.map((item) => (
+                  <button
+                    key={item.label}
+                    type="button"
+                    disabled={isTyping}
+                    onClick={() => handleSendText(item.value)}
+                    className="shrink-0 cursor-pointer rounded-full border border-white/10 bg-white/[0.04] px-2.5 py-1 text-[10px] font-bold text-[#E9DEC9]/80 transition hover:border-[#EAA221]/50 hover:bg-[#EAA221]/15 hover:text-[#F7BE38] disabled:opacity-40"
+                  >
+                    {item.label}
+                  </button>
                 ))}
               </div>
 
-              <button
-                type="button"
-                onClick={addAllRecommendations}
-                className="mt-4 flex w-full items-center justify-center gap-2 rounded-full bg-[#EAA221] py-3 text-xs font-extrabold tracking-wider text-[#161412] uppercase shadow-lg transition hover:bg-[#F7BE38]"
-              >
-                <Plus className="h-4 w-4" />
-                MASUKKAN SEMUA KE NAMPAN
-                <Check className="h-4 w-4" />
-              </button>
+              <form onSubmit={handleSubmit}>
+                <div className="flex items-center gap-2 rounded-full border border-white/15 bg-[#120F0D] px-3.5 py-1.5 focus-within:border-[#EAA221]/70">
+                  <input
+                    ref={inputRef}
+                    type="text"
+                    value={inputText}
+                    onChange={(e) => setInputText(e.target.value)}
+                    placeholder="Ketik pertanyaanmu (cth: manis 15rb, harga takoyaki)..."
+                    className="min-w-0 flex-1 bg-transparent py-1 text-xs text-[#FFFDF9] placeholder:text-white/40 focus:outline-none sm:text-[13px]"
+                  />
+                  <button
+                    type="submit"
+                    disabled={!inputText.trim() || isTyping}
+                    aria-label="Kirim pesan"
+                    className="flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-full bg-[#EAA221] text-[#161412] transition hover:bg-[#F7BE38] disabled:cursor-not-allowed disabled:opacity-35"
+                  >
+                    <Send className="h-3.5 w-3.5" />
+                  </button>
+                </div>
+              </form>
             </div>
           </motion.div>
         </div>

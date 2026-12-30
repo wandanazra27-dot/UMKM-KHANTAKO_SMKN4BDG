@@ -1,12 +1,16 @@
 import React, { useMemo, useState } from 'react';
+import { AnimatePresence, motion } from 'framer-motion';
 import {
   CheckCircle2,
   Clock,
   Layers,
   Plus,
+  Receipt,
   UtensilsCrossed,
+  X,
 } from 'lucide-react';
 import { formatK, formatRupiah } from '../data/menuData';
+import { ScrollReveal } from './ScrollReveal';
 import { useCart, type CartItem } from '../context/CartContext';
 import {
   ALL_MENU_BOX_CONFIGS,
@@ -21,6 +25,7 @@ import { BoxCanvas, type DragPayload } from './builder/BoxCanvas';
 import { BuilderAmbientLayer } from './builder/BuilderAmbientLayer';
 import { DraggablePalette } from './builder/DraggablePalette';
 import { MenuSelectorCarousel } from './builder/MenuSelectorCarousel';
+import { MobileSideRail } from './builder/MobileSideRail';
 import { OrderReceiptPanel } from './builder/OrderReceiptPanel';
 
 export interface PlacedTopping {
@@ -69,6 +74,7 @@ export const TableBuilderSection: React.FC = () => {
   const [selectedBrush, setSelectedBrush] = useState<DragPayload | null>(null);
   const [selectedSlotIndex, setSelectedSlotIndex] = useState<number | null>(0);
   const [resetVersion, setResetVersion] = useState<number>(0);
+  const [mobileReceiptOpen, setMobileReceiptOpen] = useState<boolean>(false);
 
   const activeDraft = useMemo(
     () => drafts.find((d) => d.id === activeDraftId) ?? drafts[0],
@@ -449,7 +455,7 @@ export const TableBuilderSection: React.FC = () => {
   return (
     <section
       id="rakit-jajan"
-      className="relative overflow-hidden bg-gradient-to-b from-[#F6EFE2] via-[#F6EFE2] to-[#FFFDF9] pt-16 pb-14 sm:pt-22 sm:pb-18"
+      className="relative overflow-hidden bg-gradient-to-b from-[#F6EFE2] via-[#F6EFE2] to-[#FFFDF9] pt-10 pb-10 sm:pt-22 sm:pb-18"
     >
       {/* Dynamic Per-Menu Ambient Background + Sakura & Maple Particles */}
       <BuilderAmbientLayer activeMenuId={config.menu.id} />
@@ -491,10 +497,10 @@ export const TableBuilderSection: React.FC = () => {
 
       <div className="relative z-10 mx-auto max-w-[1400px] px-4 sm:px-6 lg:px-8">
         {/* Section Heading */}
-        <div className="mb-6 flex flex-col items-start justify-between gap-4 md:flex-row md:items-end">
-          <div>
-            <span className="inline-flex items-center gap-2 rounded-full bg-[#161412] px-3.5 py-1 text-[11px] font-bold tracking-[0.2em] text-[#F7BE38] uppercase">
-              <UtensilsCrossed className="h-3.5 w-3.5" />
+        <div className="mb-4 flex flex-col items-start justify-between gap-2.5 sm:mb-6 sm:gap-4 md:flex-row md:items-end">
+          <ScrollReveal direction="up" distance={44}>
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-[#161412] px-2.5 py-0.5 text-[9px] font-bold tracking-[0.14em] text-[#F7BE38] uppercase sm:gap-2 sm:px-3.5 sm:py-1 sm:text-[11px] sm:tracking-[0.2em]">
+              <UtensilsCrossed className="h-3 w-3 sm:h-3.5 sm:w-3.5" />
               {config.menu.id === 'takoyaki'
                 ? 'たこ焼きカウンター • JAPANESE STREET FOOD'
                 : config.menu.id === 'okonomiyaki'
@@ -507,7 +513,7 @@ export const TableBuilderSection: React.FC = () => {
                         ? '붕어빵 플레이트 • CERAMIC COUNTER'
                         : 'MINI-GAME BOX • DRAG & DROP'}
             </span>
-            <h2 className="font-display mt-3 text-4xl leading-none text-[#161412] uppercase sm:text-6xl">
+            <h2 className="font-display mt-2 text-[22px] leading-[1.05] text-[#161412] uppercase sm:mt-2.5 sm:text-[2.15rem] md:text-[2.6rem] xl:mt-3 xl:text-6xl">
               {config.menu.id === 'takoyaki' ? (
                 <>
                   RAKIT <span className="text-[#C92A2A]">TAKOYAKI</span> FAVORITMU
@@ -534,7 +540,7 @@ export const TableBuilderSection: React.FC = () => {
                 </>
               )}
             </h2>
-            <p className="mt-2 max-w-2xl text-sm text-[#161412]/70 sm:text-base">
+            <p className="mt-1.5 hidden max-w-2xl text-sm text-[#161412]/70 sm:mt-2 sm:block sm:text-base">
               {config.menu.id === 'takoyaki'
                 ? 'Ketuk tiap bola takoyaki lalu pilih isiannya (setiap bola punya tusukan badge sendiri!), siram saus favorit, dan tabur topping sesukamu.'
                 : config.menu.id === 'okonomiyaki'
@@ -549,7 +555,8 @@ export const TableBuilderSection: React.FC = () => {
             </p>
 
             {/* Unified Step Progress Indicator (All Menus) */}
-            <div className="mt-4 flex flex-wrap items-center gap-2 text-xs font-extrabold">
+
+            <div className="no-scrollbar mt-2 flex flex-nowrap items-center gap-1 overflow-x-auto text-[9.5px] font-extrabold sm:mt-4 sm:flex-wrap sm:gap-2 sm:overflow-visible sm:text-xs">
               {[
                 { label: '1. Pilih Menu', done: true },
                 { label: '2. Pilih Saus', done: activeDraft.sauceIds.length > 0 },
@@ -559,13 +566,15 @@ export const TableBuilderSection: React.FC = () => {
               ].map((step, idx, arr) => (
                 <React.Fragment key={step.label}>
                   <span
-                    className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 tracking-wide transition ${
+                    className={`inline-flex shrink-0 items-center gap-1 rounded-full px-2 py-0.5 tracking-wide whitespace-nowrap transition sm:gap-1.5 sm:px-3.5 sm:py-1.5 ${
+
                       step.done
                         ? 'bg-[#161412] text-[#F7BE38] shadow-md ring-1 ring-[#F7BE38]/35'
                         : 'bg-[#FFFDF9] text-[#161412]/75 shadow-sm ring-1 ring-[#5A3921]/20'
                     }`}
                   >
-                    {step.done && <CheckCircle2 className="h-3.5 w-3.5 shrink-0" />}
+
+                    {step.done && <CheckCircle2 className="h-3 w-3 shrink-0 sm:h-3.5 sm:w-3.5" />}
                     {step.label}
                   </span>
                   {idx < arr.length - 1 && (
@@ -576,32 +585,37 @@ export const TableBuilderSection: React.FC = () => {
                 </React.Fragment>
               ))}
             </div>
-          </div>
+          </ScrollReveal>
 
-          <div className="flex items-center gap-2 rounded-2xl bg-[#FFFDF9] px-4 py-2 text-xs shadow-sm ring-1 ring-[#161412]/10">
-            <Clock className="h-4 w-4 text-[#C92A2A]" />
-            <span className="font-semibold text-[#161412]/75">
-              {totalItems} item di struk
-              {estimatedPrepMinutes > 0 ? ` • ~${estimatedPrepMinutes} mnt` : ''}
-            </span>
-          </div>
+          <ScrollReveal direction="right" delay={0.1}>
+            <div className="flex items-center gap-1.5 rounded-xl bg-[#FFFDF9] px-3 py-1.5 text-[10.5px] shadow-sm ring-1 ring-[#161412]/10 sm:gap-2 sm:rounded-2xl sm:px-4 sm:py-2 sm:text-xs">
+              <Clock className="h-3.5 w-3.5 text-[#C92A2A] sm:h-4 sm:w-4" />
+              <span className="font-semibold text-[#161412]/75">
+                {totalItems} item di struk
+                {estimatedPrepMinutes > 0 ? ` • ~${estimatedPrepMinutes} mnt` : ''}
+              </span>
+            </div>
+          </ScrollReveal>
         </div>
       </div>
 
       {/* FULL-BLEED MENU CAROUSEL (Separate container outside builder card) */}
-      <MenuSelectorCarousel
-        configs={ALL_MENU_BOX_CONFIGS}
-        activeMenuId={config.menu.id}
-        onSelectMenu={handleSelectMenuTab}
-      />
+      <ScrollReveal direction="left" delay={0.1}>
+        <MenuSelectorCarousel
+          configs={ALL_MENU_BOX_CONFIGS}
+          activeMenuId={config.menu.id}
+          onSelectMenu={handleSelectMenuTab}
+        />
+      </ScrollReveal>
 
-      <div className="relative z-10 mx-auto max-w-[1400px] px-4 sm:px-6 lg:px-8">
-        {/* Box Size / Portion Selector + Multi-Order Draft Tabs */}
-        <div className="mb-4 flex flex-col gap-3 rounded-2xl bg-[#FFFDF9]/80 p-3 shadow-sm ring-1 ring-[#161412]/10">
-          <div className="flex flex-wrap items-center justify-between gap-3">
+      <div className="relative z-10 mx-auto max-w-[1400px] px-2.5 sm:px-6 lg:px-8">
+        {/* Box Size / Portion Selector + Multi-Order Draft Tabs (Single horizontal swipe row on mobile!) */}
+        <ScrollReveal direction="up" delay={0.14} distance={34}>
+        <div className="mb-3 rounded-2xl bg-[#FFFDF9]/85 px-2.5 py-2 shadow-sm ring-1 ring-[#161412]/10 sm:mb-4 sm:p-3">
+          <div className="no-scrollbar flex items-center gap-2 overflow-x-auto sm:flex-wrap sm:justify-between sm:gap-3 sm:overflow-visible">
             {/* Variant / Box Size */}
-            <div className="flex flex-wrap items-center gap-1.5">
-              <span className="font-mono-receipt mr-1 text-[10px] font-bold tracking-wider text-[#161412]/60 uppercase">
+            <div className="flex shrink-0 items-center gap-1.5 sm:flex-wrap">
+              <span className="font-mono-receipt mr-0.5 hidden text-[10px] font-bold tracking-wider text-[#161412]/60 uppercase sm:inline">
                 Ukuran Box / Porsi:
               </span>
               {config.menu.variants.map((v) => {
@@ -612,22 +626,24 @@ export const TableBuilderSection: React.FC = () => {
                     key={v.id}
                     type="button"
                     onClick={() => handleSelectVariant(v.id)}
-                    className={`rounded-xl px-3 py-1.5 text-[11px] font-bold transition ${
+                    className={`shrink-0 rounded-xl px-2 py-1 text-[10px] font-bold whitespace-nowrap transition sm:px-3 sm:py-1.5 sm:text-[11px] ${
                       isSel
                         ? 'bg-[#C92A2A] text-white shadow-sm'
                         : 'bg-[#F6EFE2] text-[#161412]/80 hover:bg-[#EAA221]/40'
                     }`}
                   >
                     {v.label}
-                    {config.menu.id === 'takoyaki' ? ` (${slotsCount} slot)` : ''} •{' '}
-                    {formatK(v.price)}
+                    {config.menu.id === 'takoyaki' ? (
+                      <span className="hidden sm:inline"> ({slotsCount})</span>
+                    ) : null}{' '}
+                    • {formatK(v.price)}
                   </button>
                 );
               })}
             </div>
 
             {/* Active Draft Switcher (Pesanan #1, #2, ...) */}
-            <div className="flex flex-wrap items-center gap-1.5">
+            <div className="flex shrink-0 items-center gap-1.5 border-l border-[#161412]/12 pl-2 sm:flex-wrap sm:border-l-0 sm:pl-0">
               <span className="flex items-center gap-1 font-mono-receipt text-[10px] font-bold text-[#161412]/60 uppercase">
                 <Layers className="h-3 w-3 text-[#C92A2A]" />
                 Box:
@@ -642,7 +658,7 @@ export const TableBuilderSection: React.FC = () => {
                       setActiveDraftId(d.id);
                       setSelectedBrush(null);
                     }}
-                    className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 font-mono-receipt text-[10px] font-bold transition ${
+                    className={`inline-flex shrink-0 items-center gap-1 rounded-full px-2.5 py-1 font-mono-receipt text-[10px] font-bold transition ${
                       isCur
                         ? 'bg-[#EAA221] text-[#161412] ring-2 ring-[#161412]'
                         : 'bg-[#F6EFE2] text-[#161412]/70 hover:bg-[#E9DEC9]'
@@ -656,79 +672,125 @@ export const TableBuilderSection: React.FC = () => {
             </div>
           </div>
         </div>
+        </ScrollReveal>
 
-        {/* 3-Column Interactive Street-Food Counter (All 3 Columns Locked Equal Height on Desktop!) */}
-        <div className="grid grid-cols-1 gap-5 lg:grid-cols-12 lg:items-stretch">
-          {/* STAGE (Center on Desktop, First/Top on Mobile) */}
-          <div className="order-1 flex flex-col gap-3 lg:order-2 lg:col-span-5 lg:h-[760px]">
-            <BoxCanvas
-              key={`${activeDraft.id}_r${resetVersion}`}
-              config={config}
-              variantId={activeVariant.id}
-              orderLabel={`Pesanan #${activeDraft.orderNumber}`}
-              variantLabel={activeVariant.label}
-              slots={activeDraft.slots}
-              sauceIds={activeDraft.sauceIds}
-              toppingIds={activeDraft.toppingIds}
-              placedToppings={activeDraft.placedToppings}
-              selectedSlotIndex={
-                config.menu.id === 'takoyaki' ||
-                config.menu.id === 'bungeoppang' ||
-                config.menu.id === 'dimsum'
-                  ? selectedSlotIndex
-                  : null
-              }
-              selectedBrush={selectedBrush}
-              onClearBrush={() => setSelectedBrush(null)}
-              onSelectSlot={(idx) => setSelectedSlotIndex(idx)}
-              onDropFillingOnSlot={handleDropFillingOnSlot}
-              onClearSlot={handleClearSlot}
-              onToggleSauce={handleToggleSauce}
-              onToggleTopping={handleToggleTopping}
-              onAddPlacedTopping={handleAddPlacedTopping}
-              onMovePlacedTopping={handleMovePlacedTopping}
-              onRemovePlacedTopping={handleRemovePlacedTopping}
-              onAutoFillMix={handleAutoFillMix}
-              onClearBox={handleClearBox}
-            />
+        {/* 3-Column Interactive Counter (Side-by-Side Stage + Vertical Side-Rail Navbar on Mobile!) */}
+        <ScrollReveal direction="rise" delay={0.12}>
+        <div className="grid grid-cols-1 gap-3 lg:grid-cols-12 lg:items-stretch lg:gap-5">
+          {/* STAGE (+ Side Rail Navbar directly beside it on Mobile!) */}
+          <div className="order-1 flex flex-col gap-2.5 lg:order-2 lg:col-span-5 lg:h-[760px] lg:gap-3">
+            <div className="flex items-stretch gap-2 lg:min-h-0 lg:flex-1 lg:gap-0">
+              <BoxCanvas
+                key={`${activeDraft.id}_r${resetVersion}`}
+                config={config}
+                variantId={activeVariant.id}
+                orderLabel={`Pesanan #${activeDraft.orderNumber}`}
+                variantLabel={activeVariant.label}
+                slots={activeDraft.slots}
+                sauceIds={activeDraft.sauceIds}
+                toppingIds={activeDraft.toppingIds}
+                placedToppings={activeDraft.placedToppings}
+                selectedSlotIndex={
+                  config.menu.id === 'takoyaki' ||
+                  config.menu.id === 'bungeoppang' ||
+                  config.menu.id === 'dimsum'
+                    ? selectedSlotIndex
+                    : null
+                }
+                selectedBrush={selectedBrush}
+                onClearBrush={() => setSelectedBrush(null)}
+                onSelectSlot={(idx) => setSelectedSlotIndex(idx)}
+                onDropFillingOnSlot={handleDropFillingOnSlot}
+                onClearSlot={handleClearSlot}
+                onToggleSauce={handleToggleSauce}
+                onToggleTopping={handleToggleTopping}
+                onAddPlacedTopping={handleAddPlacedTopping}
+                onMovePlacedTopping={handleMovePlacedTopping}
+                onRemovePlacedTopping={handleRemovePlacedTopping}
+                onAutoFillMix={handleAutoFillMix}
+                onClearBox={handleClearBox}
+              />
 
-            {/* Multi-Order Action Bar */}
-            <div className="grid shrink-0 grid-cols-1 gap-2 rounded-2xl bg-[#FFFDF9] p-3 shadow-sm ring-1 ring-[#161412]/10 sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2">
-              <button
-                type="button"
-                onClick={handleSaveOrder}
-                className="flex items-center justify-center gap-1.5 rounded-full bg-[#161412] px-4 py-2.5 text-xs font-extrabold text-[#F7BE38] shadow-md transition hover:bg-[#C92A2A] hover:text-white active:scale-95"
-              >
-                <CheckCircle2 className="h-4 w-4 shrink-0" />
-                <span>
-                  {activeDraft.isSaved ? 'Perbarui' : 'Selesai / Simpan'} #{activeDraft.orderNumber}
-                </span>
-              </button>
+              {/* VERTICAL SIDE-RAIL NAVBAR (Mobile < lg ONLY — sits right beside the box!) */}
+              <MobileSideRail
+                config={config}
+                variantId={activeVariant.id}
+                sauceIds={activeDraft.sauceIds}
+                toppingIds={activeDraft.toppingIds}
+                selectedSlotIndex={
+                  config.menu.id === 'takoyaki' ||
+                  config.menu.id === 'bungeoppang' ||
+                  config.menu.id === 'dimsum'
+                    ? selectedSlotIndex
+                    : null
+                }
+                slotCount={activeDraft.slots.length}
+                selectedBrush={selectedBrush}
+                onSelectBrush={setSelectedBrush}
+                onSelectVariant={handleSelectVariant}
+                onQuickPlaceFilling={handleQuickPlaceFilling}
+                onToggleSauce={handleToggleSauce}
+                onToggleTopping={handleToggleTopping}
+              />
+            </div>
 
-              <button
-                type="button"
-                onClick={handleAddNewOrder}
-                className="flex items-center justify-center gap-1.5 rounded-full bg-[#EAA221] px-4 py-2.5 text-xs font-extrabold text-[#161412] shadow-sm transition hover:bg-[#161412] hover:text-[#F7BE38] active:scale-95"
-              >
-                <Plus className="h-4 w-4 shrink-0" />
-                Tambah Pesanan Baru
-              </button>
+            {/* Multi-Order Action Bar (Single sleek horizontal row on Mobile + opens Receipt drawer!) */}
+            <div className="shrink-0 rounded-2xl bg-[#FFFDF9] p-2.5 shadow-sm ring-1 ring-[#161412]/10 sm:p-3">
+              <div className="grid grid-cols-3 gap-1.5 sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2 sm:gap-2">
+                <button
+                  type="button"
+                  onClick={handleSaveOrder}
+                  className="flex items-center justify-center gap-1 rounded-full bg-[#161412] px-2.5 py-2.5 text-[10.5px] font-extrabold text-[#F7BE38] shadow-md transition hover:bg-[#C92A2A] hover:text-white active:scale-95 sm:gap-1.5 sm:px-4 sm:text-xs"
+                >
+                  <CheckCircle2 className="h-3.5 w-3.5 shrink-0 sm:h-4 sm:w-4" />
+                  <span className="truncate">
+                    {activeDraft.isSaved ? 'Update' : 'Simpan'} #{activeDraft.orderNumber}
+                  </span>
+                </button>
 
-              <div className="flex items-center justify-between px-1 text-[10px] font-semibold text-[#161412]/65 sm:col-span-2 lg:col-span-1 xl:col-span-2">
+                <button
+                  type="button"
+                  onClick={handleAddNewOrder}
+                  className="flex items-center justify-center gap-1 rounded-full bg-[#EAA221] px-2.5 py-2.5 text-[10.5px] font-extrabold text-[#161412] shadow-sm transition hover:bg-[#161412] hover:text-[#F7BE38] active:scale-95 sm:gap-1.5 sm:px-4 sm:text-xs"
+                >
+                  <Plus className="h-3.5 w-3.5 shrink-0 sm:h-4 sm:w-4" />
+                  <span className="sm:hidden">Box Baru</span>
+                  <span className="hidden sm:inline">Tambah Pesanan Baru</span>
+                </button>
+
+                {/* Mobile-only Receipt Drawer Trigger */}
+                <button
+                  type="button"
+                  onClick={() => setMobileReceiptOpen(true)}
+                  className="flex items-center justify-center gap-1 rounded-full border-2 border-[#161412] bg-[#FFFDF9] px-2.5 py-2 text-[10.5px] font-extrabold text-[#161412] shadow-sm transition active:scale-95 lg:hidden"
+                >
+                  <Receipt className="h-3.5 w-3.5 shrink-0 text-[#C92A2A]" />
+                  <span>Struk</span>
+                  {totalItems > 0 && (
+                    <span className="rounded-full bg-[#C92A2A] px-1.5 py-0.5 font-mono-receipt text-[9px] font-black leading-none text-white">
+                      {totalItems}
+                    </span>
+                  )}
+                </button>
+              </div>
+
+              <div className="mt-1.5 flex items-center justify-between px-1 text-[10px] font-semibold text-[#161412]/65">
                 <span>
                   Harga {config.supportsSlotFillings ? 'box' : 'porsi'}:{' '}
                   <strong className="text-[#C92A2A]">{formatRupiah(activeVariant.price)}</strong>{' '}
                   {config.supportsSlotFillings
-                    ? `(${filledCount}/${activeDraft.slots.length} slot)`
+                    ? `(${filledCount}/${activeDraft.slots.length})`
                     : `(${activeVariant.label})`}
                 </span>
-                <span>{savedOrderCount} pesanan tersimpan di struk</span>
+                <span>
+                  {savedOrderCount > 0 ? `${savedOrderCount} rakitan disimpan` : `${totalItems} item di struk`}
+                </span>
               </div>
             </div>
           </div>
 
-          {/* PALETTE (Left on Desktop, Second on Mobile) */}
-          <div className="order-2 flex flex-col lg:order-1 lg:col-span-4 lg:h-[760px]">
+          {/* DESKTOP PALETTE (lg+ ONLY — replaced by sleek MobileSideRail on mobile!) */}
+          <div className="order-2 hidden flex-col lg:order-1 lg:col-span-4 lg:flex lg:h-[760px]">
             <DraggablePalette
               config={config}
               variantId={activeVariant.id}
@@ -754,12 +816,57 @@ export const TableBuilderSection: React.FC = () => {
             />
           </div>
 
-          {/* RECEIPT (Right on Desktop, Third on Mobile) */}
-          <div className="order-3 flex flex-col lg:order-3 lg:col-span-3 lg:h-[760px]">
+          {/* DESKTOP RECEIPT (lg+ ONLY — opened via sleek drawer sheet on mobile!) */}
+          <div className="order-3 hidden flex-col lg:order-3 lg:col-span-3 lg:flex lg:h-[760px]">
             <OrderReceiptPanel onEditBoxOrder={handleEditBoxOrder} />
           </div>
         </div>
+        </ScrollReveal>
       </div>
+
+      {/* MOBILE RECEIPT SLIDE-UP DRAWER (Zero extra vertical scroll on mobile!) */}
+      <AnimatePresence>
+        {mobileReceiptOpen && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            className="fixed inset-0 z-[80] flex items-end justify-center bg-black/60 backdrop-blur-xs lg:hidden"
+            onClick={() => setMobileReceiptOpen(false)}
+          >
+            <motion.div
+              initial={{ y: '100%' }}
+              animate={{ y: 0 }}
+              exit={{ y: '100%' }}
+              transition={{ type: 'spring', stiffness: 320, damping: 32 }}
+              onClick={(e) => e.stopPropagation()}
+              className="flex max-h-[86svh] w-full max-w-md flex-col overflow-hidden rounded-t-[28px] bg-[#F6EFE2] p-3 pt-2 shadow-2xl"
+            >
+              <div className="mb-2 flex items-center justify-between px-2 pt-1">
+                <span className="font-mono-receipt text-[11px] font-extrabold tracking-widest text-[#161412] uppercase">
+                  Struk Nampan ({totalItems})
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setMobileReceiptOpen(false)}
+                  aria-label="Tutup struk"
+                  className="flex h-8 w-8 items-center justify-center rounded-full bg-[#161412] text-[#F7BE38]"
+                >
+                  <X className="h-4 w-4" />
+                </button>
+              </div>
+              <div className="min-h-0 flex-1 overflow-y-auto pb-2">
+                <OrderReceiptPanel
+                  onEditBoxOrder={(item) => {
+                    handleEditBoxOrder(item);
+                    setMobileReceiptOpen(false);
+                  }}
+                />
+              </div>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </section>
   );
 };
