@@ -204,26 +204,24 @@ export default async function handler(req: VercelRequestLike, res: VercelRespons
       res.status(200).json({ ok: false, hasKey: false, reason: 'missing_api_key' });
       return;
     }
-    const testModel = process.env.GEMINI_MODEL?.trim() || 'gemini-2.5-flash';
+    const testModel = process.env.GEMINI_MODEL?.trim() || 'gemini-3.5-flash-lite';
     const testEndpoints = [
       {
-        name: 'ai_studio_25_flash',
+        name: 'ai_studio_35_flash_lite',
         model: testModel,
         url: `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(
           testModel
         )}:generateContent`,
       },
       {
-        name: 'ai_studio_25_flash_lite',
-        model: 'gemini-2.5-flash-lite',
-        url: `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-lite:generateContent`,
+        name: 'ai_studio_35_flash',
+        model: 'gemini-3.5-flash',
+        url: `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash:generateContent`,
       },
       {
-        name: 'vertex_express_25_flash',
-        model: testModel,
-        url: `https://aiplatform.googleapis.com/v1/publishers/google/models/${encodeURIComponent(
-          testModel
-        )}:generateContent`,
+        name: 'ai_studio_3_flash_preview',
+        model: 'gemini-3-flash-preview',
+        url: `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent`,
       },
     ];
     const attempts: Array<Record<string, unknown>> = [];
@@ -238,10 +236,7 @@ export default async function handler(req: VercelRequestLike, res: VercelRespons
           body: JSON.stringify({
             contents: [{ role: 'user', parts: [{ text: 'Balas dengan satu kata: OK' }] }],
             generationConfig: {
-              maxOutputTokens: 32,
-              ...(ep.model.startsWith('gemini-2.5')
-                ? { thinkingConfig: { thinkingBudget: 0 } }
-                : {}),
+              maxOutputTokens: 64,
             },
           }),
         });
@@ -349,9 +344,15 @@ export default async function handler(req: VercelRequestLike, res: VercelRespons
     parts: [{ text: t.text }],
   }));
 
-  const primaryModel = process.env.GEMINI_MODEL?.trim() || 'gemini-2.5-flash';
+  const primaryModel = process.env.GEMINI_MODEL?.trim() || 'gemini-3.5-flash-lite';
   const candidateModels = Array.from(
-    new Set([primaryModel, 'gemini-2.5-flash', 'gemini-2.0-flash', 'gemini-2.5-flash-lite'])
+    new Set([
+      primaryModel,
+      'gemini-3.5-flash-lite',
+      'gemini-3.5-flash',
+      'gemini-3-flash-preview',
+      'gemini-2.5-flash',
+    ])
   );
 
   // Always try Google AI Studio (generativelanguage.googleapis.com) first — in 2026 AI Studio also issues "AQ." keys!

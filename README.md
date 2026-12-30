@@ -96,7 +96,7 @@ Setiap iterasi langsung diuji oleh tim di **HP, iPad, dan Laptop** serta melalui
 - **Tailwind CSS v4**
 - **Framer Motion** (*scroll-linked parallax, 3D book page-flip physics, Fly-to-Nampan, spring micro-interactions*)
 - **Lucide React**
-- **Hybrid Gemini AI (`api/chat.ts`)** — Vercel Serverless Function memanggil **Google Gemini API** (`gemini-2.5-flash`) dengan *Grounded Knowledge Base* KHANTAKO, *Structured JSON Output* (kartu foto & harga 100% terverifikasi), API Key aman di Environment Variable server, serta *Graceful Auto-Fallback* ke engine lokal jika offline/limit.
+- **Hybrid Gemini AI (`api/chat.ts`)** — Vercel Serverless Function memanggil **Google Gemini API** (`gemini-3.5-flash-lite`) dengan *Grounded Knowledge Base* KHANTAKO, *Structured JSON Output* (kartu foto & harga 100% terverifikasi), API Key aman di Environment Variable server, serta *Graceful Auto-Fallback* ke engine lokal jika offline/limit.
 - **Vercel** (*Continuous Deployment terhubung ke branch `main` GitHub*)
 
 ---
@@ -131,5 +131,5 @@ Chatbot **"Bingung Pilih?"** dan **"Asisten Khantako"** mendukung mode **Hybrid 
 1. Ambil API Key gratis dari [Google AI Studio](https://aistudio.google.com/apikey).
 2. Di **Vercel Dashboard → Settings → Environment Variables**, tambahkan:
    - `GEMINI_API_KEY` = API key Gemini kamu (disimpan aman di server, tidak pernah terekspos ke browser/GitHub).
-   - `GEMINI_MODEL` = `gemini-2.5-flash` *(opsional, default otomatis `gemini-2.5-flash`)*.
+   - `GEMINI_MODEL` = `gemini-3.5-flash-lite` *(opsional, default otomatis `gemini-3.5-flash-lite`)*.
 3. Redeploy di Vercel. Jika key belum diisi atau kuota habis, chatbot otomatis memakai engine lokal tanpa error.
