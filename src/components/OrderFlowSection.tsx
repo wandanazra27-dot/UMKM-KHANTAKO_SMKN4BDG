@@ -546,34 +546,26 @@ export const OrderFlowSection: React.FC = () => {
   return (
     <section
       id="alur-pesan"
-      className="relative overflow-hidden bg-[#161412] pt-9 pb-10 text-[#FFFDF9] sm:pt-20 sm:pb-20 lg:pt-28 lg:pb-28"
+      className="relative overflow-hidden bg-[#161412] pt-12 pb-12 text-[#FFFDF9] sm:pt-18 sm:pb-18 lg:pt-24 lg:pb-24"
     >
-      {/* Crisp Sculpted Wave Divider from GallerySection (#FFFDF9) — ZERO muddy gray smudge! */}
-      <svg
-        aria-hidden="true"
-        viewBox="0 0 1440 72"
-        preserveAspectRatio="none"
-        className="pointer-events-none absolute -top-[2px] right-0 left-0 z-10 block h-10 w-full sm:h-14"
-      >
-        <path
-          d="M0,-2 L1440,-2 L1440,26 C1120,76 320,76 0,26 Z"
-          fill="#FFFDF9"
-        />
-        <path
-          d="M0,26 C320,76 1120,76 1440,26"
-          fill="none"
-          stroke="#EAA221"
-          strokeWidth="2.5"
-        />
-      </svg>
-      {/* Subtle vintage grid texture — clean editorial, zero neon blobs */}
+      {/* Warm top ambient glow softening the light-to-dark bridge */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 opacity-[0.04]"
+        className="pointer-events-none absolute inset-x-0 top-0 z-0 h-44 bg-[radial-gradient(ellipse_65%_55%_at_50%_0%,rgba(234,162,33,0.10),transparent_72%)]"
+      />
+
+      {/* Feathered vintage dot-grid texture — fades smoothly at top & bottom */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 opacity-[0.045]"
         style={{
           backgroundImage:
             'radial-gradient(#F7BE38 1px, transparent 1px)',
           backgroundSize: '28px 28px',
+          maskImage:
+            'linear-gradient(180deg, transparent 0%, black 16%, black 84%, transparent 100%)',
+          WebkitMaskImage:
+            'linear-gradient(180deg, transparent 0%, black 16%, black 84%, transparent 100%)',
         }}
       />
 
@@ -1033,6 +1025,12 @@ export const OrderFlowSection: React.FC = () => {
         </AnimatePresence>
         </ScrollReveal>
       </div>
+
+      {/* Bottom ambient fade preparing seamless bridge into EventCalculatorSection */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-0 bottom-0 z-0 h-28 bg-gradient-to-t from-[#161412] via-[#161412]/70 to-transparent"
+      />
     </section>
   );
 };

@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import {
   CheckCircle2,
@@ -64,8 +64,32 @@ function createEmptyDraft(orderNumber: number, menuId = 'takoyaki'): BoxOrderDra
   };
 }
 
+function buildInitialSlotsForMenu(
+  menuId: string,
+  cfg: ReturnType<typeof getMenuBoxConfig>,
+  slotCount: number
+): (BuilderToken | null)[] {
+  const nextSlots = Array<BuilderToken | null>(slotCount).fill(null);
+
+  if (menuId === 'dimsum') {
+    const mixIds = ['siomay-ayam', 'kulit-tahu', 'siomay-seafood', 'siomay-nori'];
+    for (let i = 0; i < slotCount; i++) {
+      const match = cfg.fillings.find((f) => f.id === mixIds[i % mixIds.length]);
+      nextSlots[i] = match ?? cfg.fillings[i % cfg.fillings.length] ?? null;
+    }
+  } else if (menuId === 'bungeoppang') {
+    nextSlots[0] = cfg.fillings.find((f) => f.id === 'coklat') ?? cfg.fillings[0] ?? null;
+    if (slotCount > 1) {
+      nextSlots[1] = cfg.fillings.find((f) => f.id === 'redbean') ?? cfg.fillings[1] ?? null;
+    }
+  }
+
+  return nextSlots;
+}
+
 export const TableBuilderSection: React.FC = () => {
-  const { items, totalItems, estimatedPrepMinutes, upsertBoxOrder, showToast } = useCart();
+  const { items, totalItems, estimatedPrepMinutes, upsertBoxOrder, showToast, builderRequest } =
+    useCart();
 
   // Multi-order draft state inside the mini-game builder
   const [drafts, setDrafts] = useState<BoxOrderDraft[]>(() => [createEmptyDraft(1, 'takoyaki')]);
@@ -75,6 +99,12 @@ export const TableBuilderSection: React.FC = () => {
   const [selectedSlotIndex, setSelectedSlotIndex] = useState<number | null>(0);
   const [resetVersion, setResetVersion] = useState<number>(0);
   const [mobileReceiptOpen, setMobileReceiptOpen] = useState<boolean>(false);
+
+  const activeDraftIdRef = useRef<string>(activeDraftId);
+  useEffect(() => {
+    activeDraftIdRef.current = activeDraftId;
+  }, [activeDraftId]);
+  const lastHandledNonceRef = useRef<number>(0);
 
   const activeDraft = useMemo(
     () => drafts.find((d) => d.id === activeDraftId) ?? drafts[0],
@@ -99,25 +129,16 @@ export const TableBuilderSection: React.FC = () => {
     if (menuId === activeDraft.menuId) return;
     const nextCfg = getMenuBoxConfig(menuId);
     const nextVariant = nextCfg.menu.variants[0];
-    const nextSlotCount = getSlotCountForVariant(menuId, nextVariant);
-    const nextSlots = Array<BuilderToken | null>(nextSlotCount).fill(null);
-
-    if (menuId === 'dimsum') {
-      const mixIds = ['siomay-ayam', 'kulit-tahu', 'siomay-seafood', 'siomay-nori'];
-      for (let i = 0; i < nextSlotCount; i++) {
-        const match = nextCfg.fillings.find((f) => f.id === mixIds[i % mixIds.length]);
-        nextSlots[i] = match ?? nextCfg.fillings[i % nextCfg.fillings.length] ?? null;
-      }
-    } else if (menuId === 'bungeoppang') {
-      nextSlots[0] = nextCfg.fillings.find((f) => f.id === 'coklat') ?? nextCfg.fillings[0] ?? null;
-      if (nextSlotCount > 1) {
-        nextSlots[1] = nextCfg.fillings.find((f) => f.id === 'redbean') ?? nextCfg.fillings[1] ?? null;
-      }
-    }
+    const nextSlotCount = getSlotCountForVariant(nextCfg.menu.id, nextVariant);
+    const nextSlots = buildInitialSlotsForMenu(nextCfg.menu.id, nextCfg, nextSlotCount);
 
     setSelectedBrush(null);
     setSelectedSlotIndex(
-      menuId === 'takoyaki' || menuId === 'bungeoppang' || menuId === 'dimsum' ? 0 : null
+      nextCfg.menu.id === 'takoyaki' ||
+        nextCfg.menu.id === 'bungeoppang' ||
+        nextCfg.menu.id === 'dimsum'
+        ? 0
+        : null
     );
     updateActiveDraft((d) => ({
       ...d,
@@ -129,6 +150,45 @@ export const TableBuilderSection: React.FC = () => {
       placedToppings: [],
     }));
   };
+
+  // Sync external "Rakit" clicks (Menu list, Search modal, Signature, Gallery, Reviews, SmartPick)
+  useEffect(() => {
+    if (!builderRequest) return;
+    if (builderRequest.nonce === lastHandledNonceRef.current) return;
+    lastHandledNonceRef.current = builderRequest.nonce;
+
+    const nextCfg = getMenuBoxConfig(builderRequest.menuId);
+    const nextVariant = nextCfg.menu.variants[0];
+    const nextSlotCount = getSlotCountForVariant(nextCfg.menu.id, nextVariant);
+    const nextSlots = buildInitialSlotsForMenu(nextCfg.menu.id, nextCfg, nextSlotCount);
+
+    setSelectedBrush(null);
+    setSelectedSlotIndex(
+      nextCfg.menu.id === 'takoyaki' ||
+        nextCfg.menu.id === 'bungeoppang' ||
+        nextCfg.menu.id === 'dimsum'
+        ? 0
+        : null
+    );
+
+    const targetId = activeDraftIdRef.current;
+    setDrafts((prev) =>
+      prev.map((d) => {
+        if (d.id !== targetId) return d;
+        if (d.menuId === nextCfg.menu.id) return d;
+        return {
+          ...d,
+          menuId: nextCfg.menu.id,
+          variantId: nextVariant.id,
+          slots: nextSlots,
+          sauceIds: [],
+          toppingIds: [],
+          placedToppings: [],
+          isSaved: false,
+        };
+      })
+    );
+  }, [builderRequest]);
 
   // Switch Box Size / Variant — SINGLE SOURCE OF TRUTH for main variant & price!
   const handleSelectVariant = (variantId: string) => {

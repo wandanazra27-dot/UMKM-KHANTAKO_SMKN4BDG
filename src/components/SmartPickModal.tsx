@@ -378,7 +378,7 @@ function createWelcomeMessage(): ChatMessage {
 }
 
 export const SmartPickModal: React.FC = () => {
-  const { isSmartPickOpen, setIsSmartPickOpen } = useCart();
+  const { isSmartPickOpen, setIsSmartPickOpen, openBuilderForMenu } = useCart();
   const [messages, setMessages] = useState<ChatMessage[]>(() => [createWelcomeMessage()]);
   const [inputText, setInputText] = useState('');
   const [isTyping, setIsTyping] = useState(false);
@@ -428,8 +428,11 @@ export const SmartPickModal: React.FC = () => {
     };
   }, []);
 
-  const navigateToSection = (sectionId: string) => {
+  const navigateToSection = (sectionId: string, menuId?: string) => {
     setIsSmartPickOpen(false);
+    if (sectionId === 'rakit-jajan' && menuId) {
+      openBuilderForMenu(menuId, { scroll: false });
+    }
     window.setTimeout(() => {
       const el = document.getElementById(sectionId);
       if (el) el.scrollIntoView({ behavior: 'smooth' });
@@ -926,9 +929,9 @@ export const SmartPickModal: React.FC = () => {
     handleSendText(inputText);
   };
 
-  const handleChipClick = (chip: QuickChip) => {
+  const handleChipClick = (chip: QuickChip, recommendedMenuId?: string) => {
     if (chip.action === 'navigate') {
-      navigateToSection(chip.value);
+      navigateToSection(chip.value, recommendedMenuId);
       return;
     }
 
@@ -1128,7 +1131,9 @@ export const SmartPickModal: React.FC = () => {
                               key={`${msg.id}-${chip.label}`}
                               type="button"
                               disabled={isTyping && chip.action !== 'navigate'}
-                              onClick={() => handleChipClick(chip)}
+                              onClick={() =>
+                                handleChipClick(chip, msg.recommendations?.[0]?.menu.id)
+                              }
                               className={`inline-flex cursor-pointer items-center gap-1 rounded-full border px-3 py-1.5 text-[11px] font-bold transition active:scale-95 disabled:cursor-not-allowed disabled:opacity-50 ${
                                 chip.accent === 'gold'
                                   ? 'border-[#EAA221]/60 bg-[#EAA221]/18 text-[#F7BE38] hover:bg-[#EAA221] hover:text-[#161412]'

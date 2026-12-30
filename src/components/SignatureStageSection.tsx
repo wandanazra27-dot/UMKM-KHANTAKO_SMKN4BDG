@@ -20,6 +20,7 @@ import {
   Layers,
 } from 'lucide-react';
 import { MENU_ITEMS, formatK, formatRupiah } from '../data/menuData';
+import { useCart } from '../context/CartContext';
 import { KhantakoLogo } from './KhantakoLogo';
 import { HeroOrnaments } from './HeroOrnaments';
 
@@ -196,6 +197,8 @@ export const SignatureStageSection: React.FC<SignatureStageSectionProps> = ({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [externalDishIndex]);
 
+  const { openBuilderForMenu } = useCart();
+
   const dish = MENU_ITEMS[activeIndex];
   const minPrice = dish.variants[0]?.price ?? 10000;
   const maxPrice = dish.variants[dish.variants.length - 1]?.price ?? minPrice;
@@ -205,8 +208,7 @@ export const SignatureStageSection: React.FC<SignatureStageSectionProps> = ({
       : `${formatRupiah(minPrice)} – ${formatRupiah(maxPrice)}`;
 
   const scrollToTrayBuilder = () => {
-    const el = document.getElementById('rakit-jajan');
-    if (el) el.scrollIntoView({ behavior: 'smooth' });
+    openBuilderForMenu(dish.id);
   };
 
   return (
@@ -779,27 +781,9 @@ export const SignatureStageSection: React.FC<SignatureStageSectionProps> = ({
               </motion.div>
             </div>
           </div>
+          {/* Bottom fade veil sits BEHIND interactive card/table (z-0), so nothing interactive is darkened */}
         </div>
       </div>
-
-      {/* Crisp Sculpted Wave Divider into Buku Panduan (#F6EFE2) */}
-      <svg
-        aria-hidden="true"
-        viewBox="0 0 1440 72"
-        preserveAspectRatio="none"
-        className="pointer-events-none absolute right-0 -bottom-[2px] left-0 z-20 block h-10 w-full sm:h-14"
-      >
-        <path
-          d="M0,46 C320,-4 1120,-4 1440,46 L1440,74 L0,74 Z"
-          fill="#F6EFE2"
-        />
-        <path
-          d="M0,46 C320,-4 1120,-4 1440,46"
-          fill="none"
-          stroke="#EAA221"
-          strokeWidth="2.5"
-        />
-      </svg>
     </section>
   );
 };

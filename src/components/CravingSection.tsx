@@ -871,8 +871,13 @@ export const CravingSection: React.FC = () => {
   return (
     <section
       id="craving"
-      className="relative overflow-hidden bg-gradient-to-b from-[#F6EFE2] via-[#FAF3E6] to-[#F6EFE2] py-10 sm:py-14 xl:py-22"
+      className="relative overflow-hidden bg-gradient-to-b from-[#F6EFE2] via-[#FAF3E6] to-[#F6EFE2] pt-12 pb-10 sm:pt-16 sm:pb-14 xl:pt-20 xl:pb-22"
     >
+      {/* Top seamless cream bridge blending smoothly from SignatureStage wave */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-0 top-0 z-0 h-28 bg-gradient-to-b from-[#F6EFE2] via-[#F6EFE2]/70 to-transparent"
+      />
       {/* Feathered Japanese Seigaiha Background Pattern */}
       <svg
         aria-hidden="true"

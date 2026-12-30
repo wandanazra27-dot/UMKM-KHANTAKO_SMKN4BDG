@@ -273,7 +273,7 @@ const AutoMetricGauge: React.FC<{
 };
 
 export const ReviewsSection: React.FC = () => {
-  const { showToast } = useCart();
+  const { showToast, openBuilderForMenu } = useCart();
   const trackRef = useRef<HTMLDivElement>(null);
   const heroStageRef = useRef<HTMLDivElement>(null);
   const heroScoreRef = useRef<HTMLSpanElement>(null);
@@ -303,9 +303,8 @@ export const ReviewsSection: React.FC = () => {
 
   const allReviews = useMemo(() => [...userReviews, ...VERIFIED_REVIEWS], [userReviews]);
 
-  const handleGoToRakitNampan = () => {
-    const el = document.getElementById('rakit-jajan');
-    if (el) el.scrollIntoView({ behavior: 'smooth' });
+  const handleGoToRakitNampan = (menuId: string) => {
+    openBuilderForMenu(menuId);
   };
 
   const handleSubmitReview = (e: React.FormEvent) => {
@@ -611,7 +610,7 @@ export const ReviewsSection: React.FC = () => {
                             </div>
                             <button
                               type="button"
-                              onClick={handleGoToRakitNampan}
+                              onClick={() => handleGoToRakitNampan(rev.menuId)}
                               title={`Racik ${rev.menuOrdered} di Rakit Nampan`}
                               className="inline-flex shrink-0 cursor-pointer flex-col items-center rounded-lg bg-[#EAA221] px-2 py-1 text-[9px] font-extrabold text-[#161412] transition hover:bg-[#F7BE38] active:scale-95 sm:rounded-xl sm:px-2.5 sm:py-1.5 sm:text-[10px]"
                             >
