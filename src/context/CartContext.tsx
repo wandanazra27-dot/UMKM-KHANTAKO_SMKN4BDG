@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useEffect, useMemo, useState } from 'react';
+import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { MENU_ITEMS, type ComboPackage } from '../data/menuData';
 
 export interface BoxOrderDetails {
@@ -36,6 +36,14 @@ export interface OrderHistoryEntry {
 export interface BuilderLaunchRequest {
   menuId: string;
   nonce: number;
+}
+
+export interface CartFlightEvent {
+  id: number;
+  image: string;
+  label: string;
+  startX: number;
+  startY: number;
 }
 
 export type OrderMode = 'pickup' | 'delivery';
@@ -168,26 +176,18 @@ interface CartContextValue {
   setActiveCategoryFilter: (cat: string) => void;
   builderRequest: BuilderLaunchRequest | null;
   openBuilderForMenu: (menuId?: string, options?: { scroll?: boolean }) => void;
+  cartFlights: CartFlightEvent[];
+  clearCartFlight: (id: number) => void;
+  cartPulseTick: number;
 }
 
 const CartContext = createContext<CartContextValue | null>(null);
 
-const STORAGE_KEY = 'khantako_tray_v2';
 const HISTORY_STORAGE_KEY = 'khantako_history_v1';
 
 export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const [items, setItems] = useState<CartItem[]>(() => {
-    try {
-      const saved = localStorage.getItem(STORAGE_KEY);
-      if (saved) {
-        const parsed = JSON.parse(saved);
-        if (Array.isArray(parsed)) return parsed;
-      }
-    } catch {
-      // ignore storage errors
-    }
-    return [];
-  });
+  // Always start fresh at 0 items every time someone opens the website
+  const [items, setItems] = useState<CartItem[]>([]);
 
   const [orderHistory, setOrderHistory] = useState<OrderHistoryEntry[]>(() => {
     try {
@@ -211,6 +211,37 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const [toastMessage, setToastMessage] = useState<string | null>(null);
   const [activeCategoryFilter, setActiveCategoryFilter] = useState<string>('semua');
   const [builderRequest, setBuilderRequest] = useState<BuilderLaunchRequest | null>(null);
+  const [cartFlights, setCartFlights] = useState<CartFlightEvent[]>([]);
+  const [cartPulseTick, setCartPulseTick] = useState<number>(0);
+
+  const lastPointerRef = useRef<{ x: number; y: number }>({ x: 0, y: 0 });
+  const flightIdRef = useRef<number>(1);
+
+  // Track exact pointer position so every "add to Nampan" launches from the clicked button!
+  useEffect(() => {
+    const onPointerDown = (e: PointerEvent) => {
+      lastPointerRef.current = { x: e.clientX, y: e.clientY };
+    };
+    window.addEventListener('pointerdown', onPointerDown, { passive: true, capture: true });
+    return () =>
+      window.removeEventListener('pointerdown', onPointerDown, { capture: true });
+  }, []);
+
+  const triggerCartFlight = useCallback((image: string, label: string) => {
+    const { x, y } = lastPointerRef.current;
+    const startX = x > 0 ? x : window.innerWidth / 2;
+    const startY = y > 0 ? y : window.innerHeight * 0.65;
+    const id = flightIdRef.current++;
+
+    setCartFlights((prev) => [...prev.slice(-4), { id, image, label, startX, startY }]);
+    window.setTimeout(() => {
+      setCartPulseTick((t) => t + 1);
+    }, 520);
+  }, []);
+
+  const clearCartFlight = useCallback((id: number) => {
+    setCartFlights((prev) => prev.filter((f) => f.id !== id));
+  }, []);
 
   const openBuilderForMenu = (menuId?: string, options?: { scroll?: boolean }) => {
     const resolvedId = resolveBuilderMenuId(menuId);
@@ -224,14 +255,6 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
       if (el) el.scrollIntoView({ behavior: 'smooth' });
     }
   };
-
-  useEffect(() => {
-    try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
-    } catch {
-      // ignore
-    }
-  }, [items]);
 
   useEffect(() => {
     try {
@@ -298,6 +321,7 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
         },
       ];
     });
+    triggerCartFlight(menu.image, menu.name);
     showToast(`${menu.name} (${variant.label}) masuk ke Nampan!`);
   };
 
@@ -335,6 +359,7 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
       }
       return [...prev, nextItem];
     });
+    triggerCartFlight(menu.image, menu.name);
     showToast(`${payload.boxDetails.orderLabel}: ${menu.name} (${variant.label}) tersimpan!`);
   };
 
@@ -364,6 +389,7 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
         },
       ];
     });
+    triggerCartFlight(combo.image, combo.name);
     showToast(`Paket ${combo.name} berhasil ditambahkan!`);
   };
 
@@ -440,6 +466,9 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
         setActiveCategoryFilter,
         builderRequest,
         openBuilderForMenu,
+        cartFlights,
+        clearCartFlight,
+        cartPulseTick,
       }}
     >
       {children}

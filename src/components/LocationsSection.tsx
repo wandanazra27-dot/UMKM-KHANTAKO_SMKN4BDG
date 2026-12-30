@@ -323,7 +323,7 @@ export default function LocationsSection({
     >
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_65%_50%_at_50%_0%,rgb(185_28_28/0.25),transparent_70%)]"
+        className="pointer-events-none absolute inset-x-0 top-12 h-[420px] bg-[radial-gradient(ellipse_60%_46%_at_50%_50%,rgb(185_28_28/0.22),transparent_70%)]"
       />
       <div className="relative z-10 mx-auto w-full max-w-5xl px-4 sm:px-10 lg:px-14">
         <p aria-hidden="true" className="kh-kanji-watermark">

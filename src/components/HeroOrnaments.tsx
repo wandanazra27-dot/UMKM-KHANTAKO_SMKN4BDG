@@ -213,15 +213,15 @@ export const HeroOrnaments: React.FC<HeroOrnamentsProps> = ({
       <div className="absolute right-8 bottom-24 hidden flex-col items-end gap-2 text-right lg:flex xl:right-14">
         <div className="flex items-center gap-2 text-[#F7BE38]/85">
           <span className="font-mono-receipt text-[10px] font-bold tracking-[0.26em] uppercase">
-            RATING GOFOOD
+            JEJAK EVENT RESMI
           </span>
           <span className="h-[1px] w-8 bg-[#F7BE38]/60" />
         </div>
         <p className="font-display text-2xl tracking-wider text-[#F7BE38]">
-          4.8 ★ GOFOOD BANDUNG
+          20+ EVENT BESAR JABAR
         </p>
         <p className="font-mono-receipt text-[11px] text-[#E9DEC9]/60">
-          Mulai Rp 10.000 • Made to Order
+          Kurasi Bank Indonesia • Mall &amp; Kampus
         </p>
       </div>
       </motion.div>

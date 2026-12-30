@@ -65,26 +65,12 @@ function createEmptyDraft(orderNumber: number, menuId = 'takoyaki'): BoxOrderDra
 }
 
 function buildInitialSlotsForMenu(
-  menuId: string,
-  cfg: ReturnType<typeof getMenuBoxConfig>,
+  _menuId: string,
+  _cfg: ReturnType<typeof getMenuBoxConfig>,
   slotCount: number
 ): (BuilderToken | null)[] {
-  const nextSlots = Array<BuilderToken | null>(slotCount).fill(null);
-
-  if (menuId === 'dimsum') {
-    const mixIds = ['siomay-ayam', 'kulit-tahu', 'siomay-seafood', 'siomay-nori'];
-    for (let i = 0; i < slotCount; i++) {
-      const match = cfg.fillings.find((f) => f.id === mixIds[i % mixIds.length]);
-      nextSlots[i] = match ?? cfg.fillings[i % cfg.fillings.length] ?? null;
-    }
-  } else if (menuId === 'bungeoppang') {
-    nextSlots[0] = cfg.fillings.find((f) => f.id === 'coklat') ?? cfg.fillings[0] ?? null;
-    if (slotCount > 1) {
-      nextSlots[1] = cfg.fillings.find((f) => f.id === 'redbean') ?? cfg.fillings[1] ?? null;
-    }
-  }
-
-  return nextSlots;
+  // Always start completely empty (0 pre-filled slots) for every menu
+  return Array<BuilderToken | null>(slotCount).fill(null);
 }
 
 export const TableBuilderSection: React.FC = () => {
@@ -515,7 +501,7 @@ export const TableBuilderSection: React.FC = () => {
   return (
     <section
       id="rakit-jajan"
-      className="relative overflow-hidden bg-gradient-to-b from-[#F6EFE2] via-[#F6EFE2] to-[#FFFDF9] pt-10 pb-10 sm:pt-22 sm:pb-18"
+      className="relative overflow-hidden bg-[#F6EFE2] pt-6 pb-8 sm:pt-12 sm:pb-12"
     >
       {/* Dynamic Per-Menu Ambient Background + Sakura & Maple Particles */}
       <BuilderAmbientLayer activeMenuId={config.menu.id} />

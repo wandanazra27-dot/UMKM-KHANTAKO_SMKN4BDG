@@ -19,6 +19,7 @@ import Footer from './components/Footer';
 import { CheckoutModal } from './components/CheckoutModal';
 import { SmartPickModal } from './components/SmartPickModal';
 import { FaqChatbotWidget } from './components/FaqChatbotWidget';
+import { CartFlyOverlay } from './components/CartFlyOverlay';
 import { SectionTransition } from './components/SectionTransition';
 import { formatRupiah } from './data/menuData';
 
@@ -102,7 +103,17 @@ export function App() {
             toColor="#F6EFE2"
           />
           <CravingSection />
+          <SectionTransition
+            variant="mizuhiki-bridge"
+            fromColor="#F6EFE2"
+            toColor="#F6EFE2"
+          />
           <TableBuilderSection />
+          <SectionTransition
+            variant="bundle-coupon"
+            fromColor="#F6EFE2"
+            toColor="#FFFDF9"
+          />
           <ComboSection />
           <SectionTransition
             variant="noren-arch"
@@ -115,9 +126,24 @@ export function App() {
             fromColor="#161412"
             toColor="#F6EFE2"
           />
-          <EventCalculatorSection />
-          <GallerySection />
           <ReviewsSection />
+          <SectionTransition
+            variant="event-cta-bridge"
+            fromColor="#F6EFE2"
+            toColor="#F6EFE2"
+          />
+          <EventCalculatorSection />
+          <SectionTransition
+            variant="polaroid-filmstrip"
+            fromColor="#F6EFE2"
+            toColor="#F6EFE2"
+          />
+          <GallerySection />
+          <SectionTransition
+            variant="lokasi-horizon"
+            fromColor="#F6EFE2"
+            toColor="#22100E"
+          />
           <LocationsSection id="lokasi" />
           <SectionTransition
             variant="lantern-horizon"
@@ -131,6 +157,7 @@ export function App() {
         <CheckoutModal />
         <SmartPickModal />
         <FaqChatbotWidget />
+        <CartFlyOverlay />
         <ToastAndMobileBar />
       </div>
     </CartProvider>

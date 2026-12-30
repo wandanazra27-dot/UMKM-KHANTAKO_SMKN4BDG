@@ -523,7 +523,6 @@ export const OrderFlowSection: React.FC = () => {
   const [activeTab, setActiveTab] = useState<FlowTab>('walkin');
   const [activeStep, setActiveStep] = useState(0);
   const [autoPlay, setAutoPlay] = useState(true);
-  const [mobileShowMap, setMobileShowMap] = useState(false);
 
   const stepCount = activeTab === 'walkin' ? WALKIN_STEPS.length : PREORDER_STEPS.length;
 
@@ -538,7 +537,6 @@ export const OrderFlowSection: React.FC = () => {
   const switchTab = (tab: FlowTab) => {
     setActiveTab(tab);
     setActiveStep(0);
-    setMobileShowMap(false);
   };
 
   const currentWalkin = WALKIN_STEPS[activeStep] ?? WALKIN_STEPS[0];
@@ -548,10 +546,10 @@ export const OrderFlowSection: React.FC = () => {
       id="alur-pesan"
       className="relative overflow-hidden bg-[#161412] pt-12 pb-12 text-[#FFFDF9] sm:pt-18 sm:pb-18 lg:pt-24 lg:pb-24"
     >
-      {/* Warm top ambient glow softening the light-to-dark bridge */}
+      {/* Centered warm ambient glow (starts fully transparent at top edge — zero horizontal seam!) */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 top-0 z-0 h-44 bg-[radial-gradient(ellipse_65%_55%_at_50%_0%,rgba(234,162,33,0.10),transparent_72%)]"
+        className="pointer-events-none absolute inset-x-0 top-12 z-0 h-64 bg-[radial-gradient(ellipse_60%_48%_at_50%_50%,rgba(234,162,33,0.09),transparent_72%)]"
       />
 
       {/* Feathered vintage dot-grid texture — fades smoothly at top & bottom */}
@@ -631,51 +629,26 @@ export const OrderFlowSection: React.FC = () => {
               onMouseLeave={() => setAutoPlay(true)}
               className="mt-4 grid grid-cols-1 items-center gap-3 rounded-[20px] border-2 border-[#161412] bg-[#F6EFE2] p-3 text-[#161412] shadow-[5px_5px_0px_#C92A2A] sm:mt-10 sm:gap-8 sm:rounded-[28px] sm:p-8 sm:shadow-[10px_10px_0px_#C92A2A] lg:grid-cols-12"
             >
-              {/* MOBILE HORIZONTAL STEP RAIL + MAP TOGGLE (< lg): Zero vertical map+card stack! */}
+              {/* LEFT: INK-DRAWN WINDING STREET MAP (Always visible on HP, iPad, & Desktop!) */}
               <div className="lg:col-span-6">
-                <div className="mb-2.5 flex items-center justify-between gap-2 lg:hidden">
-                  <div
-                    style={{
-                      maskImage:
-                        'linear-gradient(to right, black 0%, black 86%, transparent 100%)',
-                      WebkitMaskImage:
-                        'linear-gradient(to right, black 0%, black 86%, transparent 100%)',
-                    }}
-                    className="no-scrollbar flex flex-1 gap-1.5 overflow-x-auto pr-4"
-                  >
-                    {WALKIN_STEPS.map((s, idx) => (
-                      <button
-                        key={s.num}
-                        type="button"
-                        onClick={() => {
-                          setActiveStep(idx);
-                          setMobileShowMap(false);
-                        }}
-                        className={`shrink-0 rounded-full border-2 border-[#161412] px-2.5 py-1 font-mono-receipt text-[10px] font-black transition ${
-                          idx === activeStep && !mobileShowMap
-                            ? 'bg-[#C92A2A] text-white shadow-[2px_2px_0px_#161412]'
-                            : 'bg-[#FFFDF9] text-[#161412]'
-                        }`}
-                      >
-                        {s.num} {s.shortLabel}
-                      </button>
-                    ))}
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() => setMobileShowMap((v) => !v)}
-                    className={`shrink-0 rounded-full border-2 border-[#161412] px-2.5 py-1 font-mono-receipt text-[10px] font-extrabold uppercase ${
-                      mobileShowMap
-                        ? 'bg-[#161412] text-[#F7BE38]'
-                        : 'bg-[#EAA221] text-[#161412]'
-                    }`}
-                  >
-                    {mobileShowMap ? 'Detail' : 'Peta'}
-                  </button>
+                <div className="mb-2.5 flex items-center gap-1.5 overflow-x-auto pb-1 lg:hidden">
+                  {WALKIN_STEPS.map((s, idx) => (
+                    <button
+                      key={s.num}
+                      type="button"
+                      onClick={() => setActiveStep(idx)}
+                      className={`shrink-0 rounded-full border-2 border-[#161412] px-2.5 py-1 font-mono-receipt text-[10px] font-black transition ${
+                        idx === activeStep
+                          ? 'bg-[#C92A2A] text-white shadow-[2px_2px_0px_#161412]'
+                          : 'bg-[#FFFDF9] text-[#161412]'
+                      }`}
+                    >
+                      {s.num} {s.shortLabel}
+                    </button>
+                  ))}
                 </div>
 
-                {/* INK-DRAWN WINDING STREET MAP (Always visible lg+, toggleable on mobile!) */}
-                <div className={`relative ${mobileShowMap ? 'block' : 'hidden lg:block'}`}>
+                <div className="relative">
                 <div className="mb-2.5 flex items-center justify-between border-b-2 border-[#161412]/15 pb-2 sm:mb-3 sm:pb-2.5">
                   <span className="font-mono-receipt text-[9.5px] font-extrabold tracking-[0.18em] text-[#C92A2A] uppercase sm:text-[10px] sm:tracking-[0.22em]">
                     PETA KUNJUNGAN BOOTH • BANDUNG
@@ -690,7 +663,7 @@ export const OrderFlowSection: React.FC = () => {
                   </button>
                 </div>
 
-                <div className="relative mx-auto aspect-[420/440] w-full max-w-[300px] rounded-2xl border-2 border-[#161412] bg-[#EFE5D2] p-2 sm:max-w-[430px]">
+                <div className="relative mx-auto aspect-[420/440] w-full max-w-[270px] rounded-2xl border-2 border-[#161412] bg-[#EFE5D2] p-2 sm:max-w-[360px] lg:max-w-[430px]">
                   {/* Subtle vintage stamp in corner */}
                   <div
                     aria-hidden="true"
@@ -781,11 +754,7 @@ export const OrderFlowSection: React.FC = () => {
               </div>
 
               {/* RIGHT: STORYBOARD DETAIL SHEET */}
-              <div
-                className={`flex-col justify-between lg:col-span-6 lg:flex ${
-                  mobileShowMap ? 'hidden lg:flex' : 'flex'
-                }`}
-              >
+              <div className="flex flex-col justify-between lg:col-span-6">
                 <AnimatePresence mode="wait">
                   <motion.div
                     key={`walkin-${activeStep}`}
@@ -872,45 +841,11 @@ export const OrderFlowSection: React.FC = () => {
               onMouseLeave={() => setAutoPlay(true)}
               className="mt-4 grid grid-cols-1 items-center gap-3 rounded-[20px] border-2 border-[#EAA221]/40 bg-[#1F1A17] p-3 text-[#FFFDF9] shadow-[5px_5px_0px_#EAA221] sm:mt-8 sm:gap-6 sm:rounded-[28px] sm:p-6 sm:shadow-[10px_10px_0px_#EAA221] lg:grid-cols-12 lg:p-7"
             >
-              {/* MOBILE HORIZONTAL PREORDER STEP BAR + SCREEN TOGGLE (< lg) */}
-              <div className="flex items-center justify-between gap-2 lg:hidden">
-                <div className="no-scrollbar flex flex-1 gap-1.5 overflow-x-auto">
-                  {PREORDER_STEPS.map((st, idx) => (
-                    <button
-                      key={st.num}
-                      type="button"
-                      onClick={() => {
-                        setActiveStep(idx);
-                        setMobileShowMap(false);
-                      }}
-                      className={`shrink-0 rounded-full border border-[#EAA221]/40 px-2.5 py-1 font-mono-receipt text-[10px] font-black transition ${
-                        idx === activeStep && !mobileShowMap
-                          ? 'bg-[#EAA221] text-[#161412]'
-                          : 'bg-[#161412] text-[#E9DEC9]/80'
-                      }`}
-                    >
-                      {st.num}
-                    </button>
-                  ))}
-                </div>
-                <button
-                  type="button"
-                  onClick={() => setMobileShowMap((v) => !v)}
-                  className="shrink-0 rounded-full bg-[#C92A2A] px-2.5 py-1 font-mono-receipt text-[9.5px] font-extrabold text-white uppercase"
-                >
-                  {mobileShowMap ? 'Langkah' : 'Layar HP'}
-                </button>
-              </div>
-
-              {/* LEFT: HANDHELD LIVE ORDER SCREEN */}
-              <div
-                className={`flex-col items-center lg:col-span-5 lg:flex ${
-                  mobileShowMap ? 'flex' : 'hidden lg:flex'
-                }`}
-              >
-                <div className="mb-2 flex w-full max-w-[300px] items-center justify-between sm:mb-3 sm:max-w-[320px]">
+              {/* LEFT: INTERACTIVE ORDER PREVIEW (Always visible on HP, iPad, & Desktop — no "Layar HP" toggle!) */}
+              <div className="flex flex-col items-center lg:col-span-5">
+                <div className="mb-2 flex w-full max-w-[290px] items-center justify-between sm:mb-3 sm:max-w-[320px]">
                   <span className="font-mono-receipt text-[9.5px] font-extrabold tracking-[0.18em] text-[#F7BE38] uppercase sm:text-[10px]">
-                    SIMULASI WA
+                    SIMULASI PRE-ORDER WA
                   </span>
                   <button
                     type="button"
@@ -926,11 +861,7 @@ export const OrderFlowSection: React.FC = () => {
               </div>
 
               {/* RIGHT: COMPACT NUMBERED STEPS */}
-              <div
-                className={`flex-col justify-between lg:col-span-7 lg:flex ${
-                  mobileShowMap ? 'hidden lg:flex' : 'flex'
-                }`}
-              >
+              <div className="flex flex-col justify-between lg:col-span-7">
                 <div className="mb-2.5 border-b border-white/12 pb-2 sm:mb-4 sm:pb-3">
                   <span className="font-mono-receipt text-[9px] font-extrabold tracking-[0.2em] text-[#F7BE38] uppercase sm:text-[10px]">
                     PRE-ORDER VIA WA

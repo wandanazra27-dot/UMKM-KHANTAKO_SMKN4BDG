@@ -92,7 +92,7 @@ const SHOPPABLE_MOMENTS: ShoppableMoment[] = [
     title: 'FAVORIT FOOD LOVER BANDUNG',
     caption:
       'Dari jajan sore sampai nongkrong rame-rame, ekspresi puas pelanggan di setiap kotak KHANTAKO jadi bukti rasa autentik harga kaki lima.',
-    locationNote: 'Rating 4.8★ GoFood',
+    locationNote: '20+ Event Besar & 5 Cabang',
     reactionText: '⭐ Worth it banget mulai 10K!',
     image: '/images/moment-reviewer-hd.jpg',
     imagePos: 'object-[center_18%]',
@@ -173,7 +173,11 @@ export const GallerySection: React.FC = () => {
       />
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute -right-24 bottom-10 h-80 w-80 rounded-full bg-[#C92A2A]/14 blur-3xl"
+        className="pointer-events-none absolute -right-24 bottom-24 h-72 w-72 rounded-full bg-[#C92A2A]/12 blur-3xl"
+      />
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-0 bottom-0 z-0 h-24 bg-gradient-to-t from-[#F6EFE2] via-[#F6EFE2]/80 to-transparent"
       />
 
       {/* Giant subtle calligraphy background accent */}

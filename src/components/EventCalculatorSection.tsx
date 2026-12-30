@@ -124,26 +124,6 @@ function getSauceOptions(menu: MenuItem): string[] | null {
   return ['Saus Lengkap', 'Tidak Pedas', 'Saus Dipisah'];
 }
 
-function createInitialBoxLines(): EventLineItem[] {
-  return [
-    {
-      lineId: 'init-takoyaki-1',
-      menuId: 'takoyaki',
-      variantId: 'tako-15',
-      qty: 5,
-      filling: 'Mix Rasa',
-      sauce: 'Saus Lengkap (Tomat + Mayo + Pedas)',
-    },
-    {
-      lineId: 'init-dimsum-1',
-      menuId: 'dimsum',
-      variantId: 'dim-mix',
-      qty: 5,
-      sauce: 'Saus Dimsum + Chilli Oil',
-    },
-  ];
-}
-
 export const EventCalculatorSection: React.FC = () => {
   const { selectedBranchId, setSelectedBranchId, showToast } = useCart();
   const sectionRef = useRef<HTMLElement>(null);
@@ -153,8 +133,8 @@ export const EventCalculatorSection: React.FC = () => {
   const [guestInput, setGuestInput] = useState<string>('30');
   const [mobileEventTab, setMobileEventTab] = useState<'form' | 'slip'>('form');
 
-  // Clean Box Acara states (single source of truth, zero duplicate pickers)
-  const [boxLines, setBoxLines] = useState<EventLineItem[]>(() => createInitialBoxLines());
+  // Always start empty (0 boxes, Rp 0) so visitors pick menus themselves
+  const [boxLines, setBoxLines] = useState<EventLineItem[]>([]);
   const [qtyDrafts, setQtyDrafts] = useState<Record<string, string>>({});
   const [menuViewFilter, setMenuViewFilter] = useState<BoxMenuFilter>('semua');
   const [eventName, setEventName] = useState('');
@@ -321,9 +301,7 @@ export const EventCalculatorSection: React.FC = () => {
     setBoxLines((prev) => {
       const existingForMenu = prev.filter((r) => r.menuId === menu.id);
       const isFirst = existingForMenu.length === 0;
-      const defaultQty = isFirst
-        ? Math.max(1, Math.min(10, Math.ceil(guestCount / 10)))
-        : 1;
+      const defaultQty = 1;
 
       let nextVariantId = menu.variants[0]?.id ?? '';
       if (!isFirst && menu.variants.length > 1) {
@@ -522,14 +500,8 @@ export const EventCalculatorSection: React.FC = () => {
     <section
       ref={sectionRef}
       id="paket-acara"
-      className="relative overflow-hidden bg-[#F6EFE2] pt-12 pb-10 text-[#161412] sm:pt-16 sm:pb-14 xl:pt-24 xl:pb-20"
+      className="relative overflow-hidden bg-[#F6EFE2] pt-6 pb-8 text-[#161412] sm:pt-10 sm:pb-12 xl:pt-14 xl:pb-14"
     >
-      {/* Soft top ambient cream-gold bridge (no overlapping SVG curve) */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 top-0 z-0 h-32 bg-[radial-gradient(ellipse_62%_65%_at_50%_0%,rgba(234,162,33,0.12),transparent_72%)]"
-      />
-
       <div className="relative z-10 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <motion.div
           style={{ y: sheetY }}
@@ -544,15 +516,14 @@ export const EventCalculatorSection: React.FC = () => {
             <div>
               <span className="inline-flex items-center gap-1.5 rounded-full bg-[#C92A2A]/10 px-3 py-1 font-mono-receipt text-[9.5px] font-extrabold tracking-[0.16em] text-[#C92A2A] uppercase sm:text-[11px] sm:tracking-[0.22em]">
                 <Cake className="h-3 w-3 sm:h-3.5 sm:w-3.5" />
-                LAYANAN ACARA • ULANG TAHUN • SEKOLAH • ARISAN • KANTOR
+                LAYANAN ACARA &amp; EVENT
               </span>
               <h2 className="font-display mt-2 text-[24px] leading-[0.95] text-[#161412] uppercase sm:text-[2.25rem] md:text-[2.7rem] xl:text-[3.5rem]">
                 PESAN BOX ACARA &amp;{' '}
                 <span className="text-[#C92A2A]">SEWA BOOTH LIVE</span>
               </h2>
-              <p className="mt-2 max-w-2xl text-xs leading-relaxed text-[#161412]/75 sm:text-sm">
-                Lagi bikin acara sekolah, ulang tahun, arisan, atau kantor? Pesan box porsi besar
-                dengan harga asli lapak atau hadirkan booth masak langsung KHANTAKO di lokasimu.
+              <p className="mt-1.5 max-w-xl text-xs leading-snug text-[#161412]/75 sm:text-sm">
+                Pesan box porsi besar harga asli lapak atau hadirkan booth live KHANTAKO di acaramu.
               </p>
             </div>
 
@@ -1618,16 +1589,29 @@ export const EventCalculatorSection: React.FC = () => {
 
                     {/* Clean Actions: Send WA + Preview WA + Copy (Tanpa "Masukkan ke Nampan") */}
                     <div className="mt-3.5 space-y-2">
-                      <a
-                        href={waUrl}
-                        target="_blank"
-                        rel="noreferrer"
-                        className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-emerald-600 px-4 py-2.5 text-xs font-extrabold tracking-wider text-white uppercase shadow-lg transition hover:bg-emerald-700"
-                      >
-                        <MessageCircle className="h-4 w-4" />
-                        Kirim Pesanan via WA
-                        <ExternalLink className="h-3.5 w-3.5" />
-                      </a>
+                      {summary.totalBoxes > 0 ? (
+                        <a
+                          href={waUrl}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-emerald-600 px-4 py-2.5 text-xs font-extrabold tracking-wider text-white uppercase shadow-lg transition hover:bg-emerald-700"
+                        >
+                          <MessageCircle className="h-4 w-4" />
+                          Kirim Pesanan via WA
+                          <ExternalLink className="h-3.5 w-3.5" />
+                        </a>
+                      ) : (
+                        <button
+                          type="button"
+                          onClick={() =>
+                            showToast('Tambahkan minimal 1 menu box dulu ya sebelum kirim ke WA.')
+                          }
+                          className="inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-full border border-white/15 bg-white/10 px-4 py-2.5 text-xs font-extrabold tracking-wider text-white/60 uppercase transition hover:border-[#EAA221]/50 hover:text-[#F7BE38]"
+                        >
+                          <MessageCircle className="h-4 w-4" />
+                          Pilih Minimal 1 Menu Dulu
+                        </button>
+                      )}
 
                       <div className="grid grid-cols-2 gap-2">
                         <button

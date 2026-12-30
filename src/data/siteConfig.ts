@@ -64,9 +64,9 @@ export const footerNavLinks: NavLinkItem[] = [
   { label: 'Rakit Nampan', href: '#rakit-jajan' },
   { label: 'Paket Bundling', href: '#paket' },
   { label: 'Alur Pemesanan', href: '#alur-pesan' },
+  { label: 'Jejak Event', href: '#ulasan' },
   { label: 'Acara & Sewa Booth', href: '#paket-acara' },
   { label: 'Galeri', href: '#galeri' },
-  { label: 'Ulasan', href: '#ulasan' },
   { label: 'Lokasi', href: '#lokasi' },
   { label: 'FAQ', href: '#faq' },
 ];

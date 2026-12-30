@@ -44,9 +44,9 @@ const SECTION_SPY_MAP: { sectionId: string; navId: string | null }[] = [
   { sectionId: 'rakit-jajan', navId: 'rakit-jajan' },
   { sectionId: 'paket', navId: 'paket' },
   { sectionId: 'alur-pesan', navId: 'alur-pesan' },
+  { sectionId: 'ulasan', navId: 'paket-acara' },
   { sectionId: 'paket-acara', navId: 'paket-acara' },
   { sectionId: 'galeri', navId: null },
-  { sectionId: 'ulasan', navId: null },
   { sectionId: 'lokasi', navId: 'lokasi' },
   { sectionId: 'faq', navId: 'lokasi' },
 ];
@@ -98,6 +98,7 @@ export const Navbar: React.FC = () => {
     setIsSmartPickOpen,
     showToast,
     openBuilderForMenu,
+    cartPulseTick,
   } = useCart();
 
   const [activeNav, setActiveNav] = useState<string | null>(null);
@@ -422,23 +423,42 @@ export const Navbar: React.FC = () => {
 
               {/* Live Nampan CTA */}
               <motion.button
-                key={totalItems}
-                initial={{ scale: 0.94 }}
-                animate={{ scale: 1 }}
-                transition={{ type: 'spring', stiffness: 500, damping: 22 }}
+                key={`nampan-${cartPulseTick}`}
+                data-cart-target="true"
+                initial={cartPulseTick > 0 ? { scale: 1.18, rotate: -3 } : false}
+                animate={{ scale: 1, rotate: 0 }}
+                transition={{ type: 'spring', stiffness: 460, damping: 16 }}
                 type="button"
                 onClick={() => {
                   setBranchMenuOpen(false);
                   setSearchOpen(false);
                   setIsCheckoutOpen(true);
                 }}
-                className="flex h-6 shrink-0 items-center gap-1 rounded-full border border-white/35 bg-[#EAA221] px-2 text-[10px] font-extrabold tracking-wide whitespace-nowrap text-[#161412] shadow-[0_6px_20px_rgba(234,162,33,0.35)] transition hover:bg-[#F7BE38] active:scale-95 sm:h-9 sm:gap-1.5 sm:px-3 sm:text-xs 2xl:px-3.5"
+                className="relative flex h-6 shrink-0 items-center gap-1 rounded-full border border-white/35 bg-[#EAA221] px-2 text-[10px] font-extrabold tracking-wide whitespace-nowrap text-[#161412] shadow-[0_6px_20px_rgba(234,162,33,0.35)] transition hover:bg-[#F7BE38] active:scale-95 sm:h-9 sm:gap-1.5 sm:px-3 sm:text-xs 2xl:px-3.5"
               >
+                {cartPulseTick > 0 && (
+                  <motion.span
+                    key={`pop-${cartPulseTick}`}
+                    aria-hidden="true"
+                    initial={{ opacity: 1, y: 0, scale: 0.7 }}
+                    animate={{ opacity: 0, y: -20, scale: 1.05 }}
+                    transition={{ duration: 0.65, ease: 'easeOut' }}
+                    className="pointer-events-none absolute -top-2 right-2 rounded-full bg-[#C92A2A] px-1.5 py-0.5 font-mono-receipt text-[9px] font-black text-white shadow"
+                  >
+                    +1
+                  </motion.span>
+                )}
                 <ShoppingBag className="h-3 w-3 sm:h-4 sm:w-4" />
                 <span className="hidden sm:inline">NAMPAN</span>
-                <span className="flex h-3.5 min-w-[14px] items-center justify-center rounded-full bg-[#161412] px-1 font-mono-receipt text-[8.5px] font-bold text-[#F7BE38] sm:h-5 sm:min-w-[20px] sm:px-1.5 sm:text-[11px]">
+                <motion.span
+                  key={`badge-${totalItems}`}
+                  initial={{ scale: 1.35 }}
+                  animate={{ scale: 1 }}
+                  transition={{ type: 'spring', stiffness: 520, damping: 18 }}
+                  className="flex h-3.5 min-w-[14px] items-center justify-center rounded-full bg-[#161412] px-1 font-mono-receipt text-[8.5px] font-bold text-[#F7BE38] sm:h-5 sm:min-w-[20px] sm:px-1.5 sm:text-[11px]"
+                >
                   {totalItems}
-                </span>
+                </motion.span>
                 {total > 0 && (
                   <span className="hidden font-mono-receipt text-[11px] font-extrabold md:inline">
                     • {formatK(total)}
@@ -777,97 +797,111 @@ export const Navbar: React.FC = () => {
         </AnimatePresence>
 
         {/* ================================================================= */}
-        {/* MOBILE FROSTED GLASS DRAWER                                       */}
+        {/* MOBILE CLEAN OPAQUE DRAWER (ZERO BLEED-THROUGH OVERLAP!)          */}
         {/* ================================================================= */}
         <AnimatePresence>
           {mobileMenuOpen && (
-            <motion.div
-              initial={{ opacity: 0, y: -10, scale: 0.98 }}
-              animate={{ opacity: 1, y: 0, scale: 1 }}
-              exit={{ opacity: 0, y: -10, scale: 0.98 }}
-              transition={{ duration: 0.22 }}
-              className="mt-2.5 overflow-hidden rounded-3xl border border-white/22 bg-[#161311]/82 p-4 text-[#FFFDF9] shadow-[0_24px_64px_rgba(0,0,0,0.48),inset_0_1px_0_rgba(255,255,255,0.22)] backdrop-blur-2xl backdrop-saturate-150 xl:hidden"
-            >
-              {/* Mobile Active Branch Strip */}
-              <div className="mb-3 rounded-2xl border border-white/12 bg-white/[0.06] p-3">
-                <div className="flex items-center justify-between text-[10px] font-bold tracking-wider text-[#F7BE38] uppercase">
-                  <span className="font-mono-receipt">CABANG AKTIF</span>
-                  <span className="font-mono-receipt text-white/70">{wibTime.label}</span>
-                </div>
-                <div className="mt-2 grid grid-cols-3 gap-1.5">
-                  {KHANTAKO_BRANCHES.map((branch) => {
-                    const meta = BRANCH_META[branch.id] ?? BRANCH_META.gading;
-                    const active = branch.id === activeBranch.id;
-                    return (
-                      <button
-                        key={branch.id}
-                        type="button"
-                        onClick={() => handleSelectBranch(branch.id, meta.shortName)}
-                        className={`rounded-xl border px-2 py-2 text-center text-[11px] font-extrabold transition ${active
-                          ? 'border-[#EAA221] bg-[#EAA221] text-[#161412]'
-                          : 'border-white/12 bg-white/[0.05] text-[#E9DEC9]'
+            <>
+              <motion.div
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+                transition={{ duration: 0.18 }}
+                onClick={() => setMobileMenuOpen(false)}
+                aria-hidden="true"
+                className="fixed inset-0 -z-10 bg-black/55 backdrop-blur-[3px] xl:hidden"
+              />
+              <motion.div
+                initial={{ opacity: 0, y: -10, scale: 0.98 }}
+                animate={{ opacity: 1, y: 0, scale: 1 }}
+                exit={{ opacity: 0, y: -10, scale: 0.98 }}
+                transition={{ duration: 0.22 }}
+                className="mt-2.5 max-h-[80svh] overflow-y-auto rounded-3xl border border-[#EAA221]/30 bg-[#161311]/[0.98] p-3.5 text-[#FFFDF9] shadow-[0_24px_64px_rgba(0,0,0,0.75)] xl:hidden"
+              >
+                {/* Mobile Active Branch Strip — clean single horizontal scrollable row (no jagged 2-row stacking) */}
+                <div className="mb-3 rounded-2xl border border-white/12 bg-[#211C19] p-2.5">
+                  <div className="flex items-center justify-between text-[10px] font-bold tracking-wider text-[#F7BE38] uppercase">
+                    <span className="font-mono-receipt">CABANG AKTIF</span>
+                    <span className="font-mono-receipt text-white/70">{wibTime.label}</span>
+                  </div>
+                  <div className="no-scrollbar mt-2 flex gap-1.5 overflow-x-auto pb-0.5">
+                    {KHANTAKO_BRANCHES.map((branch) => {
+                      const meta = BRANCH_META[branch.id] ?? BRANCH_META.gading;
+                      const active = branch.id === activeBranch.id;
+                      return (
+                        <button
+                          key={branch.id}
+                          type="button"
+                          onClick={() => handleSelectBranch(branch.id, meta.shortName)}
+                          className={`shrink-0 whitespace-nowrap rounded-full border px-3 py-1.5 text-[11px] font-extrabold transition ${
+                            active
+                              ? 'border-[#EAA221] bg-[#EAA221] text-[#161412]'
+                              : 'border-white/15 bg-white/[0.06] text-[#E9DEC9]'
                           }`}
-                      >
-                        {meta.shortName}
-                      </button>
-                    );
-                  })}
+                        >
+                          {meta.shortName}
+                        </button>
+                      );
+                    })}
+                  </div>
                 </div>
-              </div>
 
-              {/* Navigation Grid */}
-              <div className="grid grid-cols-2 gap-1.5">
-                <button
-                  type="button"
-                  onClick={() => scrollToSection('beranda')}
-                  className={`rounded-xl px-3.5 py-2.5 text-left text-xs font-extrabold tracking-wider ${activeNav === null
-                    ? 'bg-[#EAA221] text-[#161412]'
-                    : 'bg-white/[0.05] text-[#E9DEC9] hover:bg-white/10'
-                    }`}
-                >
-                  BERANDA
-                </button>
-                {NAV_LINKS.map((link) => (
+                {/* Navigation Grid */}
+                <div className="grid grid-cols-2 gap-1.5">
                   <button
-                    key={link.id}
                     type="button"
-                    onClick={() => scrollToSection(link.id)}
-                    className={`rounded-xl px-3.5 py-2.5 text-left text-xs font-extrabold tracking-wider ${activeNav === link.id
-                      ? 'bg-[#EAA221] text-[#161412]'
-                      : 'bg-white/[0.05] text-[#E9DEC9] hover:bg-white/10'
-                      }`}
+                    onClick={() => scrollToSection('beranda')}
+                    className={`rounded-xl px-3.5 py-2 text-left text-[11.5px] font-extrabold tracking-wider ${
+                      activeNav === null
+                        ? 'bg-[#EAA221] text-[#161412]'
+                        : 'bg-[#211C19] text-[#E9DEC9] hover:bg-white/10'
+                    }`}
                   >
-                    {link.label}
+                    BERANDA
                   </button>
-                ))}
-              </div>
+                  {NAV_LINKS.map((link) => (
+                    <button
+                      key={link.id}
+                      type="button"
+                      onClick={() => scrollToSection(link.id)}
+                      className={`rounded-xl px-3.5 py-2 text-left text-[11.5px] font-extrabold tracking-wider ${
+                        activeNav === link.id
+                          ? 'bg-[#EAA221] text-[#161412]'
+                          : 'bg-[#211C19] text-[#E9DEC9] hover:bg-white/10'
+                      }`}
+                    >
+                      {link.label}
+                    </button>
+                  ))}
+                </div>
 
-              {/* Bottom Functional Actions */}
-              <div className="mt-3 grid grid-cols-2 gap-2">
-                <button
-                  type="button"
-                  onClick={() => {
-                    setMobileMenuOpen(false);
-                    setIsSmartPickOpen(true);
-                  }}
-                  className="flex items-center justify-center gap-1.5 rounded-xl border border-[#EAA221]/50 bg-[#EAA221]/15 px-3 py-2.5 text-xs font-extrabold text-[#F7BE38]"
-                >
-                  <Sparkles className="h-3.5 w-3.5" />
-                  Bingung Pilih?
-                </button>
-                <a
-                  href={`https://wa.me/${activeBranch.whatsappNumber}?text=${encodeURIComponent(
-                    `Halo KHANTAKO (${activeBranch.name}), saya mau pre-order menu hari ini.`
-                  )}`}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="flex items-center justify-center gap-1.5 rounded-xl bg-emerald-600 px-3 py-2.5 text-xs font-extrabold text-white"
-                >
-                  <MessageCircle className="h-3.5 w-3.5" />
-                  WA Cabang
-                </a>
-              </div>
-            </motion.div>
+                {/* Bottom Functional Actions */}
+                <div className="mt-3 grid grid-cols-2 gap-2">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setMobileMenuOpen(false);
+                      setIsSmartPickOpen(true);
+                    }}
+                    className="flex items-center justify-center gap-1.5 rounded-xl border border-[#EAA221]/50 bg-[#EAA221]/15 px-3 py-2.5 text-xs font-extrabold text-[#F7BE38]"
+                  >
+                    <Sparkles className="h-3.5 w-3.5" />
+                    Bingung Pilih?
+                  </button>
+                  <a
+                    href={`https://wa.me/${activeBranch.whatsappNumber}?text=${encodeURIComponent(
+                      `Halo KHANTAKO (${activeBranch.name}), saya mau pre-order menu hari ini.`
+                    )}`}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="flex items-center justify-center gap-1.5 rounded-xl bg-emerald-600 px-3 py-2.5 text-xs font-extrabold text-white"
+                  >
+                    <MessageCircle className="h-3.5 w-3.5" />
+                    WA Cabang
+                  </a>
+                </div>
+              </motion.div>
+            </>
           )}
         </AnimatePresence>
       </div>

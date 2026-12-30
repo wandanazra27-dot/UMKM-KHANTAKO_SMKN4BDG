@@ -28,7 +28,7 @@ const BRAND_TICKER = [
   '100% BAHAN HALAL',
   '5 CABANG BANDUNG: GADING TUTUKA • JUNTI ASRI • MIKO MALL • PODOMORO • CITYLINK',
   'RACIK ISIAN & SAUS SESUKA HATI',
-  'RATING 4.8★ GOFOOD',
+  '20+ EVENT BESAR BANDUNG & JABAR',
 ];
 
 const SHORT_NAMES: Record<string, string> = {
@@ -684,7 +684,7 @@ export const WelcomeHeroHeader: React.FC<WelcomeHeroHeaderProps> = ({
             >
               <span className="inline-flex items-center gap-1 text-[#F7BE38]">
                 <Star className="h-3 w-3 fill-[#F7BE38] text-[#F7BE38]" />
-                4.8 GOFOOD
+                20+ EVENT BESAR
               </span>
               <span className="text-white/25">•</span>
               <span className="text-emerald-300">100% HALAL</span>

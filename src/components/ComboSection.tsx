@@ -77,12 +77,10 @@ export const ComboSection: React.FC = () => {
     mass: 0.35,
   });
 
-  const bannerImgY = useTransform(smoothScroll, [0, 1], ['-12%', '16%']);
-  const bannerImgScale = useTransform(smoothScroll, [0, 1], [1.04, 1.2]);
-  const bannerBoxScale = useTransform(smoothScroll, [0, 0.28], [0.95, 1]);
-  const bannerHeadingX = useTransform(smoothScroll, [0, 0.45], [-24, 0]);
-  const cardsEvenY = useTransform(smoothScroll, [0.1, 0.7], [34, -14]);
-  const cardsOddY = useTransform(smoothScroll, [0.1, 0.7], [54, -22]);
+  const bannerImgY = useTransform(smoothScroll, [0, 1], ['-10%', '12%']);
+  const bannerImgScale = useTransform(smoothScroll, [0, 1], [1.03, 1.14]);
+  const bannerBoxScale = useTransform(smoothScroll, [0, 0.25], [0.97, 1]);
+  const cardsRowY = useTransform(smoothScroll, [0.08, 0.55], [18, 0]);
 
   const handleAddCombo = (combo: ComboPackage) => {
     addCombo(combo);
@@ -91,113 +89,120 @@ export const ComboSection: React.FC = () => {
   };
 
   return (
-    <section ref={sectionRef} id="paket" className="relative bg-[#FFFDF9] pb-10 sm:pb-16 lg:pb-20">
-      {/* DARK EDITORIAL BUNDLING BANNER WITH SCROLL PARALLAX + FLOATING DISHES */}
-      <motion.div
-        ref={bannerRef}
-        style={isSmUp ? { scale: bannerBoxScale } : undefined}
-        className="relative mx-auto max-w-[1440px] overflow-hidden bg-[#161412] px-4 pt-6 pb-16 will-change-transform sm:px-8 sm:pt-14 sm:pb-36 lg:rounded-[48px] lg:px-14 lg:pt-18 lg:pb-44"
-      >
-        <motion.img
-          style={{ y: bannerImgY, scale: bannerImgScale }}
-          src="/images/kitchen-banner.jpg"
-          alt="Paket Bundling Hemat Khantako"
-          className="pointer-events-none absolute inset-0 h-full w-full object-cover opacity-40 will-change-transform"
-        />
-        <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#161412] via-[#161412]/72 to-[#161412]/40" />
-
-        {/* Floating Appetizing Dish Previews in Banner Right Flank (Desktop) */}
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute top-10 right-14 z-10 hidden items-center gap-4 lg:flex"
-        >
-          {[
-            { src: '/images/takoyaki.jpg', delay: 0, dur: 4.4 },
-            { src: '/images/cheese-pull.jpg', delay: 0.4, dur: 5 },
-            { src: '/images/topokki.jpg', delay: 0.8, dur: 4.7 },
-          ].map((d, i) => (
-            <motion.div
-              key={d.src}
-              animate={{ y: [0, -10, 0], rotate: [i === 1 ? 3 : -3, i === 1 ? -3 : 3, i === 1 ? 3 : -3] }}
-              transition={{ repeat: Infinity, duration: d.dur, delay: d.delay, ease: 'easeInOut' }}
-              className="h-20 w-20 overflow-hidden rounded-full border-2 border-[#F7BE38]/75 shadow-[0_14px_30px_rgba(0,0,0,0.65)]"
-            >
-              <img src={d.src} alt="" className="h-full w-full scale-115 object-cover" />
-            </motion.div>
-          ))}
-        </div>
-
-        {/* Rising warm ember sparks */}
-        <div className="pointer-events-none absolute inset-0 overflow-hidden">
-          {[14, 28, 46, 63, 79, 90].map((left, i) => (
-            <span
-              key={i}
-              className="animate-spark absolute bottom-20 h-1.5 w-1.5 rounded-full bg-[#F7BE38]"
-              style={{ left: `${left}%`, animationDelay: `${i * 0.45}s` }}
-            />
-          ))}
-        </div>
-
+    <section ref={sectionRef} id="paket" className="relative bg-[#FFFDF9] pt-4 pb-10 sm:pt-6 sm:pb-14 lg:pt-8 lg:pb-16">
+      {/* SLEEK PROPORTIONAL BUNDLING BANNER (aligned cleanly inside max-w-7xl) */}
+      <div className="mx-auto max-w-7xl px-3 sm:px-6 lg:px-8">
         <motion.div
-          style={isSmUp ? { x: bannerHeadingX } : undefined}
-          initial={{ opacity: 0, y: 48, scale: 0.97 }}
-          whileInView={{ opacity: 1, y: 0, scale: 1 }}
-          viewport={{ once: false, amount: 'some' }}
-          transition={{ duration: 0.72, ease: [0.16, 1, 0.3, 1] }}
-          className="relative z-10 flex flex-col items-start justify-between gap-3.5 will-change-transform sm:gap-6 md:flex-row md:items-end"
+          ref={bannerRef}
+          style={isSmUp ? { scale: bannerBoxScale } : undefined}
+          className="relative overflow-hidden rounded-[22px] bg-[#161412] px-4 pt-5 pb-14 shadow-[0_18px_45px_rgba(22,20,18,0.18)] will-change-transform sm:rounded-[28px] sm:px-7 sm:pt-8 sm:pb-22 lg:rounded-[34px] lg:px-10 lg:pt-9 lg:pb-24"
         >
-          <div className="max-w-2xl">
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-[#C92A2A] px-2.5 py-0.5 text-[8.5px] font-extrabold tracking-[0.14em] text-white uppercase shadow-lg ring-1 ring-[#F7BE38]/50 sm:gap-2 sm:px-4 sm:py-1.5 sm:text-[11px] sm:tracking-[0.2em] sm:ring-2">
-              <Flame className="h-2.5 w-2.5 animate-pulse fill-[#F7BE38] text-[#F7BE38] sm:h-3.5 sm:w-3.5" />
-              PAKET HEMAT • S/D Rp 11.000
-            </span>
-            <h2 className="font-display mt-2 text-[21px] leading-[1.02] text-[#FFFDF9] uppercase sm:mt-3 sm:text-[2.2rem] md:text-[2.65rem] xl:mt-4 xl:text-6xl">
-              PAKET BUNDLING HEMAT,{' '}
-              <span className="text-[#F7BE38]">NONGKRONG MAKIN PUAS.</span>
-            </h2>
-            <p className="mt-1.5 text-[11px] leading-relaxed text-[#E9DEC9]/85 sm:mt-3 sm:text-base">
-              Hemat hingga Rp 11.000 dibanding beli satuan—cocok buat berdua atau nongkrong bareng.
-            </p>
+          <motion.img
+            style={{ y: bannerImgY, scale: bannerImgScale }}
+            src="/images/kitchen-banner.jpg"
+            alt="Paket Bundling Hemat Khantako"
+            className="pointer-events-none absolute inset-0 h-full w-full object-cover opacity-38 will-change-transform"
+          />
+          <div className="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#161412]/92 via-[#161412]/78 to-[#161412]/62" />
+          <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#161412] via-transparent to-[#161412]/35" />
 
-            {/* Quick Value Proof Pills */}
-            <div className="mt-3 hidden flex-wrap gap-2 text-[11px] font-bold text-[#F7BE38] sm:mt-4 sm:flex">
-              <span className="rounded-full bg-white/10 px-3 py-1 ring-1 ring-white/15 backdrop-blur-sm">
-                ✓ Hemat s/d 14%
-              </span>
-              <span className="rounded-full bg-white/10 px-3 py-1 ring-1 ring-white/15 backdrop-blur-sm">
-                ✓ Porsi 2 – 4 Orang
-              </span>
-              <span className="rounded-full bg-white/10 px-3 py-1 ring-1 ring-white/15 backdrop-blur-sm">
-                ✓ 1 Klik Masuk Nampan
-              </span>
-            </div>
+          {/* Rising warm ember sparks */}
+          <div className="pointer-events-none absolute inset-0 overflow-hidden">
+            {[16, 36, 58, 78, 90].map((left, i) => (
+              <span
+                key={i}
+                className="animate-spark absolute bottom-14 h-1.5 w-1.5 rounded-full bg-[#F7BE38]"
+                style={{ left: `${left}%`, animationDelay: `${i * 0.5}s` }}
+              />
+            ))}
           </div>
 
-          <motion.a
-            href="#rakit-jajan"
-            initial={{ opacity: 0, x: 28, y: 20, scale: 0.96 }}
-            whileInView={{ opacity: 1, x: 0, y: 0, scale: 1 }}
+          <motion.div
+            initial={{ opacity: 0, y: 28, scale: 0.98 }}
+            whileInView={{ opacity: 1, y: 0, scale: 1 }}
             viewport={{ once: false, amount: 'some' }}
-            transition={{ duration: 0.68, delay: 0.14, ease: [0.16, 1, 0.3, 1] }}
-            whileHover={{ scale: 1.05, y: -2 }}
-            whileTap={{ scale: 0.96 }}
-            className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-[#EAA221] px-4 py-2 text-[10.5px] font-extrabold tracking-wider text-[#161412] uppercase shadow-xl transition hover:bg-[#F7BE38] sm:gap-2 sm:px-6 sm:py-3.5 sm:text-xs"
+            transition={{ duration: 0.65, ease: [0.16, 1, 0.3, 1] }}
+            className="relative z-10 flex flex-col items-start justify-between gap-4 will-change-transform md:flex-row md:items-center lg:gap-8"
           >
-            RAKIT SATUAN
-            <ArrowRight className="h-4 w-4" />
-          </motion.a>
-        </motion.div>
-      </motion.div>
+            <div className="max-w-xl">
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-[#C92A2A] px-2.5 py-0.5 text-[8.5px] font-extrabold tracking-[0.14em] text-white uppercase shadow-md ring-1 ring-[#F7BE38]/50 sm:gap-2 sm:px-3.5 sm:py-1 sm:text-[10.5px] sm:tracking-[0.18em]">
+                <Flame className="h-2.5 w-2.5 animate-pulse fill-[#F7BE38] text-[#F7BE38] sm:h-3 sm:w-3" />
+                PAKET HEMAT • S/D Rp 11.000
+              </span>
+              <h2 className="font-display mt-2 text-[20px] leading-[1.04] text-[#FFFDF9] uppercase sm:mt-2.5 sm:text-[1.95rem] md:text-[2.25rem] xl:text-[2.85rem]">
+                PAKET BUNDLING HEMAT,{' '}
+                <span className="text-[#F7BE38]">NONGKRONG MAKIN PUAS.</span>
+              </h2>
+              <p className="mt-1.5 max-w-lg text-[11px] leading-relaxed text-[#E9DEC9]/85 sm:mt-2 sm:text-sm">
+                Hemat hingga Rp 11.000 dibanding beli satuan—cocok buat berdua atau nongkrong bareng.
+              </p>
 
-      {/* OVERLAPPING 4-COLUMN HIGH-IMPACT BUNDLING CARDS (Compact Level Swipe Deck on HP, 4-Col Grid on Desktop!) */}
-      <div className="relative z-20 mx-auto -mt-11 max-w-7xl px-4 sm:-mt-28 sm:px-6 lg:-mt-32 lg:px-8">
-        <p className="mb-2 text-center font-mono-receipt text-[8.5px] font-bold tracking-[0.18em] text-[#F7BE38] uppercase sm:hidden">
+              {/* Quick Value Proof Pills */}
+              <div className="mt-2.5 hidden flex-wrap gap-1.5 text-[10.5px] font-bold text-[#F7BE38] sm:mt-3.5 sm:flex">
+                <span className="rounded-full bg-white/10 px-2.5 py-0.5 ring-1 ring-white/15 backdrop-blur-sm">
+                  ✓ Hemat s/d 14%
+                </span>
+                <span className="rounded-full bg-white/10 px-2.5 py-0.5 ring-1 ring-white/15 backdrop-blur-sm">
+                  ✓ Porsi 2 – 4 Orang
+                </span>
+                <span className="rounded-full bg-white/10 px-2.5 py-0.5 ring-1 ring-white/15 backdrop-blur-sm">
+                  ✓ 1 Klik Masuk Nampan
+                </span>
+              </div>
+            </div>
+
+            {/* Balanced Right Column: Floating Dish Previews + CTA together (no empty dark gap) */}
+            <div className="flex shrink-0 flex-row items-center gap-3 md:flex-col md:items-end md:gap-4">
+              <div
+                aria-hidden="true"
+                className="pointer-events-none hidden items-center -space-x-2.5 md:flex lg:gap-2.5 lg:space-x-0"
+              >
+                {[
+                  { src: '/images/takoyaki.jpg', delay: 0, dur: 4.4 },
+                  { src: '/images/cheese-pull.jpg', delay: 0.4, dur: 5 },
+                  { src: '/images/topokki.jpg', delay: 0.8, dur: 4.7 },
+                ].map((d, i) => (
+                  <motion.div
+                    key={d.src}
+                    animate={{ y: [0, -6, 0], rotate: [i === 1 ? 2 : -2, i === 1 ? -2 : 2, i === 1 ? 2 : -2] }}
+                    transition={{ repeat: Infinity, duration: d.dur, delay: d.delay, ease: 'easeInOut' }}
+                    className="h-14 w-14 overflow-hidden rounded-full border-2 border-[#F7BE38]/75 shadow-[0_10px_24px_rgba(0,0,0,0.55)] lg:h-16 lg:w-16"
+                  >
+                    <img src={d.src} alt="" className="h-full w-full scale-115 object-cover" />
+                  </motion.div>
+                ))}
+              </div>
+
+              <motion.a
+                href="#rakit-jajan"
+                whileHover={{ scale: 1.04, y: -2 }}
+                whileTap={{ scale: 0.96 }}
+                className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-[#EAA221] px-4 py-2 text-[10.5px] font-extrabold tracking-wider text-[#161412] uppercase shadow-lg transition hover:bg-[#F7BE38] sm:gap-2 sm:px-5 sm:py-2.5 sm:text-xs"
+              >
+                RAKIT SATUAN
+                <ArrowRight className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
+              </motion.a>
+            </div>
+          </motion.div>
+        </motion.div>
+      </div>
+
+      {/* OVERLAPPING 4-COLUMN HIGH-IMPACT BUNDLING CARDS (Neatly aligned baseline, compact & balanced!) */}
+      <motion.div
+        style={isSmUp ? { y: cardsRowY } : undefined}
+        className="relative z-20 mx-auto -mt-9 max-w-7xl px-5 will-change-transform sm:-mt-16 sm:px-9 lg:-mt-18 lg:px-12"
+      >
+        <motion.p
+          animate={{ x: [-3, 3, -3] }}
+          transition={{ repeat: Infinity, duration: 2.2, ease: 'easeInOut' }}
+          className="mb-2 text-center font-mono-receipt text-[8.5px] font-bold tracking-[0.18em] text-[#F7BE38] uppercase sm:hidden"
+        >
           ← Geser 4 paket hemat →
-        </p>
+        </motion.p>
         <div
           ref={carouselRef}
           onScroll={handleCarouselScroll}
-          className="no-scrollbar -mx-4 flex snap-x snap-mandatory items-stretch gap-3 overflow-x-auto px-4 pt-1 pb-3 sm:mx-0 sm:grid sm:grid-cols-2 sm:gap-5 sm:overflow-visible sm:px-0 sm:pt-0 sm:pb-0 lg:grid-cols-4"
+          className="no-scrollbar -mx-5 flex snap-x snap-mandatory items-stretch gap-3 overflow-x-auto px-5 pt-1 pb-3 sm:mx-0 sm:grid sm:grid-cols-2 sm:gap-4 sm:overflow-visible sm:px-0 sm:pt-0 sm:pb-0 lg:grid-cols-4"
         >
           {COMBO_PACKAGES.map((combo, idx) => {
             const savings = combo.originalPrice - combo.price;
@@ -214,56 +219,81 @@ export const ComboSection: React.FC = () => {
               .map((inc) => MENU_ITEMS.find((m) => m.id === inc.menuId))
               .filter((m): m is NonNullable<typeof m> => Boolean(m));
 
+            const isActiveMobileCard = !isSmUp && idx === activeCardIdx;
+
             return (
               <motion.div
                 key={combo.id}
-                style={isSmUp ? { y: idx % 2 === 0 ? cardsEvenY : cardsOddY } : undefined}
-                initial={{ opacity: 0, y: isSmUp ? 54 + idx * 8 : 32, scale: 0.96 }}
-                whileInView={{ opacity: 1, y: 0, scale: 1 }}
+                initial={{ opacity: 0, y: 30, scale: 0.94 }}
+                whileInView={{
+                  opacity: isSmUp ? 1 : isActiveMobileCard ? 1 : 0.88,
+                  y: 0,
+                  scale: isSmUp ? 1 : isActiveMobileCard ? 1 : 0.96,
+                }}
                 viewport={{ once: false, amount: 'some' }}
                 transition={{
-                  duration: 0.72,
-                  delay: isSmUp ? idx * 0.09 : idx * 0.05,
+                  duration: 0.52,
+                  delay: isSmUp ? idx * 0.08 : idx * 0.04,
                   ease: [0.16, 1, 0.3, 1],
                 }}
-                whileHover={isSmUp ? { scale: 1.035 } : undefined}
-                className={`group relative flex w-[228px] shrink-0 snap-start flex-col justify-between overflow-hidden rounded-[18px] p-3 will-change-transform transition-shadow sm:h-full sm:w-auto sm:rounded-[30px] sm:p-5 ${isFeatured
-                  ? 'bg-gradient-to-b from-[#2B1310] via-[#1C1412] to-[#161412] text-[#FFFDF9] shadow-[0_14px_32px_rgba(201,42,42,0.28)] ring-2 ring-[#EAA221] sm:shadow-[0_18px_45px_rgba(201,42,42,0.32)]'
-                  : 'bg-[#FFFDF9] text-[#161412] shadow-md ring-1 ring-[#161412]/12 hover:shadow-[0_26px_55px_rgba(22,20,18,0.18)] hover:ring-2 hover:ring-[#EAA221] sm:shadow-xl'
+                whileHover={isSmUp ? { y: -6, scale: 1.02 } : undefined}
+                whileTap={{ scale: 0.985 }}
+                className={`group relative flex w-[228px] shrink-0 snap-start flex-col justify-between overflow-hidden rounded-[18px] p-3 will-change-transform transition-shadow sm:h-full sm:w-auto sm:rounded-[24px] sm:p-4.5 ${isFeatured
+                  ? 'bg-gradient-to-b from-[#2B1310] via-[#1C1412] to-[#161412] text-[#FFFDF9] shadow-[0_14px_32px_rgba(201,42,42,0.28)] ring-2 ring-[#EAA221] sm:shadow-[0_18px_40px_rgba(201,42,42,0.3)]'
+                  : 'bg-[#FFFDF9] text-[#161412] shadow-md ring-1 ring-[#161412]/12 hover:shadow-[0_22px_45px_rgba(22,20,18,0.16)] hover:ring-2 hover:ring-[#EAA221] sm:shadow-lg'
                   }`}
               >
+                {/* Subtle animated golden shimmer sweep across featured card */}
+                {isFeatured && (
+                  <motion.span
+                    aria-hidden="true"
+                    animate={{ x: ['-140%', '240%'] }}
+                    transition={{ repeat: Infinity, repeatDelay: 3.4, duration: 1.4, ease: 'easeInOut' }}
+                    className="pointer-events-none absolute inset-y-0 -left-1/3 w-1/3 -skew-x-18 bg-gradient-to-r from-transparent via-[#F7BE38]/18 to-transparent"
+                  />
+                )}
+
                 {/* Top Ribbon Banner */}
                 <div className="flex items-center justify-between gap-1.5 sm:gap-2">
                   <span
-                    className={`inline-flex items-center gap-0.5 rounded-full px-2 py-0.5 text-[8.5px] font-extrabold tracking-wider uppercase shadow-sm sm:gap-1 sm:px-3 sm:py-1 sm:text-[10px] ${isFeatured
+                    className={`inline-flex items-center gap-0.5 rounded-full px-2 py-0.5 text-[8.5px] font-extrabold tracking-wider uppercase shadow-sm sm:gap-1 sm:px-2.5 sm:py-1 sm:text-[9.5px] ${isFeatured
                       ? 'bg-[#C92A2A] text-white ring-1 ring-[#F7BE38]/60'
                       : 'bg-[#EAA221] text-[#161412]'
                       }`}
                   >
-                    <Sparkles className="h-2.5 w-2.5" />
+                    <Sparkles className="h-2.5 w-2.5 animate-pulse" />
                     {isFeatured ? 'BEST VALUE' : combo.badge}
                   </span>
 
-                  <span
-                    className={`inline-flex items-center gap-0.5 rounded-full px-2 py-0.5 font-mono-receipt text-[9px] font-extrabold sm:gap-1 sm:px-2.5 sm:py-1 sm:text-[10px] ${isFeatured
+                  <motion.span
+                    animate={{ scale: [1, 1.08, 1] }}
+                    transition={{ repeat: Infinity, duration: 2.6, delay: idx * 0.4, ease: 'easeInOut' }}
+                    className={`inline-flex items-center gap-0.5 rounded-full px-2 py-0.5 font-mono-receipt text-[9px] font-extrabold sm:gap-1 sm:px-2 sm:py-0.5 sm:text-[10px] ${isFeatured
                       ? 'bg-[#EAA221] text-[#161412]'
                       : 'bg-emerald-600 text-white shadow-sm'
                       }`}
                   >
                     <Tag className="h-2.5 w-2.5" />
                     -{discountPct}%
-                  </span>
+                  </motion.span>
                 </div>
 
-                {/* MULTI-DISH FAN COLLAGE */}
-                <div className="mt-2.5 sm:mt-4">
+                {/* MULTI-DISH FAN COLLAGE (Gentle living micro-float!) */}
+                <div className="mt-2.5 sm:mt-3.5">
                   <div className="flex items-center justify-between">
-                    <div className="flex items-center -space-x-2.5 transition-all duration-300 group-hover:-space-x-2 sm:-space-x-3.5">
+                    <div className="flex items-center -space-x-2.5 transition-all duration-300 group-hover:-space-x-2 sm:-space-x-3">
                       {dishThumbs.map((d, dIdx) => (
-                        <div
+                        <motion.div
                           key={`${combo.id}-${d.id}-${dIdx}`}
+                          animate={{ y: [0, -3.5, 0] }}
+                          transition={{
+                            repeat: Infinity,
+                            duration: 2.8 + dIdx * 0.45,
+                            delay: idx * 0.25 + dIdx * 0.3,
+                            ease: 'easeInOut',
+                          }}
                           style={{ zIndex: dishThumbs.length - dIdx }}
-                          className={`relative h-10 w-10 overflow-hidden rounded-full border-2 bg-[#E9DEC9] shadow-md transition-transform duration-300 group-hover:scale-105 sm:h-14 sm:w-14 sm:border-3 ${isFeatured ? 'border-[#EAA221]' : 'border-[#FFFDF9]'
+                          className={`relative h-10 w-10 overflow-hidden rounded-full border-2 bg-[#E9DEC9] shadow-md transition-transform duration-300 group-hover:scale-105 sm:h-12 sm:w-12 ${isFeatured ? 'border-[#EAA221]' : 'border-[#FFFDF9]'
                             }`}
                         >
                           <img
@@ -271,12 +301,12 @@ export const ComboSection: React.FC = () => {
                             alt={d.name}
                             className="h-full w-full scale-105 object-cover"
                           />
-                        </div>
+                        </motion.div>
                       ))}
                     </div>
 
                     <span
-                      className={`inline-flex items-center gap-0.5 rounded-lg px-2 py-0.5 text-[9px] font-bold sm:gap-1 sm:rounded-xl sm:px-2.5 sm:py-1 sm:text-[10px] ${isFeatured
+                      className={`inline-flex items-center gap-0.5 rounded-lg px-2 py-0.5 text-[9px] font-bold sm:gap-1 sm:rounded-xl sm:px-2 sm:py-1 sm:text-[10px] ${isFeatured
                         ? 'bg-white/10 text-[#F7BE38]'
                         : 'bg-[#F6EFE2] text-[#161412]/80'
                         }`}
@@ -288,7 +318,7 @@ export const ComboSection: React.FC = () => {
 
                   {/* Prominent Savings Banner */}
                   <div
-                    className={`mt-2.5 inline-flex items-center gap-1 rounded-md px-2 py-0.5 font-mono-receipt text-[9px] font-extrabold sm:mt-4 sm:rounded-lg sm:px-2.5 sm:py-1 sm:text-[11px] ${isFeatured
+                    className={`mt-2.5 inline-flex items-center gap-1 rounded-md px-2 py-0.5 font-mono-receipt text-[9px] font-extrabold sm:mt-3 sm:rounded-lg sm:px-2.5 sm:py-0.5 sm:text-[10.5px] ${isFeatured
                       ? 'bg-emerald-500/20 text-emerald-300 ring-1 ring-emerald-400/40'
                       : 'bg-emerald-50 text-emerald-800 ring-1 ring-emerald-200'
                       }`}
@@ -297,7 +327,7 @@ export const ComboSection: React.FC = () => {
                   </div>
 
                   <h3
-                    className={`font-display mt-1.5 truncate text-[15px] leading-tight tracking-wide uppercase sm:mt-2.5 sm:whitespace-normal sm:text-2xl ${isFeatured ? 'text-[#F7BE38]' : 'text-[#161412] group-hover:text-[#C92A2A]'
+                    className={`font-display mt-1.5 truncate text-[15px] leading-tight tracking-wide uppercase sm:mt-2 sm:whitespace-normal sm:text-xl ${isFeatured ? 'text-[#F7BE38]' : 'text-[#161412] group-hover:text-[#C92A2A]'
                       }`}
                   >
                     {combo.name}
@@ -305,7 +335,7 @@ export const ComboSection: React.FC = () => {
 
                   {/* Bundle Contents Checklist */}
                   <ul
-                    className={`mt-2 space-y-1 text-[10px] sm:mt-3 sm:space-y-1.5 sm:text-xs ${isFeatured ? 'text-[#E9DEC9]/90' : 'text-[#161412]/80'
+                    className={`mt-2 space-y-1 text-[10px] sm:mt-2.5 sm:space-y-1.5 sm:text-[11.5px] ${isFeatured ? 'text-[#E9DEC9]/90' : 'text-[#161412]/80'
                       }`}
                   >
                     {combo.itemsSummary.map((line) => (
@@ -326,13 +356,13 @@ export const ComboSection: React.FC = () => {
 
                 {/* Price + Per-Person Value + Bold CTA */}
                 <div
-                  className={`mt-3 border-t border-dashed pt-2.5 sm:mt-5 sm:pt-4 ${isFeatured ? 'border-white/20' : 'border-[#161412]/15'
+                  className={`mt-3 border-t border-dashed pt-2.5 sm:mt-4 sm:pt-3.5 ${isFeatured ? 'border-white/20' : 'border-[#161412]/15'
                     }`}
                 >
                   <div className="flex items-end justify-between">
                     <div>
                       <span
-                        className={`block font-mono-receipt text-[10px] line-through sm:text-xs ${isFeatured ? 'text-white/45' : 'text-[#161412]/45'
+                        className={`block font-mono-receipt text-[10px] line-through sm:text-[11px] ${isFeatured ? 'text-white/45' : 'text-[#161412]/45'
                           }`}
                       >
                         {formatRupiah(combo.originalPrice)}
@@ -345,7 +375,7 @@ export const ComboSection: React.FC = () => {
                       </span>
                     </div>
                     <span
-                      className={`font-mono-receipt text-base font-extrabold sm:text-2xl ${isFeatured ? 'text-[#FFFDF9]' : 'text-[#C92A2A]'
+                      className={`font-mono-receipt text-base font-extrabold sm:text-xl ${isFeatured ? 'text-[#FFFDF9]' : 'text-[#C92A2A]'
                         }`}
                     >
                       {formatRupiah(combo.price)}
@@ -356,7 +386,7 @@ export const ComboSection: React.FC = () => {
                     type="button"
                     whileTap={{ scale: 0.94 }}
                     onClick={() => handleAddCombo(combo)}
-                    className={`mt-2.5 flex w-full items-center justify-center gap-1 rounded-full py-2 text-[10px] font-extrabold tracking-wider uppercase shadow-lg transition sm:mt-3.5 sm:gap-1.5 sm:py-3 sm:text-xs ${isJustAdded
+                    className={`mt-2.5 flex w-full items-center justify-center gap-1 rounded-full py-2 text-[10px] font-extrabold tracking-wider uppercase shadow-lg transition sm:mt-3 sm:gap-1.5 sm:py-2.5 sm:text-[11.5px] ${isJustAdded
                       ? 'bg-emerald-600 text-white'
                       : isFeatured
                         ? 'bg-[#EAA221] text-[#161412] hover:bg-[#F7BE38]'
@@ -397,7 +427,7 @@ export const ComboSection: React.FC = () => {
             />
           ))}
         </div>
-      </div>
+      </motion.div>
 
       {/* Soft cream-to-warm bottom bridge into OrderFlowSection */}
       <div
