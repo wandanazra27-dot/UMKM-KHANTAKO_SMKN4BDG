@@ -61,6 +61,7 @@ export default function LocationsSection({
   );
   const [isMapLoaded, setIsMapLoaded] = useState<boolean>(false);
   const [copiedId, setCopiedId] = useState<string | null>(null);
+  const [mobileLocTab, setMobileLocTab] = useState<'info' | 'peta'>('info');
   const [canScrollTabsLeft, setCanScrollTabsLeft] = useState(false);
   const [canScrollTabsRight, setCanScrollTabsRight] = useState(false);
   const tabRefs = useRef<Array<HTMLButtonElement | null>>([]);
@@ -72,7 +73,7 @@ export default function LocationsSection({
     if (isMapLoaded) return;
     const timer = window.setTimeout(() => setIsMapLoaded(true), 2200);
     return () => window.clearTimeout(timer);
-  }, [isMapLoaded, activeId]);
+  }, [isMapLoaded, activeId, mobileLocTab]);
 
   const activePermanentIndex = Math.max(
     0,
@@ -428,6 +429,46 @@ export default function LocationsSection({
           )}
         </ScrollReveal>
 
+        {/* Mobile Info / Peta Glass Switcher (< lg) */}
+        <div className="relative mx-auto mb-4 grid max-w-xs grid-cols-2 gap-1 overflow-hidden rounded-full border border-white/25 bg-[#181412]/55 p-1 shadow-[0_10px_28px_rgba(0,0,0,0.34),inset_0_1px_0_rgba(255,255,255,0.28),inset_0_-1px_0_rgba(255,255,255,0.08)] backdrop-blur-2xl backdrop-saturate-150 lg:hidden">
+          <span
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-x-3 top-0 h-1/2 rounded-full bg-gradient-to-b from-white/[0.16] via-white/[0.04] to-transparent"
+          />
+          {(
+            [
+              { id: 'info', label: 'Info Cabang' },
+              { id: 'peta', label: 'Peta Maps' },
+            ] as const
+          ).map((item) => {
+            const isActive = mobileLocTab === item.id;
+            return (
+              <button
+                key={item.id}
+                type="button"
+                onClick={() => {
+                  if (item.id === 'peta' && mobileLocTab !== 'peta') {
+                    setIsMapLoaded(false);
+                  }
+                  setMobileLocTab(item.id);
+                }}
+                className={`relative z-10 cursor-pointer rounded-full py-1.5 text-[11px] font-extrabold tracking-wide uppercase transition-colors ${
+                  isActive ? 'text-[#161412]' : 'text-[#FFFDF9]/85 hover:text-white'
+                }`}
+              >
+                {isActive && (
+                  <motion.span
+                    layoutId="mobileLocTabPill"
+                    transition={{ type: 'spring', stiffness: 420, damping: 32 }}
+                    className="absolute inset-0 rounded-full bg-[#EAA221] shadow-[0_4px_14px_rgba(234,162,33,0.4)]"
+                  />
+                )}
+                <span className="relative z-10">{item.label}</span>
+              </button>
+            );
+          })}
+        </div>
+
         <div
           id={`panel-branch-${activeBranch.id}`}
           role="tabpanel"
@@ -439,7 +480,9 @@ export default function LocationsSection({
             whileInView={{ opacity: 1, x: 0, y: 0, scale: 1 }}
             viewport={{ once: true, amount: 'some' }}
             transition={{ duration: 0.65, ease: [0.16, 1, 0.3, 1] }}
-            className="flex h-full flex-col overflow-hidden rounded-2xl border border-[#EF4444]/25 bg-gradient-to-br from-[#3A1412]/75 via-[#1E1412]/90 to-[#140F0D] p-4 shadow-[0_18px_44px_rgb(22_20_18/0.65)] sm:p-5"
+            className={`h-full flex-col overflow-hidden rounded-2xl border border-[#EF4444]/25 bg-gradient-to-br from-[#3A1412]/75 via-[#1E1412]/90 to-[#140F0D] p-4 shadow-[0_18px_44px_rgb(22_20_18/0.65)] sm:p-5 lg:flex ${
+              mobileLocTab === 'info' ? 'flex' : 'hidden'
+            }`}
           >
             <AnimatePresence mode="wait">
               <motion.div
@@ -602,7 +645,11 @@ export default function LocationsSection({
             </AnimatePresence>
           </motion.article>
 
-          <div className="flex h-full min-h-[280px] flex-col overflow-hidden rounded-2xl border border-[#DC2626]/30 bg-soft-charcoal shadow-[0_18px_44px_rgb(22_20_18/0.65)] sm:min-h-[340px]">
+          <div
+            className={`h-full min-h-[320px] flex-col overflow-hidden rounded-2xl border border-[#DC2626]/30 bg-soft-charcoal shadow-[0_18px_44px_rgb(22_20_18/0.65)] sm:min-h-[360px] lg:flex ${
+              mobileLocTab === 'peta' ? 'flex' : 'hidden'
+            }`}
+          >
             <div className="flex items-center justify-between gap-3 border-b border-[#DC2626]/30 bg-[#1E1210] px-4 py-3 sm:px-5 sm:py-3.5">
               <div className="flex min-w-0 items-center gap-2">
                 <span
@@ -624,7 +671,7 @@ export default function LocationsSection({
               </a>
             </div>
 
-            <div className="relative h-[260px] flex-1 overflow-hidden bg-charcoal-ink sm:h-[320px] lg:h-auto lg:min-h-[320px]">
+            <div className="relative h-[300px] flex-1 overflow-hidden bg-charcoal-ink sm:h-[340px] lg:h-auto lg:min-h-[320px]">
               {!isMapLoaded && (
                 <div
                   aria-hidden="true"
@@ -638,7 +685,7 @@ export default function LocationsSection({
               )}
 
               <iframe
-                key={activeBranch.embedUrl}
+                key={`${activeBranch.embedUrl}-${mobileLocTab}`}
                 title={`Peta lokasi ${activeBranch.name}`}
                 src={activeBranch.embedUrl}
                 allowFullScreen
