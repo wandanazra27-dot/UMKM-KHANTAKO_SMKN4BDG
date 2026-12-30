@@ -204,53 +204,64 @@ export default async function handler(req: VercelRequestLike, res: VercelRespons
       res.status(200).json({ ok: false, hasKey: false, reason: 'missing_api_key' });
       return;
     }
-    const keyType = apiKey.startsWith('AQ.')
-      ? 'vertex_express'
-      : apiKey.startsWith('AIza')
-        ? 'ai_studio'
-        : 'other';
     const testModel = process.env.GEMINI_MODEL?.trim() || 'gemini-2.5-flash';
-    const testUrl =
-      keyType === 'vertex_express'
-        ? `https://aiplatform.googleapis.com/v1/publishers/google/models/${encodeURIComponent(
-            testModel
-          )}:generateContent`
-        : `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(
-            testModel
-          )}:generateContent`;
-    try {
-      const r = await fetch(testUrl, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'x-goog-api-key': apiKey,
-        },
-        body: JSON.stringify({
-          contents: [{ role: 'user', parts: [{ text: 'Balas dengan satu kata: OK' }] }],
-          generationConfig: {
-            maxOutputTokens: 32,
-            ...(testModel.startsWith('gemini-2.5') ? { thinkingConfig: { thinkingBudget: 0 } } : {}),
+    const testEndpoints = [
+      {
+        name: 'ai_studio',
+        url: `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(
+          testModel
+        )}:generateContent`,
+      },
+      {
+        name: 'vertex_express',
+        url: `https://aiplatform.googleapis.com/v1/publishers/google/models/${encodeURIComponent(
+          testModel
+        )}:generateContent`,
+      },
+    ];
+    let lastReport: Record<string, unknown> = { ok: false, hasKey: true, model: testModel };
+    for (const ep of testEndpoints) {
+      try {
+        const r = await fetch(ep.url, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'x-goog-api-key': apiKey,
           },
-        }),
-      });
-      const txt = await r.text();
-      res.status(200).json({
-        ok: r.ok,
-        hasKey: true,
-        keyType,
-        model: testModel,
-        status: r.status,
-        preview: txt.slice(0, 220),
-      });
-    } catch (err) {
-      res.status(200).json({
-        ok: false,
-        hasKey: true,
-        keyType,
-        model: testModel,
-        error: err instanceof Error ? err.message : 'fetch_failed',
-      });
+          body: JSON.stringify({
+            contents: [{ role: 'user', parts: [{ text: 'Balas dengan satu kata: OK' }] }],
+            generationConfig: {
+              maxOutputTokens: 32,
+              ...(testModel.startsWith('gemini-2.5')
+                ? { thinkingConfig: { thinkingBudget: 0 } }
+                : {}),
+            },
+          }),
+        });
+        const txt = await r.text();
+        lastReport = {
+          ok: r.ok,
+          hasKey: true,
+          endpoint: ep.name,
+          model: testModel,
+          status: r.status,
+          preview: txt.slice(0, 220),
+        };
+        if (r.ok) {
+          res.status(200).json(lastReport);
+          return;
+        }
+      } catch (err) {
+        lastReport = {
+          ok: false,
+          hasKey: true,
+          endpoint: ep.name,
+          model: testModel,
+          error: err instanceof Error ? err.message : 'fetch_failed',
+        };
+      }
     }
+    res.status(200).json(lastReport);
     return;
   }
 
@@ -337,29 +348,18 @@ export default async function handler(req: VercelRequestLike, res: VercelRespons
     new Set([primaryModel, 'gemini-2.5-flash', 'gemini-2.0-flash', 'gemini-2.5-flash-lite'])
   );
 
-  // Auto-detect Google Vertex AI Express Mode keys (prefix "AQ.") vs Google AI Studio keys (prefix "AIza")
-  const isVertexExpressKey = apiKey.startsWith('AQ.');
-  const endpointBuilders: Array<(model: string) => string> = isVertexExpressKey
-    ? [
-        (m) =>
-          `https://aiplatform.googleapis.com/v1/publishers/google/models/${encodeURIComponent(
-            m
-          )}:generateContent`,
-        (m) =>
-          `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(
-            m
-          )}:generateContent`,
-      ]
-    : [
-        (m) =>
-          `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(
-            m
-          )}:generateContent`,
-        (m) =>
-          `https://aiplatform.googleapis.com/v1/publishers/google/models/${encodeURIComponent(
-            m
-          )}:generateContent`,
-      ];
+  // Always try Google AI Studio (generativelanguage.googleapis.com) first — in 2026 AI Studio also issues "AQ." keys!
+  // Fallback to Vertex AI Express Mode (aiplatform.googleapis.com) only if AI Studio rejects the key.
+  const endpointBuilders: Array<(model: string) => string> = [
+    (m) =>
+      `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(
+        m
+      )}:generateContent`,
+    (m) =>
+      `https://aiplatform.googleapis.com/v1/publishers/google/models/${encodeURIComponent(
+        m
+      )}:generateContent`,
+  ];
 
   for (const buildUrl of endpointBuilders) {
     for (const model of candidateModels) {
