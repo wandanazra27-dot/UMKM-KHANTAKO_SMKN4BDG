@@ -1,8 +1,8 @@
 # UMAMI × KHANTAKO — Interactive Landing Page UMKM
 
-**UMAMI** adalah produk digital landing page interaktif karya **Tim lhomba? (SMKN 4 Bandung)** yang dirancang khusus untuk **UMKM KHANTAKO** (*Japanese & Korean Street Food* — Bandung & Kabupaten Bandung, Jawa Barat), dikembangkan dengan pendekatan **Vibe Coding** untuk kompetisi **VIBEIT 2026 — Informatics Expo UII**.
+**UMAMI** adalah produk digital landing page interaktif karya **Tim lhomba? (SMKN 4 Bandung)** yang dirancang khusus untuk **UMKM KHANTAKO** (*Japanese & Korean Street Food* — Bandung & Garut, Jawa Barat), dikembangkan dengan pendekatan **Vibe Coding** untuk kompetisi **VIBEIT 2026 — Informatics Expo UII**.
 
-> **Live Website:** https://umkm-khantakoumami.vercel.app
+> **Live Website:** https://umkm-khantako-umami.vercel.app
 
 ---
 
@@ -13,8 +13,8 @@ Terinspirasi dari istilah kuliner Jepang untuk *rasa gurih autentik* (ciri khas 
 - **U — UMKM Digital**: Etalase resmi modern untuk identitas, 7 menu asli (19 varian), dan 20+ jejak event UMKM KHANTAKO.
 - **M — Menu Interaktif**: Meja Bundar 7 Menu & Buku Panduan Rasa 3D agar pembeli langsung paham bahan halal, saus, & harga lapak.
 - **A — Atur Nampan**: Rakit isian, saus, & topping secara visual dengan struk live, animasi *Fly-to-Nampan*, & split bill otomatis (1–5 orang).
-- **M — Maps 5 Cabang**: Peta Google Maps interaktif, alamat, & status buka real-time WIB untuk 5 outlet resmi Bandung.
-- **I — Intelijen AI**: 2 asisten pintar terpisah — **AI "Bingung Pilih?"** (rekomendasi menu sesuai mood & budget) dan **"Asisten Khantako"** (FAQ & CS otomatis terhubung ke WhatsApp).
+- **M — Maps 5 Cabang**: Peta Google Maps interaktif, alamat, & status buka real-time WIB untuk 5 outlet resmi Bandung & Garut.
+- **I — Intelijen AI**: 2 asisten pintar Hybrid **Gemini AI** — **AI "Bingung Pilih?"** (rekomendasi menu sesuai mood, budget & alergi) dan **"Asisten Khantako"** (FAQ & CS otomatis terhubung ke WhatsApp).
 
 ---
 
