@@ -223,14 +223,10 @@ export const SectionTransition: React.FC<SectionTransitionProps> = ({
               PAHAM RASA
             </span>
 
-            {/* Center Icon Seal (Racik Nampan) with living gentle tilt & pulse */}
-            <motion.span
-              animate={{ rotate: [-7, 7, -7], scale: [1, 1.07, 1] }}
-              transition={{ repeat: Infinity, duration: 3, ease: 'easeInOut' }}
-              className="relative flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-[#EAA221] bg-[#C92A2A] shadow-sm will-change-transform sm:h-8 sm:w-8"
-            >
+            {/* Center Icon Seal (Racik Nampan) — crisp non-nested layer so Android Chrome never drops paint */}
+            <span className="relative z-10 flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-[#EAA221] bg-[#C92A2A] shadow-sm sm:h-8 sm:w-8">
               <UtensilsCrossed className="h-3.5 w-3.5 text-[#F7BE38] sm:h-4 sm:w-4" />
-            </motion.span>
+            </span>
 
             <span className="inline-flex items-center gap-1.5 font-mono-receipt text-[10px] font-extrabold tracking-[0.14em] text-[#161412] uppercase sm:text-[11px]">
               <span>MULAI RACIK NAMPAN</span>
@@ -361,15 +357,10 @@ export const SectionTransition: React.FC<SectionTransitionProps> = ({
               MAU LEBIH HEMAT?
             </span>
 
-            {/* Center Living Discount Tag Seal */}
-            <motion.span
-              style={{ rotate: medallionRotate, scale: medallionScale }}
-              animate={{ rotate: [-6, 6, -6] }}
-              transition={{ repeat: Infinity, duration: 3.2, ease: 'easeInOut' }}
-              className="relative flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-[#F7BE38] bg-gradient-to-br from-[#EAA221] to-[#C87D0E] shadow-[0_0_12px_rgba(247,190,56,0.45)] will-change-transform sm:h-8 sm:w-8"
-            >
+            {/* Center Discount Tag Seal */}
+            <span className="relative z-10 flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-[#F7BE38] bg-gradient-to-br from-[#EAA221] to-[#C87D0E] shadow-[0_0_12px_rgba(247,190,56,0.45)] sm:h-8 sm:w-8">
               <Tag className="h-3.5 w-3.5 text-[#161412] sm:h-4 sm:w-4" />
-            </motion.span>
+            </span>
 
             <span className="relative inline-flex items-center gap-1.5 font-mono-receipt text-[10px] font-extrabold tracking-[0.14em] text-[#F7BE38] uppercase sm:text-[11px]">
               <span>PAKET BUNDLING S/D 14%</span>
@@ -480,14 +471,10 @@ export const SectionTransition: React.FC<SectionTransitionProps> = ({
               TERBUKTI 20+ EVENT
             </span>
 
-            {/* Center Living Event Booth Seal */}
-            <motion.span
-              animate={{ rotate: [-8, 8, -8], scale: [1, 1.08, 1] }}
-              transition={{ repeat: Infinity, duration: 2.8, ease: 'easeInOut' }}
-              className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-[#F7BE38] bg-[#C92A2A] shadow-[0_0_10px_rgba(201,42,42,0.35)] will-change-transform sm:h-8 sm:w-8"
-            >
+            {/* Center Event Booth Seal */}
+            <span className="relative z-10 flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-[#F7BE38] bg-[#C92A2A] shadow-[0_0_10px_rgba(201,42,42,0.35)] sm:h-8 sm:w-8">
               <Store className="h-3.5 w-3.5 text-[#FFF5D6] sm:h-4 sm:w-4" />
-            </motion.span>
+            </span>
 
             <span className="inline-flex items-center gap-1.5 font-mono-receipt text-[10px] font-extrabold tracking-[0.12em] text-[#161412] uppercase whitespace-nowrap sm:text-[11px] sm:tracking-[0.14em]">
               <span>BOOKING BOX &amp; BOOTH</span>
@@ -570,13 +557,9 @@ export const SectionTransition: React.FC<SectionTransitionProps> = ({
             transition={{ repeat: Infinity, repeatDelay: 2.4, duration: 1.15, ease: 'easeInOut' }}
             className="pointer-events-none absolute inset-y-0 -left-1/3 w-1/3 -skew-x-20 bg-gradient-to-r from-transparent via-[#EAA221]/30 to-transparent"
           />
-          <motion.span
-            animate={{ rotate: [0, 12, -12, 0], scale: [1, 1.08, 1] }}
-            transition={{ repeat: Infinity, duration: 3.2, ease: 'easeInOut' }}
-            className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full border border-[#EAA221] bg-[#161412] shadow-xs will-change-transform sm:h-7 sm:w-7"
-          >
+          <span className="relative z-10 flex h-6 w-6 shrink-0 items-center justify-center rounded-full border border-[#EAA221] bg-[#161412] shadow-xs sm:h-7 sm:w-7">
             <Camera className="h-3 w-3 text-[#F7BE38] sm:h-3.5 sm:w-3.5" />
-          </motion.span>
+          </span>
           <span className="font-mono-receipt text-[9.5px] font-extrabold tracking-[0.12em] uppercase sm:text-[11px] sm:tracking-[0.15em]">
             INTIP MOMEN SERU DI BOOTH
           </span>

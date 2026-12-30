@@ -412,7 +412,7 @@ export const ReviewsSection: React.FC = () => {
       <div ref={trackRef} className="relative h-[155vh] lg:h-[210vh]">
         <div
           ref={heroStageRef}
-          className="sticky top-0 flex h-[100svh] w-full flex-col justify-center overflow-hidden pt-16 pb-14 sm:pb-4 lg:h-screen lg:pb-0"
+          className="sticky top-0 flex h-[100svh] w-full flex-col justify-center overflow-hidden pt-28 pb-4 sm:pt-28 sm:pb-6 lg:h-screen lg:pt-20 lg:pb-0"
         >
           {/* Warm Ambient Golden & Crimson Radial Glow */}
           <div
@@ -429,7 +429,7 @@ export const ReviewsSection: React.FC = () => {
               y: giantY,
               opacity: giantOpacity,
             }}
-            className="pointer-events-none absolute inset-0 z-20 flex flex-col items-center justify-center px-4 text-center"
+            className="pointer-events-none absolute inset-0 z-20 flex flex-col items-center justify-center px-4 pt-20 text-center lg:pt-12"
           >
             <span className="inline-flex items-center gap-1.5 rounded-full bg-[#161412] px-4 py-1.5 text-[10px] font-bold tracking-[0.2em] text-[#F7BE38] uppercase shadow-xl sm:text-[11px] sm:tracking-[0.24em]">
               <BadgeCheck className="h-3.5 w-3.5 text-emerald-400 sm:h-4 sm:w-4" />

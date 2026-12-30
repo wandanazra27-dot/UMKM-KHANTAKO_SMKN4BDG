@@ -315,7 +315,7 @@ export const SignatureStageSection: React.FC<SignatureStageSectionProps> = ({
           {/* MOBILE & IPAD-PORTRAIT HEADER BEFORE MANUAL SCROLL ZOOM */}
           <motion.div
             style={!isDesktop ? { opacity: mobileHeaderOpacity } : undefined}
-            className="pointer-events-none absolute inset-x-0 top-22 z-30 flex flex-col items-center px-4 text-center sm:top-24 lg:hidden"
+            className="pointer-events-none absolute inset-x-0 top-26 z-30 flex flex-col items-center px-4 text-center sm:top-28 lg:hidden"
           >
             <span className="inline-flex items-center gap-1.5 rounded-full border border-[#F7BE38]/40 bg-black/45 px-3 py-1 font-mono-receipt text-[9px] font-bold tracking-[0.2em] text-[#F7BE38] uppercase backdrop-blur-sm sm:text-[10px]">
               MEJA MENU KHANTAKO • 7 MENU

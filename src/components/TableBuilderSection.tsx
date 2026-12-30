@@ -553,11 +553,15 @@ export const TableBuilderSection: React.FC = () => {
                   ? 'お好み焼きカウンター • JAPANESE STREET FOOD'
                   : config.menu.id === 'topokki'
                     ? '떡볶이 포차 • KOREAN STREET FOOD'
-                    : config.menu.id === 'mac-n-cheese'
-                      ? 'BAKED CERAMIC COUNTER • COMFORT BOWL'
-                      : config.menu.id === 'bungeoppang'
-                        ? '붕어빵 플레이트 • CERAMIC COUNTER'
-                        : 'MINI-GAME BOX • DRAG & DROP'}
+                    : config.menu.id === 'corndog'
+                      ? '핫도그 카운터 • KOREAN STREET FOOD'
+                      : config.menu.id === 'mac-n-cheese'
+                        ? 'BAKED CERAMIC COUNTER • COMFORT BOWL'
+                        : config.menu.id === 'bungeoppang'
+                          ? '붕어빵 플레이트 • CERAMIC COUNTER'
+                          : config.menu.id === 'dimsum'
+                            ? 'BAMBOO STEAMER • ASIAN STREET FOOD'
+                            : 'MINI-GAME BOX • DRAG & DROP'}
             </span>
             <h2 className="font-display mt-2 text-[22px] leading-[1.05] text-[#161412] uppercase sm:mt-2.5 sm:text-[2.15rem] md:text-[2.6rem] xl:mt-3 xl:text-6xl">
               {config.menu.id === 'takoyaki' ? (
@@ -570,7 +574,11 @@ export const TableBuilderSection: React.FC = () => {
                 </>
               ) : config.menu.id === 'topokki' ? (
                 <>
-                  RAKIT <span className="text-[#C92A2A]">TOPPOKI</span> FAVORITMU
+                  RAKIT <span className="text-[#C92A2A]">TOPOKKI</span> FAVORITMU
+                </>
+              ) : config.menu.id === 'corndog' ? (
+                <>
+                  RAKIT <span className="text-[#C92A2A]">CORNDOG</span> FAVORITMU
                 </>
               ) : config.menu.id === 'mac-n-cheese' ? (
                 <>
@@ -579,6 +587,10 @@ export const TableBuilderSection: React.FC = () => {
               ) : config.menu.id === 'bungeoppang' ? (
                 <>
                   RAKIT <span className="text-[#C92A2A]">BUNGEOPPANG</span> FAVORITMU
+                </>
+              ) : config.menu.id === 'dimsum' ? (
+                <>
+                  RAKIT <span className="text-[#C92A2A]">DIMSUM</span> FAVORITMU
                 </>
               ) : (
                 <>
@@ -593,38 +605,40 @@ export const TableBuilderSection: React.FC = () => {
                   ? 'Pilih base Original atau Mozzarella Lumer, siram saus favorit di atas permukaan pancake, lalu lengkapi dengan Katsuobushi dan Nori.'
                   : config.menu.id === 'topokki'
                     ? 'Pilih base Original, Extra Odeng, atau Extra Odeng + Mozzarella, tentukan 1 jenis kuah/saus, lalu tabur wijen sangrai & daun bawang.'
-                    : config.menu.id === 'mac-n-cheese'
-                      ? 'Pilih base Original atau Mozarella dalam mangkuk keramik hitam, lalu taburkan Parsley dan Chili Flakes sesuai seleramu.'
-                      : config.menu.id === 'bungeoppang'
-                        ? 'Pilih atau drag rasa Coklat, Keju, atau Redbean ke Slot #1 dan Slot #2 di atas plate keramik hitam matte. Bisa mix rasa!'
-                        : 'Pilih tab menu, atur ukuran box, lalu drag badge isian, saus, & topping ke dalam box. Simpan beberapa box sekaligus dan kirim struk rapi langsung ke WhatsApp!'}
+                    : config.menu.id === 'corndog'
+                      ? 'Pilih Corndog Full Moza atau Sosis Moza yang renyah di luar dan lumer di dalam, lalu siram saus & tabur topping sesuai seleramu.'
+                      : config.menu.id === 'mac-n-cheese'
+                        ? 'Pilih base Original atau Mozarella dalam mangkuk keramik hitam, lalu taburkan Parsley dan Chili Flakes sesuai seleramu.'
+                        : config.menu.id === 'bungeoppang'
+                          ? 'Pilih atau drag rasa Coklat, Keju, atau Redbean ke Slot #1 dan Slot #2 di atas plate keramik hitam matte. Bisa mix rasa!'
+                          : config.menu.id === 'dimsum'
+                            ? 'Pilih atau drag 4 varian dimsum favoritmu (Mix, Ayam, Kulit Tahu, Nori, Seafood, atau Hisikatsu) ke dalam kukusan bambu + saus & chilli oil!'
+                            : 'Pilih tab menu, atur ukuran box, lalu drag badge isian, saus, & topping ke dalam box. Simpan beberapa box sekaligus dan kirim struk rapi langsung ke WhatsApp!'}
             </p>
 
-            {/* Unified Step Progress Indicator (All Menus) */}
-
-            <div className="no-scrollbar mt-2 flex flex-nowrap items-center gap-1 overflow-x-auto text-[9.5px] font-extrabold sm:mt-4 sm:flex-wrap sm:gap-2 sm:overflow-visible sm:text-xs">
+            {/* Unified Step Progress Indicator (All 5 steps 100% visible & wrapped cleanly on HP!) */}
+            <div className="mt-2 flex flex-wrap items-center gap-1 text-[9.5px] font-extrabold sm:mt-4 sm:gap-2 sm:text-xs">
               {[
-                { label: '1. Pilih Menu', done: true },
-                { label: '2. Pilih Saus', done: activeDraft.sauceIds.length > 0 },
-                { label: '3. Tabur Topping', done: activeDraft.toppingIds.length > 0 },
-                { label: '4. Simpan Pesanan', done: activeDraft.isSaved },
-                { label: '5. Tambah Pesanan / Cek Struk', done: totalItems > 0 },
+                { label: '1. Pilih Menu', shortLabel: '1. Menu', done: true },
+                { label: '2. Pilih Saus', shortLabel: '2. Saus', done: activeDraft.sauceIds.length > 0 },
+                { label: '3. Tabur Topping', shortLabel: '3. Topping', done: activeDraft.toppingIds.length > 0 },
+                { label: '4. Simpan Pesanan', shortLabel: '4. Simpan', done: activeDraft.isSaved },
+                { label: '5. Tambah Pesanan / Cek Struk', shortLabel: '5. Struk', done: totalItems > 0 },
               ].map((step, idx, arr) => (
                 <React.Fragment key={step.label}>
                   <span
                     className={`inline-flex shrink-0 items-center gap-1 rounded-full px-2 py-0.5 tracking-wide whitespace-nowrap transition sm:gap-1.5 sm:px-3.5 sm:py-1.5 ${
-
                       step.done
                         ? 'bg-[#161412] text-[#F7BE38] shadow-md ring-1 ring-[#F7BE38]/35'
                         : 'bg-[#FFFDF9] text-[#161412]/75 shadow-sm ring-1 ring-[#5A3921]/20'
                     }`}
                   >
-
                     {step.done && <CheckCircle2 className="h-3 w-3 shrink-0 sm:h-3.5 sm:w-3.5" />}
-                    {step.label}
+                    <span className="sm:hidden">{step.shortLabel}</span>
+                    <span className="hidden sm:inline">{step.label}</span>
                   </span>
                   {idx < arr.length - 1 && (
-                    <span aria-hidden="true" className="text-xs font-bold text-[#C92A2A]/70">
+                    <span aria-hidden="true" className="text-[10px] font-bold text-[#C92A2A]/70 sm:text-xs">
                       →
                     </span>
                   )}

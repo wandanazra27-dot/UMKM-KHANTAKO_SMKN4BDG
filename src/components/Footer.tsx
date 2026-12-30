@@ -256,10 +256,21 @@ export default function Footer({
         </div>
         </ScrollReveal>
 
-        {/* Bottom bar */}
-        <div className="flex flex-col items-start justify-between gap-1.5 border-t border-espresso-leather pt-3 sm:flex-row sm:items-center">
-          <p className="text-[10px] text-[#F6EFE2] sm:text-[11px]">{brand.copyright}</p>
-          <span className="text-[10px] font-semibold tracking-[0.08em] text-[#E9DEC9] uppercase sm:text-[11px]">
+        {/* Bottom bar — sleek 1-line editorial strip with UMAMI × Tim lhomba? signature */}
+        <div className="flex flex-col items-center justify-between gap-2 border-t border-espresso-leather pt-3.5 text-center sm:flex-row sm:text-left">
+          <p className="text-[10px] text-[#E9DEC9]/80 sm:text-[11px]">{brand.copyright}</p>
+
+          <div className="inline-flex items-center gap-2 rounded-full border border-[#EAA221]/25 bg-[#EAA221]/[0.06] px-3 py-1">
+            <span className="font-serif-italic text-[11px] font-bold tracking-wider text-[#F7BE38] not-italic">
+              ✦ UMAMI
+            </span>
+            <span aria-hidden="true" className="h-3 w-px bg-[#EAA221]/30" />
+            <span className="font-mono-receipt text-[9.5px] font-semibold text-[#F6EFE2]/90 sm:text-[10px]">
+              Tim lhomba? · SMKN 4 Bandung
+            </span>
+          </div>
+
+          <span className="text-[10px] font-semibold tracking-[0.08em] text-[#E9DEC9]/80 uppercase sm:text-[11px]">
             {brand.cityLabel}
           </span>
         </div>

@@ -51,11 +51,11 @@ function mapsSearch(query: string): string {
 
 /** Pin koordinat, tanpa kartu info bisnis. Kartu putih embed dipotong di UI. */
 function mapsEmbed(lat: number, lng: number): string {
-  return `https://maps.google.com/maps?q=${lat},${lng}&z=16&hl=id&output=embed&iwloc=`;
+  return `https://www.google.com/maps?q=${lat},${lng}&z=16&hl=id&output=embed`;
 }
 
 function mapsEmbedQuery(query: string): string {
-  return `https://maps.google.com/maps?q=${encodeURIComponent(query)}&z=15&hl=id&output=embed&iwloc=`;
+  return `https://www.google.com/maps?q=${encodeURIComponent(query)}&z=15&hl=id&output=embed`;
 }
 
 export const branches: Branch[] = [

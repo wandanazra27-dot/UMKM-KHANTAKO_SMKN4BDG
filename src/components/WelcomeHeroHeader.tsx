@@ -89,6 +89,7 @@ export const WelcomeHeroHeader: React.FC<WelcomeHeroHeaderProps> = ({
   const letterRefs = useRef<(HTMLSpanElement | null)[]>([]);
   const [activeDishIdx, setActiveDishIdx] = useState(0);
   const [isPaused, setIsPaused] = useState(false);
+  const [activeLetterIdx, setActiveLetterIdx] = useState(TITLE_LETTERS.length - 1);
 
   // Single persistent GPU-driven flame gliding smoothly across letters with real velocity lean!
   const flameTargetX = useMotionValue(0);
@@ -101,6 +102,7 @@ export const WelcomeHeroHeader: React.FC<WelcomeHeroHeaderProps> = ({
   const [flameReady, setFlameReady] = useState(false);
 
   const moveFlameToLetter = (idx: number) => {
+    setActiveLetterIdx(idx);
     const row = titleRowRef.current;
     const el = letterRefs.current[idx];
     if (!row || !el) return;
@@ -127,6 +129,19 @@ export const WelcomeHeroHeader: React.FC<WelcomeHeroHeaderProps> = ({
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  // Gentle auto-dance of the golden flame across KHANTAKO letters on touch/mobile so the wordmark stays lively!
+  useEffect(() => {
+    if (isPaused) return;
+    const sequence = [7, 0, 2, 4, 7];
+    let step = 0;
+    const timer = window.setInterval(() => {
+      step = (step + 1) % sequence.length;
+      moveFlameToLetter(sequence[step]);
+    }, 2600);
+    return () => window.clearInterval(timer);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isPaused]);
 
   // Silky 3D cursor parallax depth between stall backdrop and floating dish constellation
   const mouseX = useMotionValue(0);
@@ -347,31 +362,51 @@ export const WelcomeHeroHeader: React.FC<WelcomeHeroHeaderProps> = ({
             onMouseLeave={() => setIsPaused(false)}
             className="flex flex-col items-center text-center lg:col-span-6 lg:items-center"
           >
-            {/* Airy Japanese-Korean Seal Subtitle */}
+            {/* Airy Japanese-Korean Seal Subtitle — lifted cleanly above UMAMI & flame (zero overlap!) */}
             <motion.p
               initial={{ opacity: 0, y: -8 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.5 }}
-              className="font-mono-receipt text-[10.5px] font-bold tracking-[0.34em] text-[#FDE6A8] uppercase drop-shadow-[0_2px_8px_rgba(0,0,0,0.6)]"
+              className="relative z-20 mb-4 font-mono-receipt text-[10px] font-bold tracking-[0.34em] text-[#FDE6A8] uppercase drop-shadow-[0_2px_8px_rgba(0,0,0,0.7)] sm:mb-5 sm:text-[10.5px] xl:mb-6"
             >
               大阪 × 서울 • BANDUNG
             </motion.p>
 
-            {/* Bold Metallic-Gold KHANTAKO Wordmark (Anton) + Cursor-Tracking Flame on "O" */}
+            {/* Bold Metallic-Gold KHANTAKO Wordmark + Giant Shadowy UMAMI Backdrop + Cursor-Tracking Flame */}
             <motion.div
               style={{ x: titleShiftX, y: titleShiftY }}
-              className="mt-2 will-change-transform"
+              className="relative mt-1 will-change-transform"
             >
-              <h1
-                ref={titleRowRef}
-                aria-label="KHANTAKO"
-                onMouseLeave={() => moveFlameToLetter(TITLE_LETTERS.length - 1)}
-                className="relative flex flex-nowrap items-center justify-center whitespace-nowrap"
+              {/* Giant Shadowy Translucent "UMAMI" Watermark Behind KHANTAKO */}
+              <motion.span
+                aria-hidden="true"
+                initial={{ opacity: 0, scale: 0.92 }}
+                animate={{ opacity: 1, scale: 1 }}
+                transition={{ duration: 0.85, ease: [0.16, 1, 0.3, 1] }}
+                className="pointer-events-none absolute top-1/2 left-1/2 -z-10 -translate-x-1/2 -translate-y-1/2 whitespace-nowrap select-none text-[#FFE8B3]/[0.20] drop-shadow-[0_10px_28px_rgba(20,8,6,0.65)]"
                 style={{
                   fontFamily: '"Anton", "Bricolage Grotesque", sans-serif',
-                  letterSpacing: '0.045em',
-                  paddingLeft: '0.045em',
-                  fontSize: 'clamp(2.9rem, 7.6vw, 6.75rem)',
+                  fontSize: 'clamp(4.9rem, 20vw, 11.2rem)',
+                  letterSpacing: '0.14em',
+                  paddingLeft: '0.14em',
+                  lineHeight: 0.82,
+                  WebkitTextStroke: '1.25px rgba(247, 190, 56, 0.42)',
+                }}
+              >
+                UMAMI
+              </motion.span>
+
+              <h1
+                ref={titleRowRef}
+                aria-label="KHANTAKO UMAMI"
+                onMouseLeave={() => moveFlameToLetter(TITLE_LETTERS.length - 1)}
+                className="relative z-10 flex flex-nowrap items-center justify-center whitespace-nowrap"
+                style={{
+                  fontFamily: '"Bricolage Grotesque", "Plus Jakarta Sans", sans-serif',
+                  fontWeight: 800,
+                  letterSpacing: '0.03em',
+                  paddingLeft: '0.03em',
+                  fontSize: 'clamp(2.65rem, 9.2vw, 6.45rem)',
                   lineHeight: 0.94,
                 }}
               >
@@ -449,50 +484,92 @@ export const WelcomeHeroHeader: React.FC<WelcomeHeroHeaderProps> = ({
                   </div>
                 </motion.div>
 
-                {TITLE_LETTERS.map((char, idx) => (
-                  <span
-                    key={idx}
-                    ref={(el) => {
-                      letterRefs.current[idx] = el;
-                    }}
-                    onMouseEnter={() => moveFlameToLetter(idx)}
-                    className="relative inline-block cursor-default"
-                  >
-                    <motion.span
-                      initial={{ opacity: 0, y: 18, scale: 0.9 }}
-                      animate={{ opacity: 1, y: 0, scale: 1 }}
-                      transition={{
-                        type: 'spring',
-                        stiffness: 230,
-                        damping: 16,
-                        delay: 0.04 + idx * 0.035,
+                {TITLE_LETTERS.map((char, idx) => {
+                  const isFlameHere = activeLetterIdx === idx;
+                  return (
+                    <span
+                      key={idx}
+                      ref={(el) => {
+                        letterRefs.current[idx] = el;
                       }}
-                      whileHover={{
-                        y: -5,
-                        scale: 1.06,
-                        transition: { type: 'spring', stiffness: 400, damping: 14 },
-                      }}
-                      className="khantako-gold-serif inline-block cursor-default leading-none select-none"
+                      onMouseEnter={() => moveFlameToLetter(idx)}
+                      onClick={() => moveFlameToLetter(idx)}
+                      className="relative inline-block cursor-pointer"
                     >
-                      {char}
-                    </motion.span>
-                  </span>
-                ))}
+                      <motion.span
+                        initial={{ opacity: 0, y: 18, scale: 0.9 }}
+                        animate={{
+                          opacity: 1,
+                          y: isFlameHere ? -4 : 0,
+                          scale: isFlameHere ? 1.06 : 1,
+                        }}
+                        transition={{
+                          type: 'spring',
+                          stiffness: 260,
+                          damping: 16,
+                        }}
+                        whileHover={{
+                          y: -6,
+                          scale: 1.08,
+                          transition: { type: 'spring', stiffness: 400, damping: 14 },
+                        }}
+                        className="khantako-gold-serif inline-block leading-none select-none"
+                      >
+                        {char}
+                      </motion.span>
+                    </span>
+                  );
+                })}
               </h1>
             </motion.div>
 
-            {/* Delicate Gold Hairline Flourish */}
-            <div
-              aria-hidden="true"
-              className="mt-2 h-[1.5px] w-28 bg-gradient-to-r from-transparent via-[#F7BE38]/85 to-transparent"
-            />
+            {/* Editorial Open-Air UMAMI Acronym Ribbon (Delicate gold hairlines + serif monogram initials — zero clunky box!) */}
+            <div className="relative mt-2.5 flex flex-col items-center sm:mt-3">
+              {/* Top tapered golden hairline with tiny center diamond */}
+              <div aria-hidden="true" className="flex w-44 items-center justify-center gap-2 sm:w-72">
+                <span className="h-px flex-1 bg-gradient-to-r from-transparent to-[#F7BE38]/75" />
+                <span className="h-1.5 w-1.5 rotate-45 bg-[#F7BE38] shadow-[0_0_8px_#F7BE38]" />
+                <span className="h-px flex-1 bg-gradient-to-l from-transparent to-[#F7BE38]/75" />
+              </div>
 
-            <p className="mt-2 max-w-md rounded-2xl bg-[#1D0F0C]/28 px-3 py-1 text-[11.5px] leading-relaxed font-semibold tracking-[0.01em] text-[#FFF4DC] drop-shadow-[0_2px_10px_rgba(0,0,0,0.8)] backdrop-blur-[2px] sm:mt-2 sm:rounded-none sm:bg-transparent sm:px-0 sm:py-0 sm:text-[13.5px] sm:backdrop-blur-none xl:mt-2.5 xl:text-[15px]">
-              Siap jajan hangat hari ini?{' '}
-              <span className="font-bold text-[#F7BE38]">
-                Pilih menu &amp; racik sesuai seleramu.
-              </span>
-            </p>
+              {/* Airy Serif-Initial Acronym Text floating cleanly over soft sunset scrim */}
+              <div
+                className="my-1.5 flex flex-col items-center gap-0.5 px-3 text-[9.5px] leading-snug font-medium tracking-[0.03em] text-[#FFF4DC] sm:flex-row sm:gap-2.5 sm:px-4 sm:text-[11.5px] xl:text-[12.5px]"
+                style={{
+                  textShadow: '0 2px 12px rgba(18, 8, 6, 0.95), 0 1px 3px rgba(18, 8, 6, 0.95)',
+                }}
+              >
+                <div className="flex items-center gap-2 whitespace-nowrap sm:gap-2.5">
+                  <span>
+                    <em className="font-serif-italic mr-[0.5px] text-[1.18em] font-bold text-[#F7BE38] not-italic">U</em>MKM Digital
+                  </span>
+                  <span aria-hidden="true" className="text-[7px] text-[#F7BE38]/75">✦</span>
+                  <span>
+                    <em className="font-serif-italic mr-[0.5px] text-[1.18em] font-bold text-[#F7BE38] not-italic">M</em>enu Interaktif
+                  </span>
+                  <span aria-hidden="true" className="text-[7px] text-[#F7BE38]/75">✦</span>
+                  <span>
+                    <em className="font-serif-italic mr-[0.5px] text-[1.18em] font-bold text-[#F7BE38] not-italic">A</em>tur Nampan
+                  </span>
+                </div>
+                <span aria-hidden="true" className="hidden text-[7px] text-[#F7BE38]/75 sm:inline">✦</span>
+                <div className="flex items-center gap-2 whitespace-nowrap sm:gap-2.5">
+                  <span>
+                    <em className="font-serif-italic mr-[0.5px] text-[1.18em] font-bold text-[#F7BE38] not-italic">M</em>aps 5 Cabang
+                  </span>
+                  <span aria-hidden="true" className="text-[7px] text-[#F7BE38]/75">✦</span>
+                  <span>
+                    <em className="font-serif-italic mr-[0.5px] text-[1.18em] font-bold text-[#F7BE38] not-italic">I</em>ntelijen AI
+                  </span>
+                </div>
+              </div>
+
+              {/* Bottom delicate fading golden hairline */}
+              <div
+                aria-hidden="true"
+                className="h-px w-36 bg-gradient-to-r from-transparent via-[#F7BE38]/55 to-transparent sm:w-60"
+              />
+            </div>
 
             {/* -------------------------------------------------------------- */}
             {/* AESTHETIC FLOATING SUNSET DISH CONSTELLATION (NO BOXY GRID!)   */}

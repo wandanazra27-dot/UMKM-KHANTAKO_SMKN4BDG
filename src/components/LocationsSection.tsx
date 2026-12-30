@@ -73,12 +73,18 @@ export default function LocationsSection({
   );
   const [isMapLoaded, setIsMapLoaded] = useState<boolean>(false);
   const [copiedId, setCopiedId] = useState<string | null>(null);
-  const [mobileLocTab, setMobileLocTab] = useState<'info' | 'peta'>('info');
   const [canScrollTabsLeft, setCanScrollTabsLeft] = useState(false);
   const [canScrollTabsRight, setCanScrollTabsRight] = useState(false);
   const tabRefs = useRef<Array<HTMLButtonElement | null>>([]);
   const tabScrollRef = useRef<HTMLDivElement | null>(null);
   const copyTimerRef = useRef<number | null>(null);
+
+  // Safety fallback: never keep the loading overlay stuck on mobile browsers where iframe onLoad can be throttled
+  useEffect(() => {
+    if (isMapLoaded) return;
+    const timer = window.setTimeout(() => setIsMapLoaded(true), 2200);
+    return () => window.clearTimeout(timer);
+  }, [isMapLoaded, activeId, selectedEventId]);
 
   const isEventTabActive = hasActiveEvents && activeId === EVENT_TAB_ID;
   const activeEvent =
@@ -462,44 +468,6 @@ export default function LocationsSection({
           )}
         </ScrollReveal>
 
-        {/* Mobile Info / Peta Glass Switcher (< lg) */}
-        <div className="relative mx-auto mb-4 grid max-w-xs grid-cols-2 gap-1 overflow-hidden rounded-full border border-white/25 bg-[#181412]/45 p-1 shadow-[0_10px_28px_rgba(0,0,0,0.34),inset_0_1px_0_rgba(255,255,255,0.28),inset_0_-1px_0_rgba(255,255,255,0.08)] backdrop-blur-2xl backdrop-saturate-150 lg:hidden">
-          <span
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-x-3 top-0 h-1/2 rounded-full bg-gradient-to-b from-white/[0.16] via-white/[0.04] to-transparent"
-          />
-          {(
-            [
-              { id: 'info', label: 'Info Cabang' },
-              { id: 'peta', label: 'Peta Maps' },
-            ] as const
-          ).map((item) => {
-            const isActive = mobileLocTab === item.id;
-            return (
-              <button
-                key={item.id}
-                type="button"
-                aria-pressed={isActive}
-                onClick={() => setMobileLocTab(item.id)}
-                className={`relative z-10 cursor-pointer rounded-full py-1.5 text-[10.5px] font-extrabold tracking-wider uppercase transition-colors sm:py-2 sm:text-xs ${
-                  isActive
-                    ? 'text-[#F7BE38]'
-                    : 'text-linen-parchment/80 hover:text-soft-cream'
-                }`}
-              >
-                {isActive && (
-                  <motion.span
-                    layoutId="locMobileTabGlass"
-                    transition={{ type: 'spring', stiffness: 420, damping: 32 }}
-                    className="pointer-events-none absolute inset-0 -z-10 rounded-full border border-white/30 bg-white/18 shadow-[0_4px_14px_rgba(0,0,0,0.26),inset_0_1px_0_rgba(255,255,255,0.42)] backdrop-blur-md"
-                  />
-                )}
-                {item.label}
-              </button>
-            );
-          })}
-        </div>
-
         <div
           id={`panel-branch-${activeBranch.id}`}
           role="tabpanel"
@@ -507,13 +475,11 @@ export default function LocationsSection({
           className="grid grid-cols-1 items-stretch gap-5 lg:grid-cols-[1.1fr_0.9fr] lg:gap-8"
         >
           <motion.article
-            initial={{ opacity: 0, x: -28, y: 34, scale: 0.96 }}
+            initial={{ opacity: 0, x: -20, y: 24, scale: 0.97 }}
             whileInView={{ opacity: 1, x: 0, y: 0, scale: 1 }}
-            viewport={{ once: false, amount: 'some' }}
-            transition={{ duration: 0.75, delay: 0.06, ease: [0.16, 1, 0.3, 1] }}
-            className={`h-full flex-col overflow-hidden rounded-2xl border border-[#EF4444]/25 bg-gradient-to-br from-[#3A1412]/75 via-[#1E1412]/90 to-[#140F0D] p-4 shadow-[0_18px_44px_rgb(22_20_18/0.65)] sm:p-5 lg:flex ${
-              mobileLocTab === 'info' ? 'flex' : 'hidden'
-            }`}
+            viewport={{ once: true, amount: 'some' }}
+            transition={{ duration: 0.65, ease: [0.16, 1, 0.3, 1] }}
+            className="flex h-full flex-col overflow-hidden rounded-2xl border border-[#EF4444]/25 bg-gradient-to-br from-[#3A1412]/75 via-[#1E1412]/90 to-[#140F0D] p-4 shadow-[0_18px_44px_rgb(22_20_18/0.65)] sm:p-5"
           >
             <AnimatePresence mode="wait">
               <motion.div
@@ -716,17 +682,9 @@ export default function LocationsSection({
             </AnimatePresence>
           </motion.article>
 
-          <motion.div
-            initial={{ opacity: 0, x: 28, y: 42, scale: 0.96 }}
-            whileInView={{ opacity: 1, x: 0, y: 0, scale: 1 }}
-            viewport={{ once: false, amount: 'some' }}
-            transition={{ duration: 0.82, delay: 0.14, ease: [0.16, 1, 0.3, 1] }}
-            className={`h-full min-h-[320px] flex-col overflow-hidden rounded-2xl border border-[#DC2626]/30 bg-soft-charcoal shadow-[0_18px_44px_rgb(22_20_18/0.65)] lg:flex ${
-              mobileLocTab === 'peta' ? 'flex' : 'hidden'
-            }`}
-          >
-            <div className="flex items-center justify-between gap-3 border-b border-[#DC2626]/30 bg-[#1E1210] px-5 py-3.5">
-              <div className="flex min-w-0 items-center gap-2.5">
+          <div className="flex h-full min-h-[280px] flex-col overflow-hidden rounded-2xl border border-[#DC2626]/30 bg-soft-charcoal shadow-[0_18px_44px_rgb(22_20_18/0.65)] sm:min-h-[340px]">
+            <div className="flex items-center justify-between gap-3 border-b border-[#DC2626]/30 bg-[#1E1210] px-4 py-3 sm:px-5 sm:py-3.5">
+              <div className="flex min-w-0 items-center gap-2">
                 <span
                   aria-hidden="true"
                   className="h-2 w-2 shrink-0 rounded-full bg-gochujang-red"
@@ -735,18 +693,24 @@ export default function LocationsSection({
                   Peta · {activeBranch.shortName}
                 </span>
               </div>
-              <span className="shrink-0 text-[0.68rem] font-bold tracking-[0.08em] text-linen-parchment uppercase">
-                Google Maps
-              </span>
+              <a
+                href={activeBranch.mapsUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex shrink-0 items-center gap-1 rounded-full border border-[#EAA221]/45 bg-[#EAA221]/15 px-2.5 py-1 text-[10px] font-extrabold tracking-wider text-[#F7BE38] uppercase transition hover:bg-[#EAA221] hover:text-[#161412]"
+              >
+                <span>Buka Maps</span>
+                <ExternalLink className="h-2.5 w-2.5" />
+              </a>
             </div>
 
-            <div className="relative min-h-[320px] flex-1 overflow-hidden bg-charcoal-ink">
+            <div className="relative h-[260px] flex-1 overflow-hidden bg-charcoal-ink sm:h-[320px] lg:h-auto lg:min-h-[320px]">
               {!isMapLoaded && (
                 <div
                   aria-hidden="true"
-                  className="absolute inset-0 z-20 flex flex-col items-center justify-center gap-3 bg-soft-charcoal p-6 text-linen-parchment"
+                  className="pointer-events-none absolute inset-0 z-20 flex flex-col items-center justify-center gap-2.5 bg-soft-charcoal/90 p-6 text-linen-parchment"
                 >
-                  <span className="h-7 w-7 animate-spin rounded-full border-2 border-espresso-leather border-t-mustard-gold" />
+                  <span className="h-6 w-6 animate-spin rounded-full border-2 border-espresso-leather border-t-mustard-gold" />
                   <span className="text-xs font-medium sm:text-sm">
                     Memuat peta {activeBranch.shortName}...
                   </span>
@@ -757,15 +721,14 @@ export default function LocationsSection({
                 key={activeBranch.embedUrl}
                 title={`Peta lokasi ${activeBranch.name}`}
                 src={activeBranch.embedUrl}
-                loading="lazy"
                 allowFullScreen
                 referrerPolicy="no-referrer-when-downgrade"
                 onLoad={() => setIsMapLoaded(true)}
-                className={`kh-map-frame ${isMapLoaded ? 'opacity-100' : 'opacity-0'}`}
+                className="kh-map-frame opacity-100"
               />
               <div aria-hidden="true" className="kh-map-veil" />
             </div>
-          </motion.div>
+          </div>
         </div>
       </div>
       {/* Seamless bottom color bridge matching #120E0B start of Bridge 4 */}

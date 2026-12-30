@@ -47,9 +47,19 @@ export const ComboSection: React.FC = () => {
   const handleCarouselScroll = () => {
     const el = carouselRef.current;
     if (!el || isSmUp) return;
-    const cardStep = 236;
-    const nextIdx = Math.round(el.scrollLeft / cardStep);
-    setActiveCardIdx(Math.max(0, Math.min(COMBO_PACKAGES.length - 1, nextIdx)));
+    const viewportCenter = el.scrollLeft + el.clientWidth / 2;
+    let closestIdx = 0;
+    let closestDist = Infinity;
+    for (let i = 0; i < el.children.length; i++) {
+      const child = el.children[i] as HTMLElement;
+      const childCenter = child.offsetLeft + child.offsetWidth / 2;
+      const dist = Math.abs(childCenter - viewportCenter);
+      if (dist < closestDist) {
+        closestDist = dist;
+        closestIdx = i;
+      }
+    }
+    setActiveCardIdx(closestIdx);
   };
 
   const scrollToCard = (idx: number) => {
@@ -57,8 +67,9 @@ export const ComboSection: React.FC = () => {
     if (!el) return;
     const child = el.children[idx] as HTMLElement | undefined;
     if (child) {
+      const targetLeft = child.offsetLeft - (el.clientWidth - child.offsetWidth) / 2;
       el.scrollTo({
-        left: child.offsetLeft - 16,
+        left: Math.max(0, targetLeft),
         behavior: 'smooth',
       });
       setActiveCardIdx(idx);
@@ -202,7 +213,7 @@ export const ComboSection: React.FC = () => {
         <div
           ref={carouselRef}
           onScroll={handleCarouselScroll}
-          className="no-scrollbar -mx-5 flex snap-x snap-mandatory items-stretch gap-3 overflow-x-auto px-5 pt-1 pb-3 sm:mx-0 sm:grid sm:grid-cols-2 sm:gap-4 sm:overflow-visible sm:px-0 sm:pt-0 sm:pb-0 lg:grid-cols-4"
+          className="no-scrollbar -mx-5 flex snap-x snap-mandatory items-stretch gap-3 overflow-x-auto px-[11vw] pt-1 pb-3 sm:mx-0 sm:grid sm:grid-cols-2 sm:gap-4 sm:overflow-visible sm:px-0 sm:pt-0 sm:pb-0 lg:grid-cols-4"
         >
           {COMBO_PACKAGES.map((combo, idx) => {
             const savings = combo.originalPrice - combo.price;
@@ -226,19 +237,19 @@ export const ComboSection: React.FC = () => {
                 key={combo.id}
                 initial={{ opacity: 0, y: 30, scale: 0.94 }}
                 whileInView={{
-                  opacity: isSmUp ? 1 : isActiveMobileCard ? 1 : 0.88,
+                  opacity: isSmUp ? 1 : isActiveMobileCard ? 1 : 0.72,
                   y: 0,
-                  scale: isSmUp ? 1 : isActiveMobileCard ? 1 : 0.96,
+                  scale: isSmUp ? 1 : isActiveMobileCard ? 1 : 0.93,
                 }}
                 viewport={{ once: false, amount: 'some' }}
                 transition={{
-                  duration: 0.52,
-                  delay: isSmUp ? idx * 0.08 : idx * 0.04,
+                  duration: 0.42,
+                  delay: isSmUp ? idx * 0.08 : 0,
                   ease: [0.16, 1, 0.3, 1],
                 }}
                 whileHover={isSmUp ? { y: -6, scale: 1.02 } : undefined}
                 whileTap={{ scale: 0.985 }}
-                className={`group relative flex w-[228px] shrink-0 snap-start flex-col justify-between overflow-hidden rounded-[18px] p-3 will-change-transform transition-shadow sm:h-full sm:w-auto sm:rounded-[24px] sm:p-4.5 ${isFeatured
+                className={`group relative flex w-[78vw] max-w-[300px] shrink-0 snap-center flex-col justify-between overflow-hidden rounded-[20px] p-3.5 will-change-transform transition-shadow sm:h-full sm:w-auto sm:max-w-none sm:rounded-[24px] sm:p-4.5 ${isFeatured
                   ? 'bg-gradient-to-b from-[#2B1310] via-[#1C1412] to-[#161412] text-[#FFFDF9] shadow-[0_14px_32px_rgba(201,42,42,0.28)] ring-2 ring-[#EAA221] sm:shadow-[0_18px_40px_rgba(201,42,42,0.3)]'
                   : 'bg-[#FFFDF9] text-[#161412] shadow-md ring-1 ring-[#161412]/12 hover:shadow-[0_22px_45px_rgba(22,20,18,0.16)] hover:ring-2 hover:ring-[#EAA221] sm:shadow-lg'
                   }`}

@@ -22,6 +22,7 @@ import { ScrollReveal } from './ScrollReveal';
 interface GuideSpread {
   id: string;
   tabLabel: string;
+  shortLabel: string;
   leftPageNo: string;
   rightPageNo: string;
 }
@@ -30,24 +31,28 @@ const GUIDE_SPREADS: GuideSpread[] = [
   {
     id: 'bahan',
     tabLabel: '01 Bahan & Halal',
+    shortLabel: '01 Bahan',
     leftPageNo: '01',
     rightPageNo: '02',
   },
   {
     id: 'saus',
     tabLabel: '02 Panduan Saus',
+    shortLabel: '02 Saus',
     leftPageNo: '03',
     rightPageNo: '04',
   },
   {
     id: 'mix',
     tabLabel: '03 Mix Favorit',
+    shortLabel: '03 Mix',
     leftPageNo: '05',
     rightPageNo: '06',
   },
   {
     id: 'lapak',
     tabLabel: '04 Harga & Cabang',
+    shortLabel: '04 Cabang',
     leftPageNo: '07',
     rightPageNo: '08',
   },
@@ -973,17 +978,9 @@ export const CravingSection: React.FC = () => {
           </ScrollReveal>
         </div>
 
-        {/* CHAPTER BOOKMARK TABS + COVER REPLAY TOGGLE */}
+        {/* CHAPTER BOOKMARK TABS + COVER REPLAY TOGGLE (All 4 tabs 100% visible on HP without cutoff!) */}
         <ScrollReveal direction="up" distance={34} delay={0.14}>
-          <div
-            style={{
-              maskImage:
-                'linear-gradient(to right, black 0%, black 90%, transparent 100%)',
-              WebkitMaskImage:
-                'linear-gradient(to right, black 0%, black 90%, transparent 100%)',
-            }}
-            className="no-scrollbar mx-auto flex max-w-5xl items-end justify-start gap-1.5 overflow-x-auto px-3 pr-6 sm:justify-center sm:pr-3"
-          >
+          <div className="mx-auto grid max-w-5xl grid-cols-4 items-end gap-1 px-1 sm:flex sm:flex-wrap sm:justify-center sm:gap-1.5 sm:px-3">
           {GUIDE_SPREADS.map((sp, idx) => {
             const isActive = idx === activeTabIndex;
             return (
@@ -998,13 +995,14 @@ export const CravingSection: React.FC = () => {
                   }
                   turnTo(idx);
                 }}
-                className={`shrink-0 rounded-t-xl px-2.5 py-1.5 font-mono-receipt text-[8.5px] font-bold tracking-wider uppercase transition-all sm:rounded-t-2xl sm:px-4 sm:py-2 sm:text-[11px] ${
+                className={`truncate rounded-t-xl px-1.5 py-1.5 text-center font-mono-receipt text-[8.5px] font-bold tracking-wide uppercase transition-all sm:shrink-0 sm:rounded-t-2xl sm:px-4 sm:py-2 sm:text-[11px] sm:tracking-wider ${
                   isActive && coverOpened
                     ? 'translate-y-0 bg-[#3B1E16] text-[#F7BE38] shadow-md ring-1 ring-[#EAA221]/50'
                     : 'translate-y-1 bg-[#E9DEC9] text-[#5A3921] hover:translate-y-0 hover:bg-[#EAA221] hover:text-[#161412]'
                 }`}
               >
-                {sp.tabLabel}
+                <span className="sm:hidden">{sp.shortLabel}</span>
+                <span className="hidden sm:inline">{sp.tabLabel}</span>
               </button>
             );
           })}
@@ -1013,7 +1011,7 @@ export const CravingSection: React.FC = () => {
             type="button"
             onClick={handleToggleCover}
             title={coverOpened ? 'Tutup buku untuk putar ulang animasi buka' : 'Buka sampul buku 3D'}
-            className="ml-1 shrink-0 translate-y-0.5 rounded-t-xl border border-[#EAA221]/40 bg-[#161412] px-2.5 py-1.5 font-mono-receipt text-[8.5px] font-extrabold tracking-wider text-[#F7BE38] uppercase transition hover:translate-y-0 hover:bg-[#C92A2A] hover:text-white sm:rounded-t-2xl sm:px-3.5 sm:py-2 sm:text-[10px]"
+            className="hidden shrink-0 translate-y-0.5 rounded-t-xl border border-[#EAA221]/40 bg-[#161412] px-2.5 py-1.5 font-mono-receipt text-[8.5px] font-extrabold tracking-wider text-[#F7BE38] uppercase transition hover:translate-y-0 hover:bg-[#C92A2A] hover:text-white sm:ml-1 sm:inline-block sm:rounded-t-2xl sm:px-3.5 sm:py-2 sm:text-[10px]"
           >
             {coverOpened ? '↺ Tutup Sampul' : '✦ Buka Buku'}
           </button>
