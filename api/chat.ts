@@ -207,19 +207,26 @@ export default async function handler(req: VercelRequestLike, res: VercelRespons
     const testModel = process.env.GEMINI_MODEL?.trim() || 'gemini-2.5-flash';
     const testEndpoints = [
       {
-        name: 'ai_studio',
+        name: 'ai_studio_25_flash',
+        model: testModel,
         url: `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(
           testModel
         )}:generateContent`,
       },
       {
-        name: 'vertex_express',
+        name: 'ai_studio_25_flash_lite',
+        model: 'gemini-2.5-flash-lite',
+        url: `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-lite:generateContent`,
+      },
+      {
+        name: 'vertex_express_25_flash',
+        model: testModel,
         url: `https://aiplatform.googleapis.com/v1/publishers/google/models/${encodeURIComponent(
           testModel
         )}:generateContent`,
       },
     ];
-    let lastReport: Record<string, unknown> = { ok: false, hasKey: true, model: testModel };
+    const attempts: Array<Record<string, unknown>> = [];
     for (const ep of testEndpoints) {
       try {
         const r = await fetch(ep.url, {
@@ -232,36 +239,35 @@ export default async function handler(req: VercelRequestLike, res: VercelRespons
             contents: [{ role: 'user', parts: [{ text: 'Balas dengan satu kata: OK' }] }],
             generationConfig: {
               maxOutputTokens: 32,
-              ...(testModel.startsWith('gemini-2.5')
+              ...(ep.model.startsWith('gemini-2.5')
                 ? { thinkingConfig: { thinkingBudget: 0 } }
                 : {}),
             },
           }),
         });
         const txt = await r.text();
-        lastReport = {
-          ok: r.ok,
-          hasKey: true,
+        const entry = {
           endpoint: ep.name,
-          model: testModel,
+          model: ep.model,
           status: r.status,
-          preview: txt.slice(0, 220),
+          ok: r.ok,
+          preview: txt.slice(0, 260),
         };
+        attempts.push(entry);
         if (r.ok) {
-          res.status(200).json(lastReport);
+          res.status(200).json({ ok: true, hasKey: true, active: entry, attempts });
           return;
         }
       } catch (err) {
-        lastReport = {
-          ok: false,
-          hasKey: true,
+        attempts.push({
           endpoint: ep.name,
-          model: testModel,
+          model: ep.model,
+          ok: false,
           error: err instanceof Error ? err.message : 'fetch_failed',
-        };
+        });
       }
     }
-    res.status(200).json(lastReport);
+    res.status(200).json({ ok: false, hasKey: true, attempts });
     return;
   }
 
