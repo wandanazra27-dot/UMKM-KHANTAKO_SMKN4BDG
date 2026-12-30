@@ -46,6 +46,7 @@ Pengembangan **UMAMI** tidak dilakukan dengan sekali *generate* otomatis (*one-s
 | **Aset Visual & Ilustrasi** | Menentukan komposisi suasana gerobak *Yatai* serta memilih foto dokumentasi booth nyata yang ingin dipertahankan keasliannya. | **Nano Banana (AI Image Generation & Enhancement)** membuat ilustrasi latar *Yatai Sunset* Osaka × Seoul dan melakukan *HD enhancement* foto dokumentasi asli booth tanpa mengubah momen nyatanya. |
 | **Fitur AI di Dalam Produk** | Menetapkan batasan topik (*guardrail*), akurasi harga/alergi, dan memastikan foto menu wajib tampil saat rekomendasi muncul. | **Google Gemini API (`gemini-3.5-flash-lite`)** melalui Vercel Serverless (`/api/chat.ts`) menjadi otak percakapan natural dengan *Structured JSON* & *auto-fallback* lokal. |
 | **Pengujian Multi-Perangkat & Revisi** | Menguji langsung di **HP (Android/iPhone), iPad, & Laptop** pada live Vercel, mengirim tangkapan layar celah UI/UX, dan memberi kritik langsung per bagian. | Mendiagnosis akar masalah teknis secara cepat, mengeksekusi refactoring terarah, dan memverifikasi **`tsc -b && vite build` + `oxlint` (0 error)** di setiap iterasi. |
+| **Video Demo & Presentasi** | Menyusun alur cerita, arahan narasi, serta mengkurasi tampilan & ritme video akhir agar jujur sesuai kondisi nyata UMKM. | **Google Antigravity (*Agentic AI IDE*)** membantu merancang & merakit video demo dan presentasi (*video-as-code*) bersama tim. |
 
 ### 2. Tiga Pilar Pemanfaatan AI dalam Proyek Ini
 
@@ -56,6 +57,7 @@ Pengembangan **UMAMI** tidak dilakukan dengan sekali *generate* otomatis (*one-s
    - **Rakit Nampan Multi-Box** (stage interaktif khusus untuk masing-masing 7 menu, termasuk klakat bambu Dimsum + 4 mangkok saus cocol responsif, animasi *Fly-to-Nampan*, dan **Struk Nampan Mengambang** langsung di ikon tas Navbar).
    - **9 Transisi Antar-Section** beranimasi halus tanpa celah garis subpixel.
    - **Kalkulator Pesan Box Acara & Sewa Booth Live** dengan **Preview WA** sebelum kirim.
+   - **Produksi Video Demo & Presentasi**: Tidak hanya kode website, **video demo & presentasi UMAMI × KHANTAKO** juga dibuat dengan bantuan **AI Google Antigravity** (perancangan alur visual, *motion* presentasi, dan perakitan *video-as-code* bersama tim).
 
 2. **Nano Banana (*AI Visual Generation & HD Enhancement*)**  
    Digunakan secara terukur untuk menciptakan ilustrasi hero *Yatai Sunset* khas Osaka × Seoul serta menajamkan kualitas foto dokumentasi asli gerai KHANTAKO agar tampil bersih, hangat, dan serasi di galeri **Momen Seru Khantako** tanpa memalsukan keaslian UMKM.
@@ -134,7 +136,7 @@ Anggota **Tim lhomba?** bekerja paralel pada branch masing-masing sebelum digabu
 - **Frontend**: React 19, TypeScript, Vite 8, Tailwind CSS v4
 - **Animasi & Ikon**: Framer Motion (*scroll-linked parallax, 3D book page-flip physics, Fly-to-Nampan, spring micro-interactions*), Lucide React
 - **AI & Backend Serverless**: Vercel Serverless Function ([`api/chat.ts`](./api/chat.ts)) + **Google Gemini API (`gemini-3.5-flash-lite`)** dengan *Structured JSON Output*, *Grounded Knowledge Base*, & *Graceful Local Fallback*
-- **AI Development Tools**: Google Antigravity (*Agentic AI IDE*), Nano Banana (*Visual Enhancement*)
+- **AI Development Tools**: Google Antigravity (*Agentic AI IDE* — kode website & produksi video demo/presentasi), Nano Banana (*Visual Enhancement*)
 - **Deployment & CI**: Vercel (*Continuous Deployment terhubung ke branch `main` GitHub*)
 
 ---
