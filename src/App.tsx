@@ -18,6 +18,7 @@ import FaqSection from './components/FaqSection';
 import Footer from './components/Footer';
 import { CheckoutModal } from './components/CheckoutModal';
 import { SmartPickModal } from './components/SmartPickModal';
+import { FaqChatbotWidget } from './components/FaqChatbotWidget';
 import { formatRupiah } from './data/menuData';
 
 const ToastAndMobileBar: React.FC = () => {
@@ -97,9 +98,9 @@ export function App() {
           <CravingSection />
           <TableBuilderSection />
           <ComboSection />
-          <GallerySection />
           <OrderFlowSection />
           <EventCalculatorSection />
+          <GallerySection />
           <ReviewsSection />
           <LocationsSection id="lokasi" />
           <FaqSection id="faq" />
@@ -108,6 +109,7 @@ export function App() {
 
         <CheckoutModal />
         <SmartPickModal />
+        <FaqChatbotWidget />
         <ToastAndMobileBar />
       </div>
     </CartProvider>

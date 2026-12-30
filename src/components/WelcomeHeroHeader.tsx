@@ -193,7 +193,7 @@ export const WelcomeHeroHeader: React.FC<WelcomeHeroHeaderProps> = ({
       id="beranda"
       onMouseMove={handleMouseMove}
       onMouseLeave={handleMouseLeave}
-      className="relative flex min-h-[100svh] w-full flex-col justify-between overflow-hidden bg-[#1D0F0C] pt-[66px] text-[#FFFDF9] sm:pt-[74px]"
+      className="relative flex min-h-[100svh] w-full flex-col justify-between overflow-hidden bg-[#1D0F0C] pt-[82px] text-[#FFFDF9] sm:pt-[110px] xl:pt-[74px]"
     >
       {/* ================================================================== */}
       {/* 1. 16:9 IMAGE-LOCKED SUNSET JAPANESE YATAI STALL + CHEF + LOGO     */}
@@ -371,7 +371,7 @@ export const WelcomeHeroHeader: React.FC<WelcomeHeroHeaderProps> = ({
                   fontFamily: '"Anton", "Bricolage Grotesque", sans-serif',
                   letterSpacing: '0.045em',
                   paddingLeft: '0.045em',
-                  fontSize: 'clamp(4.1rem, 7.6vw, 6.75rem)',
+                  fontSize: 'clamp(2.9rem, 7.6vw, 6.75rem)',
                   lineHeight: 0.94,
                 }}
               >
@@ -487,7 +487,7 @@ export const WelcomeHeroHeader: React.FC<WelcomeHeroHeaderProps> = ({
               className="mt-2 h-[1.5px] w-28 bg-gradient-to-r from-transparent via-[#F7BE38]/85 to-transparent"
             />
 
-            <p className="mt-2.5 max-w-md rounded-2xl bg-[#1D0F0C]/28 px-3 py-1 text-[13.5px] leading-relaxed font-semibold tracking-[0.01em] text-[#FFF4DC] drop-shadow-[0_2px_10px_rgba(0,0,0,0.8)] backdrop-blur-[2px] sm:rounded-none sm:bg-transparent sm:px-0 sm:py-0 sm:text-[15px] sm:backdrop-blur-none">
+            <p className="mt-2 max-w-md rounded-2xl bg-[#1D0F0C]/28 px-3 py-1 text-[11.5px] leading-relaxed font-semibold tracking-[0.01em] text-[#FFF4DC] drop-shadow-[0_2px_10px_rgba(0,0,0,0.8)] backdrop-blur-[2px] sm:mt-2 sm:rounded-none sm:bg-transparent sm:px-0 sm:py-0 sm:text-[13.5px] sm:backdrop-blur-none xl:mt-2.5 xl:text-[15px]">
               Siap jajan hangat hari ini?{' '}
               <span className="font-bold text-[#F7BE38]">
                 Pilih menu &amp; racik sesuai seleramu.
@@ -499,20 +499,20 @@ export const WelcomeHeroHeader: React.FC<WelcomeHeroHeaderProps> = ({
             {/* -------------------------------------------------------------- */}
             <motion.div
               style={{ x: orbitShiftX, y: orbitShiftY }}
-              className="relative mt-1 h-[240px] w-full max-w-[360px] will-change-transform sm:mt-2 sm:h-[315px] sm:max-w-[500px]"
+              className="relative mt-1 h-[212px] w-full max-w-[330px] will-change-transform sm:mt-1.5 sm:h-[255px] sm:max-w-[420px] xl:mt-2 xl:h-[315px] xl:max-w-[500px]"
             >
               {/* Delicate Dashed Orbital Halo Rings drifting quietly over sunset sky */}
               <motion.span
                 aria-hidden="true"
                 animate={{ rotate: 360 }}
                 transition={{ repeat: Infinity, duration: 58, ease: 'linear' }}
-                className="pointer-events-none absolute top-[44%] left-1/2 h-[196px] w-[196px] -translate-x-1/2 -translate-y-1/2 rounded-full border border-dashed border-[#F7BE38]/32 sm:h-[268px] sm:w-[268px]"
+                className="pointer-events-none absolute top-[44%] left-1/2 h-[170px] w-[170px] -translate-x-1/2 -translate-y-1/2 rounded-full border border-dashed border-[#F7BE38]/32 sm:h-[268px] sm:w-[268px]"
               />
               <motion.span
                 aria-hidden="true"
                 animate={{ rotate: -360 }}
                 transition={{ repeat: Infinity, duration: 76, ease: 'linear' }}
-                className="pointer-events-none absolute top-[44%] left-1/2 h-[240px] w-[310px] -translate-x-1/2 -translate-y-1/2 rounded-full border border-[#FFF5DF]/14 sm:h-[310px] sm:w-[440px]"
+                className="pointer-events-none absolute top-[44%] left-1/2 h-[206px] w-[278px] -translate-x-1/2 -translate-y-1/2 rounded-full border border-[#FFF5DF]/14 sm:h-[310px] sm:w-[440px]"
               />
 
               {/* Warm Golden Radial Bloom Behind Center Featured Dish */}
@@ -548,7 +548,7 @@ export const WelcomeHeroHeader: React.FC<WelcomeHeroHeaderProps> = ({
                         ease: 'easeInOut',
                       }}
                       style={{ width: slot.size, height: slot.size }}
-                      className={`scale-[0.82] overflow-hidden rounded-full border-2 border-[#FFF8E8]/70 bg-[#241F1B] shadow-[0_12px_28px_rgba(0,0,0,0.45)] transition-all duration-300 group-hover:scale-110 group-hover:border-[#F7BE38] group-hover:opacity-100 sm:scale-100 sm:group-hover:scale-118 ${
+                      className={`scale-[0.72] overflow-hidden rounded-full border-2 border-[#FFF8E8]/70 bg-[#241F1B] shadow-[0_12px_28px_rgba(0,0,0,0.45)] transition-all duration-300 group-hover:scale-110 group-hover:border-[#F7BE38] group-hover:opacity-100 sm:scale-100 sm:group-hover:scale-118 ${
                         slot.blur ? 'opacity-72' : 'opacity-92'
                       }`}
                     >
@@ -585,7 +585,7 @@ export const WelcomeHeroHeader: React.FC<WelcomeHeroHeaderProps> = ({
                   whileHover={{ scale: 1.07 }}
                   whileTap={{ scale: 0.96 }}
                   aria-label={`Lihat ${activeDish.name} di meja menu`}
-                  className="group relative h-[110px] w-[110px] overflow-hidden rounded-full border-[3px] border-[#FFFDF9] bg-[#241F1B] shadow-[0_24px_54px_rgba(0,0,0,0.58),0_0_0_4px_rgba(247,190,56,0.45)] sm:h-[150px] sm:w-[150px] sm:border-[3.5px] sm:shadow-[0_24px_54px_rgba(0,0,0,0.58),0_0_0_5px_rgba(247,190,56,0.45)]"
+                  className="group relative h-[92px] w-[92px] overflow-hidden rounded-full border-[2.5px] border-[#FFFDF9] bg-[#241F1B] shadow-[0_20px_44px_rgba(0,0,0,0.58),0_0_0_3.5px_rgba(247,190,56,0.45)] sm:h-[150px] sm:w-[150px] sm:border-[3.5px] sm:shadow-[0_24px_54px_rgba(0,0,0,0.58),0_0_0_5px_rgba(247,190,56,0.45)]"
                 >
                   <AnimatePresence initial={false}>
                     <motion.img
@@ -617,7 +617,7 @@ export const WelcomeHeroHeader: React.FC<WelcomeHeroHeaderProps> = ({
                           fontFamily: '"Playfair Display", Georgia, serif',
                           letterSpacing: '0.08em',
                         }}
-                        className="text-lg leading-none font-semibold text-[#FFF8EC] uppercase drop-shadow-[0_2px_10px_rgba(0,0,0,0.85)] sm:text-xl"
+                        className="text-[15px] leading-none font-semibold text-[#FFF8EC] uppercase drop-shadow-[0_2px_10px_rgba(0,0,0,0.85)] sm:text-xl"
                       >
                         {SHORT_NAMES[activeDish.id] ?? activeDish.name}
                       </span>
@@ -650,17 +650,17 @@ export const WelcomeHeroHeader: React.FC<WelcomeHeroHeaderProps> = ({
             </div>
 
             {/* 2 Slender Call-to-Action Pills */}
-            <div className="mt-3 flex flex-wrap items-center justify-center gap-2 sm:mt-4 sm:gap-3">
+            <div className="mt-2.5 flex flex-wrap items-center justify-center gap-1.5 sm:mt-4 sm:gap-3">
               <motion.button
                 type="button"
                 whileHover={{ scale: 1.03, y: -2 }}
                 whileTap={{ scale: 0.97 }}
                 onClick={() => scrollToSection('signature')}
-                className="inline-flex items-center gap-1.5 rounded-full border border-[#F7BE38]/55 bg-[#C92A2A] px-4 py-2 text-[11px] font-extrabold tracking-wider text-[#FFFDF9] uppercase shadow-[0_10px_28px_rgba(201,42,42,0.42)] transition hover:bg-[#FFFDF9] hover:text-[#161412] sm:gap-2 sm:px-6 sm:py-2.5 sm:text-xs"
+                className="inline-flex items-center gap-1.5 rounded-full border border-[#F7BE38]/55 bg-[#C92A2A] px-3.5 py-1.5 text-[10px] font-extrabold tracking-wider text-[#FFFDF9] uppercase shadow-[0_10px_28px_rgba(201,42,42,0.42)] transition hover:bg-[#FFFDF9] hover:text-[#161412] sm:gap-2 sm:px-6 sm:py-2.5 sm:text-xs"
               >
-                <Sparkles className="h-3.5 w-3.5" />
+                <Sparkles className="h-3 w-3 sm:h-3.5 sm:w-3.5" />
                 Jelajahi Meja Menu
-                <ArrowDown className="h-3.5 w-3.5" />
+                <ArrowDown className="h-3 w-3 sm:h-3.5 sm:w-3.5" />
               </motion.button>
 
               <motion.button
@@ -668,10 +668,10 @@ export const WelcomeHeroHeader: React.FC<WelcomeHeroHeaderProps> = ({
                 whileHover={{ scale: 1.03, y: -2 }}
                 whileTap={{ scale: 0.97 }}
                 onClick={() => scrollToSection('rakit-jajan')}
-                className="inline-flex items-center gap-1.5 rounded-full border border-[#F7BE38]/65 bg-[#1B0D0B]/65 px-4 py-2 text-[11px] font-extrabold tracking-wider text-[#F7BE38] uppercase backdrop-blur-md transition hover:bg-[#EAA221] hover:text-[#161412] sm:gap-2 sm:px-6 sm:py-2.5 sm:text-xs"
+                className="inline-flex items-center gap-1.5 rounded-full border border-[#F7BE38]/65 bg-[#1B0D0B]/65 px-3.5 py-1.5 text-[10px] font-extrabold tracking-wider text-[#F7BE38] uppercase backdrop-blur-md transition hover:bg-[#EAA221] hover:text-[#161412] sm:gap-2 sm:px-6 sm:py-2.5 sm:text-xs"
               >
                 Rakit Nampan
-                <ArrowRight className="h-3.5 w-3.5" />
+                <ArrowRight className="h-3 w-3 sm:h-3.5 sm:w-3.5" />
               </motion.button>
             </div>
 
@@ -680,7 +680,7 @@ export const WelcomeHeroHeader: React.FC<WelcomeHeroHeaderProps> = ({
               initial={{ opacity: 0, y: 12 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.4, duration: 0.5 }}
-              className="mt-3 inline-flex flex-wrap items-center justify-center gap-2 rounded-full border border-[#F7BE38]/28 bg-[#1B0D0B]/62 px-3.5 py-1 text-[9.5px] font-bold tracking-wider text-[#FFF8E8] shadow-lg backdrop-blur-md sm:mt-4 sm:gap-2.5 sm:px-4 sm:py-1.5 sm:text-[10px]"
+              className="mt-2.5 inline-flex flex-wrap items-center justify-center gap-1.5 rounded-full border border-[#F7BE38]/28 bg-[#1B0D0B]/62 px-3 py-1 text-[8.5px] font-bold tracking-wider text-[#FFF8E8] shadow-lg backdrop-blur-md sm:mt-4 sm:gap-2.5 sm:px-4 sm:py-1.5 sm:text-[10px]"
             >
               <span className="inline-flex items-center gap-1 text-[#F7BE38]">
                 <Star className="h-3 w-3 fill-[#F7BE38] text-[#F7BE38]" />
@@ -701,12 +701,12 @@ export const WelcomeHeroHeader: React.FC<WelcomeHeroHeaderProps> = ({
       {/* ================================================================== */}
       {/* 3. WHISPER-THIN TRANSLUCENT BOTTOM MARQUEE RIBBON                  */}
       {/* ================================================================== */}
-      <div className="relative z-20 overflow-hidden border-t border-[#F7BE38]/25 bg-[#1B0D0B]/78 py-2.5 text-[#FDE6A8] backdrop-blur-md">
-        <div className="animate-marquee-slow flex items-center gap-8 whitespace-nowrap">
+      <div className="relative z-20 overflow-hidden border-t border-[#F7BE38]/25 bg-[#1B0D0B]/78 py-1.5 text-[#FDE6A8] backdrop-blur-md sm:py-2.5">
+        <div className="animate-marquee-slow flex items-center gap-6 whitespace-nowrap sm:gap-8">
           {[...BRAND_TICKER, ...BRAND_TICKER].map((text, idx) => (
             <span
               key={idx}
-              className="flex shrink-0 items-center gap-8 font-mono-receipt text-[10.5px] font-bold tracking-[0.24em] uppercase"
+              className="flex shrink-0 items-center gap-6 font-mono-receipt text-[9px] font-bold tracking-[0.2em] uppercase sm:gap-8 sm:text-[10.5px] sm:tracking-[0.24em]"
             >
               <span>{text}</span>
               <span className="text-[#C92A2A]">✦</span>

@@ -8,14 +8,13 @@ import {
   useTransform,
 } from 'framer-motion';
 import {
+  ArrowRight,
   ArrowUpRight,
   BadgeCheck,
-  Check,
   ChevronDown,
   ExternalLink,
   MapPin,
   PenLine,
-  Plus,
   Quote,
   Send,
   Star,
@@ -274,13 +273,11 @@ const AutoMetricGauge: React.FC<{
 };
 
 export const ReviewsSection: React.FC = () => {
-  const { addItem, showToast } = useCart();
+  const { showToast } = useCart();
   const trackRef = useRef<HTMLDivElement>(null);
   const heroStageRef = useRef<HTMLDivElement>(null);
   const heroScoreRef = useRef<HTMLSpanElement>(null);
 
-  const [platformFilter, setPlatformFilter] = useState<'Semua' | ReviewPlatform>('Semua');
-  const [addedReviewId, setAddedReviewId] = useState<string | null>(null);
   const [writeOpen, setWriteOpen] = useState(false);
 
   // User-submitted reviews persisted in localStorage
@@ -305,18 +302,10 @@ export const ReviewsSection: React.FC = () => {
   const [draftQuote, setDraftQuote] = useState('');
 
   const allReviews = useMemo(() => [...userReviews, ...VERIFIED_REVIEWS], [userReviews]);
-  const filteredReviews = useMemo(
-    () =>
-      platformFilter === 'Semua'
-        ? allReviews
-        : allReviews.filter((r) => r.platform === platformFilter),
-    [allReviews, platformFilter]
-  );
 
-  const handleTryFromReview = (rev: VerifiedReview) => {
-    addItem(rev.menuId, rev.variantId, 1);
-    setAddedReviewId(rev.id);
-    setTimeout(() => setAddedReviewId((prev) => (prev === rev.id ? null : prev)), 1400);
+  const handleGoToRakitNampan = () => {
+    const el = document.getElementById('rakit-jajan');
+    if (el) el.scrollIntoView({ behavior: 'smooth' });
   };
 
   const handleSubmitReview = (e: React.FormEvent) => {
@@ -361,7 +350,6 @@ export const ReviewsSection: React.FC = () => {
     setDraftName('');
     setDraftQuote('');
     setDraftRating(5);
-    setPlatformFilter('Semua');
     setWriteOpen(false);
     showToast('Terima kasih! Ulasanmu langsung tertempel di Dinding Khantako.');
   };
@@ -474,17 +462,17 @@ export const ReviewsSection: React.FC = () => {
             </motion.div>
 
             {/* MASSIVE 0.0 -> 4.8 / 5.0 AUTO-COUNTING HERO SCORE (0 RE-RENDERS!) */}
-            <div className="mt-2 flex items-baseline justify-center gap-1.5 sm:mt-3 sm:gap-2">
+            <div className="mt-1.5 flex items-baseline justify-center gap-1.5 sm:mt-3 sm:gap-2">
               <span
                 ref={heroScoreRef}
-                className="font-display text-[74px] leading-none text-[#161412] tabular-nums drop-shadow-[0_12px_30px_rgba(22,20,18,0.16)] sm:text-[130px] lg:text-[156px]"
+                className="font-display text-[60px] leading-none text-[#161412] tabular-nums drop-shadow-[0_12px_30px_rgba(22,20,18,0.16)] sm:text-[130px] lg:text-[156px]"
               >
                 0.0
               </span>
-              <span className="font-display text-2xl text-[#C92A2A] sm:text-4xl lg:text-5xl">/ 5.0</span>
+              <span className="font-display text-xl text-[#C92A2A] sm:text-4xl lg:text-5xl">/ 5.0</span>
             </div>
 
-            <p className="max-w-lg text-xs font-semibold text-[#161412]/80 sm:text-sm lg:text-base">
+            <p className="max-w-lg text-[11px] font-semibold text-[#161412]/80 sm:text-sm lg:text-base">
               Dipercaya pecinta Japanese &amp; Korean Street Food di{' '}
               <strong className="text-[#C92A2A]">Kabupaten Bandung &amp; Festival Citylink</strong>
             </p>
@@ -504,9 +492,9 @@ export const ReviewsSection: React.FC = () => {
             </div>
 
             {/* Scroll Cue to reveal Act 2 Review Stream */}
-            <div className="mt-7 inline-flex items-center gap-1.5 rounded-full bg-[#161412]/10 px-4 py-1.5 font-mono-receipt text-[10px] font-bold tracking-[0.2em] text-[#161412]/75 uppercase">
+            <div className="mt-4 inline-flex items-center gap-1.5 rounded-full bg-[#161412]/10 px-3 py-1 font-mono-receipt text-[9px] font-bold tracking-[0.16em] text-[#161412]/75 uppercase sm:mt-7 sm:px-4 sm:py-1.5 sm:text-[10px] sm:tracking-[0.2em]">
               SCROLL LAGI UNTUK BUKTI ULASAN NYATA
-              <ChevronDown className="h-3.5 w-3.5 animate-bounce text-[#C92A2A]" />
+              <ChevronDown className="h-3 w-3 animate-bounce text-[#C92A2A] sm:h-3.5 sm:w-3.5" />
             </div>
           </motion.div>
 
@@ -521,44 +509,16 @@ export const ReviewsSection: React.FC = () => {
             }}
             className="relative z-30 flex w-full flex-col justify-between"
           >
-            {/* Header Bar + Interactive Platform Filters */}
+            {/* Header Bar */}
             <div className="mx-auto flex w-full max-w-7xl flex-col justify-between gap-3 px-4 lg:flex-row lg:items-end lg:px-8">
               <div>
-                <span className="inline-flex items-center gap-1.5 rounded-full bg-[#161412] px-3 py-1 font-mono-receipt text-[10px] font-bold tracking-[0.2em] text-[#F7BE38] uppercase">
-                  <BadgeCheck className="h-3.5 w-3.5 text-emerald-400" />
-                  DINDING ULASAN BOOTH • KLIK MENU UNTUK COBA
+                <span className="inline-flex items-center gap-1 rounded-full bg-[#161412] px-2.5 py-0.5 font-mono-receipt text-[8.5px] font-bold tracking-[0.14em] text-[#F7BE38] uppercase sm:gap-1.5 sm:px-3 sm:py-1 sm:text-[10px] sm:tracking-[0.2em]">
+                  <BadgeCheck className="h-3 w-3 text-emerald-400 sm:h-3.5 sm:w-3.5" />
+                  DINDING ULASAN BOOTH • RACIK MENU DI NAMPAN
                 </span>
-                <h2 className="font-display mt-1.5 text-[25px] leading-none text-[#161412] uppercase sm:mt-2 sm:text-4xl lg:text-5xl">
+                <h2 className="font-display mt-1.5 text-[22px] leading-none text-[#161412] uppercase sm:mt-2 sm:text-[2.1rem] md:text-[2.5rem] xl:text-5xl">
                   KATA PELANGGAN <span className="text-[#C92A2A]">KHANTAKO</span>
                 </h2>
-              </div>
-
-              <div className="flex flex-wrap items-center gap-1.5">
-                {(
-                  [
-                    'Semua',
-                    'GoFood',
-                    'Google Maps',
-                    'Instagram',
-                    ...(userReviews.length > 0 ? (['Ulasan Web'] as const) : []),
-                  ] as const
-                ).map((tab) => {
-                  const active = platformFilter === tab;
-                  return (
-                    <button
-                      key={tab}
-                      type="button"
-                      onClick={() => setPlatformFilter(tab)}
-                      className={`rounded-full border-2 px-2.5 py-1 text-[10px] font-extrabold transition sm:px-3 sm:py-1.5 sm:text-[11px] ${
-                        active
-                          ? 'border-[#161412] bg-[#161412] text-[#F7BE38] shadow-[2px_2px_0px_#EAA221]'
-                          : 'border-[#161412]/20 bg-[#FFFDF9] text-[#161412] hover:border-[#161412]'
-                      }`}
-                    >
-                      {tab === 'Google Maps' ? 'Maps' : tab}
-                    </button>
-                  );
-                })}
               </div>
             </div>
 
@@ -568,17 +528,15 @@ export const ReviewsSection: React.FC = () => {
               <div className="pointer-events-none absolute inset-y-0 left-0 z-20 w-6 bg-gradient-to-r from-[#EFE4CF] to-transparent sm:w-20" />
               <div className="pointer-events-none absolute inset-y-0 right-0 z-20 w-6 bg-gradient-to-l from-[#EFE4CF] to-transparent sm:w-20" />
 
-              {filteredReviews.length >= 4 ? (
-                <div className="animate-marquee-cards flex items-stretch gap-3.5 pr-3.5 sm:gap-6 sm:pr-6">
-                  {[...filteredReviews, ...filteredReviews].map((rev, idx) => {
+              <div className="animate-marquee-cards flex items-stretch gap-3.5 pr-3.5 sm:gap-6 sm:pr-6">
+                {[...allReviews, ...allReviews].map((rev, idx) => {
                     const isDarkCard = idx % 2 === 1;
                     const tiltClass = idx % 2 === 0 ? '-rotate-[1.2deg]' : 'rotate-[1.1deg]';
-                    const isAdded = addedReviewId === rev.id;
 
                     return (
                       <article
                         key={`${rev.id}-${idx}`}
-                        className={`group relative flex w-[228px] shrink-0 flex-col justify-between rounded-[18px] border-2 border-[#161412] p-2.5 transition-all duration-300 hover:z-20 hover:-translate-y-2 hover:rotate-0 sm:w-[340px] sm:rounded-[24px] sm:p-5 lg:w-[360px] ${tiltClass} ${
+                        className={`group relative flex w-[228px] shrink-0 flex-col justify-between rounded-[18px] border-2 border-[#161412] p-2.5 transition-all duration-300 hover:z-20 hover:-translate-y-2 hover:rotate-0 sm:w-[285px] sm:rounded-[22px] sm:p-4 xl:w-[360px] xl:rounded-[24px] xl:p-5 ${tiltClass} ${
                           isDarkCard
                             ? 'bg-[#1B1614] text-[#FFFDF9] shadow-[4px_4px_0px_#C92A2A] sm:shadow-[6px_6px_0px_#C92A2A]'
                             : 'bg-[#FFFDF9] text-[#161412] shadow-[4px_4px_0px_#EAA221] sm:shadow-[6px_6px_0px_#EAA221]'
@@ -653,15 +611,14 @@ export const ReviewsSection: React.FC = () => {
                             </div>
                             <button
                               type="button"
-                              onClick={() => handleTryFromReview(rev)}
-                              title={`Tambah ${rev.menuOrdered} ke Nampan`}
-                              className={`inline-flex shrink-0 flex-col items-center rounded-lg px-1.5 py-1 text-[9px] font-extrabold transition active:scale-95 sm:rounded-xl sm:px-2.5 sm:py-1.5 sm:text-[10px] ${
-                                isAdded
-                                  ? 'bg-emerald-500 text-white'
-                                  : 'bg-[#EAA221] text-[#161412] hover:bg-[#F7BE38]'
-                              }`}
+                              onClick={handleGoToRakitNampan}
+                              title={`Racik ${rev.menuOrdered} di Rakit Nampan`}
+                              className="inline-flex shrink-0 cursor-pointer flex-col items-center rounded-lg bg-[#EAA221] px-2 py-1 text-[9px] font-extrabold text-[#161412] transition hover:bg-[#F7BE38] active:scale-95 sm:rounded-xl sm:px-2.5 sm:py-1.5 sm:text-[10px]"
                             >
-                              {isAdded ? <Check className="h-2.5 w-2.5 sm:h-3.5 sm:w-3.5" /> : <Plus className="h-2.5 w-2.5 sm:h-3.5 sm:w-3.5" />}
+                              <span className="inline-flex items-center gap-0.5">
+                                Racik
+                                <ArrowRight className="h-2.5 w-2.5 sm:h-3 sm:w-3" />
+                              </span>
                               <span className="font-mono-receipt text-[8px] sm:text-[9px]">
                                 {formatK(rev.price)}
                               </span>
@@ -729,85 +686,7 @@ export const ReviewsSection: React.FC = () => {
                       </article>
                     );
                   })}
-                </div>
-              ) : (
-                <div className="mx-auto flex max-w-7xl justify-start gap-6 overflow-x-auto px-6 py-2 lg:justify-center">
-                  {filteredReviews.map((rev, idx) => {
-                    const isDarkCard = idx % 2 === 1;
-                    const isAdded = addedReviewId === rev.id;
-                    return (
-                      <article
-                        key={rev.id}
-                        className={`relative flex w-[320px] shrink-0 flex-col justify-between rounded-[24px] border-2 border-[#161412] p-5 sm:w-[360px] ${
-                          isDarkCard
-                            ? 'bg-[#1B1614] text-[#FFFDF9] shadow-[6px_6px_0px_#C92A2A]'
-                            : 'bg-[#FFFDF9] text-[#161412] shadow-[6px_6px_0px_#EAA221]'
-                        }`}
-                      >
-                        <div>
-                          <div className="flex items-center justify-between gap-2">
-                            <span className="inline-flex items-center gap-1 rounded-full bg-[#EAA221]/20 px-2.5 py-0.5 text-[10px] font-extrabold text-[#EAA221] uppercase">
-                              <BadgeCheck className="h-3 w-3" />
-                              {rev.platform}
-                            </span>
-                            <div className="flex items-center gap-0.5 text-[#EAA221]">
-                              {Array.from({ length: rev.rating }).map((_, s) => (
-                                <Star key={s} className="h-3.5 w-3.5 fill-current" />
-                              ))}
-                            </div>
-                          </div>
-
-                          <div
-                            className={`mt-3.5 flex items-center gap-3 rounded-2xl border p-2.5 ${
-                              isDarkCard
-                                ? 'border-white/12 bg-white/[0.06]'
-                                : 'border-[#161412]/10 bg-[#F6EFE2]'
-                            }`}
-                          >
-                            <img
-                              src={rev.proofImage}
-                              alt={rev.menuOrdered}
-                              className="h-13 w-13 shrink-0 rounded-xl border-2 border-[#FFFDF9] object-cover"
-                            />
-                            <div className="min-w-0 flex-1">
-                              <p className="truncate text-xs font-extrabold">{rev.menuOrdered}</p>
-                              <p className="font-mono-receipt text-[10px] opacity-70">
-                                {rev.highlightTag}
-                              </p>
-                            </div>
-                            <button
-                              type="button"
-                              onClick={() => handleTryFromReview(rev)}
-                              className="inline-flex shrink-0 items-center gap-1 rounded-xl bg-[#EAA221] px-2.5 py-1.5 text-[10px] font-extrabold text-[#161412]"
-                            >
-                              {isAdded ? <Check className="h-3 w-3" /> : <Plus className="h-3 w-3" />}
-                              {formatK(rev.price)}
-                            </button>
-                          </div>
-
-                          <p className="mt-3 text-xs leading-relaxed sm:text-[13px]">
-                            &ldquo;{rev.quote}&rdquo;
-                          </p>
-                        </div>
-
-                        <div className="mt-4 flex items-center justify-between border-t border-dashed border-current/15 pt-3">
-                          <div className="flex items-center gap-2">
-                            <span
-                              className={`flex h-7 w-7 items-center justify-center rounded-full text-[10px] font-extrabold text-white ${rev.avatarBg}`}
-                            >
-                              {rev.avatarInitials}
-                            </span>
-                            <div>
-                              <p className="text-xs font-extrabold">{rev.reviewer}</p>
-                              <p className="text-[10px] opacity-65">{rev.branch}</p>
-                            </div>
-                          </div>
-                        </div>
-                      </article>
-                    );
-                  })}
-                </div>
-              )}
+              </div>
             </div>
 
             {/* Bottom Interactive Action Strip + Write Your Review CTA */}

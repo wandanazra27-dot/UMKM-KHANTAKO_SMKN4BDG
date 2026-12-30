@@ -319,13 +319,13 @@ export default function LocationsSection({
     <section
       id={id}
       aria-labelledby={`${id}-heading`}
-      className="relative overflow-hidden bg-gradient-to-b from-[#22100E] via-[#17120E] to-[#120E0B] py-7 text-soft-cream sm:py-12 lg:py-16"
+      className="relative overflow-hidden bg-gradient-to-b from-[#22100E] via-[#17120E] to-[#120E0B] py-7 text-soft-cream sm:py-11 md:py-13 xl:py-16"
     >
       <div
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_65%_50%_at_50%_0%,rgb(185_28_28/0.25),transparent_70%)]"
       />
-      <div className="relative z-10 mx-auto w-full max-w-5xl px-6 sm:px-10 lg:px-14">
+      <div className="relative z-10 mx-auto w-full max-w-5xl px-4 sm:px-10 lg:px-14">
         <p aria-hidden="true" className="kh-kanji-watermark">
           たこ焼
         </p>
@@ -347,13 +347,13 @@ export default function LocationsSection({
 
           <h2
             id={`${id}-heading`}
-            className="font-display text-[25px] leading-[1.02] font-extrabold tracking-[0.03em] text-soft-cream uppercase drop-shadow-[0_4px_20px_rgb(22_20_18/0.65)] sm:text-[3.3rem] lg:text-[4.1rem]"
+            className="font-display text-[22px] leading-[1.02] font-extrabold tracking-[0.03em] text-soft-cream uppercase drop-shadow-[0_4px_20px_rgb(22_20_18/0.65)] sm:text-[2.3rem] md:text-[2.9rem] xl:text-[4.1rem]"
           >
             {title}
           </h2>
 
           {subtitle && (
-            <p className="mx-auto mt-2 max-w-[520px] text-xs leading-relaxed text-linen-parchment sm:mt-3.5 sm:text-sm lg:text-base">
+            <p className="mx-auto mt-1.5 max-w-[520px] text-[11px] leading-relaxed text-linen-parchment sm:mt-3.5 sm:text-sm lg:text-base">
               {subtitle}
             </p>
           )}
@@ -481,7 +481,7 @@ export default function LocationsSection({
                 type="button"
                 aria-pressed={isActive}
                 onClick={() => setMobileLocTab(item.id)}
-                className={`relative z-10 cursor-pointer rounded-full py-2 text-xs font-extrabold tracking-wider uppercase transition-colors ${
+                className={`relative z-10 cursor-pointer rounded-full py-1.5 text-[10.5px] font-extrabold tracking-wider uppercase transition-colors sm:py-2 sm:text-xs ${
                   isActive
                     ? 'text-[#F7BE38]'
                     : 'text-linen-parchment/80 hover:text-soft-cream'

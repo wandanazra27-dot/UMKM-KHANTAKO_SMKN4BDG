@@ -1,8 +1,7 @@
-import React, { useEffect, useRef, useState } from 'react';
-import { motion, useScroll, useSpring, useTransform } from 'framer-motion';
-import { ArrowUpRight, Camera, Check, Flame, Heart, Plus, Sparkles } from 'lucide-react';
+import React, { useEffect, useState } from 'react';
+import { motion } from 'framer-motion';
+import { ArrowRight, ArrowUpRight, Camera, Flame, Heart, Sparkles } from 'lucide-react';
 import { COMBO_PACKAGES, MENU_ITEMS, formatRupiah } from '../data/menuData';
-import { useCart } from '../context/CartContext';
 import { ScrollReveal } from './ScrollReveal';
 
 interface ShoppableMoment {
@@ -13,6 +12,7 @@ interface ShoppableMoment {
   locationNote: string;
   reactionText: string;
   image: string;
+  imagePos?: string;
   ctaLabel: string;
   priceLabel: string;
   actionType: 'item' | 'combo';
@@ -24,13 +24,30 @@ interface ShoppableMoment {
 const SHOPPABLE_MOMENTS: ShoppableMoment[] = [
   {
     id: 'mom-1',
-    tag: 'Momen Nongkrong',
-    title: 'SERUNYA JAJAN BARENG TEMAN',
+    tag: 'Momen di Booth',
+    title: 'SENYUM PUAS DI BOOTH KHANTAKO',
     caption:
-      'Momen paling asyik sepulang sekolah/kuliah: patungan Takoyaki Isi 15 & Topokki hangat bareng geng sambil ngobrol sore.',
-    locationNote: 'Vibes Pelajar & Mahasiswa Bandung',
-    reactionText: '🔥 Patungan rame-rame makin hemat!',
-    image: '/images/moment-friends.jpg?v=3',
+      'Langsung disantap hangat begitu diangkat dari pan! Takoyaki gurih bertabur katsuobushi melimpah selalu jadi favorit pengunjung.',
+    locationNote: 'Booth Resmi KHANTAKO',
+    reactionText: '🔥 Wangi panggangan bikin ngiler!',
+    image: '/images/moment-booth-smile-hd.jpg',
+    imagePos: 'object-[center_22%]',
+    ctaLabel: 'Pesan Takoyaki Isi 10',
+    priceLabel: formatRupiah(MENU_ITEMS[0].variants[1].price),
+    actionType: 'item',
+    menuId: 'takoyaki',
+    variantId: 'tako-10',
+  },
+  {
+    id: 'mom-2',
+    tag: 'Live Cooking',
+    title: 'DIMASAK DADAKAN DI PAN PANAS',
+    caption:
+      'Bukan stok dingin! Kru KHANTAKO memanggang bola takoyaki segar langsung di depan matamu sampai kulitnya keemasan dan dalamnya lumer.',
+    locationNote: 'Fresh From The Pan',
+    reactionText: '♨️ Selalu hangat baru diangkat!',
+    image: '/images/moment-live-cook-hd.jpg',
+    imagePos: 'object-[center_20%]',
     ctaLabel: 'Pesan Takoyaki Isi 15',
     priceLabel: formatRupiah(MENU_ITEMS[0].variants[2].price),
     actionType: 'item',
@@ -38,43 +55,30 @@ const SHOPPABLE_MOMENTS: ShoppableMoment[] = [
     variantId: 'tako-15',
   },
   {
-    id: 'mom-2',
-    tag: 'Food Blogger Pick',
-    title: 'TARIKAN MOZA YANG VIRAL',
-    caption:
-      'Menu favorit food reviewer di @khantako_takoyaki! Krispi di luar, tarikan keju mozzarella panjang dan lumer di gigitan pertama.',
-    locationNote: 'Reels @khantako_takoyaki',
-    reactionText: '🧀 Mozzarella-nya molor parah!',
-    image: '/images/moment-blogger.jpg?v=3',
-    ctaLabel: 'Pesan Corndog Sosis Moza',
-    priceLabel: formatRupiah(MENU_ITEMS[3].variants[1].price),
-    actionType: 'item',
-    menuId: 'corndog',
-    variantId: 'corn-sosis',
-  },
-  {
     id: 'mom-3',
-    tag: 'Suasana Booth',
-    title: 'RAMAINYA BOOTH MERAH KHANTAKO',
+    tag: 'Suasana Outlet',
+    title: 'BOOTH MERAH KHANTAKO DI MALL',
     caption:
-      'Sore sampai malam booth selalu ramai pembeli di Kab. Bandung & Festival Citylink. Pesan lewat web dulu biar sampai lokasi tinggal ambil!',
-    locationNote: 'Kab. Bandung & Festival Citylink',
+      'Hadir di 5 cabang Bandung termasuk Miko Mall & Festival Citylink. Pesan lewat web dulu biar sampai booth tinggal ambil hangat tanpa antre!',
+    locationNote: '5 Cabang Resmi Bandung',
     reactionText: '⚡ Pre-order WA biar tanpa antre!',
-    image: '/images/khantako-hero-scene.jpg',
-    ctaLabel: 'Ambil Paket Nongkrong',
-    priceLabel: formatRupiah(COMBO_PACKAGES[3].price),
+    image: '/images/moment-booth-mall-hd.jpg',
+    imagePos: 'object-center',
+    ctaLabel: 'Ambil Paket Duo Jepang',
+    priceLabel: formatRupiah(COMBO_PACKAGES[0].price),
     actionType: 'combo',
-    comboId: 'combo-nongkrong',
+    comboId: 'combo-duo-jepang',
   },
   {
     id: 'mom-4',
-    tag: 'Made to Order',
-    title: 'DIMASAK DADAKAN DI PAN PANAS',
+    tag: 'Gigitan Pertama',
+    title: 'LUMER & GURIH DI SETIAP GIGITAN',
     caption:
-      'Bukan stok dingin! Setiap bola takoyaki, okonomiyaki & dimsum selalu dimasak hangat begitu pesananmu masuk.',
-    locationNote: 'Fresh From The Pan',
-    reactionText: '♨️ Selalu hangat baru diangkat!',
-    image: '/images/kitchen-banner.jpg',
+      'Perpaduan adonan lembut hangat, saus racikan spesial, mayonnaise creamy, dan taburan katsuobushi goyang yang bikin susah berhenti ngunyah.',
+    locationNote: 'Reels @khantako_takoyaki',
+    reactionText: '😋 Sekali coba langsung nagih!',
+    image: '/images/moment-happy-bite-hd.jpg',
+    imagePos: 'object-[center_25%]',
     ctaLabel: 'Pesan Okonomiyaki Moza',
     priceLabel: formatRupiah(MENU_ITEMS[1].variants[1].price),
     actionType: 'item',
@@ -83,52 +87,31 @@ const SHOPPABLE_MOMENTS: ShoppableMoment[] = [
   },
   {
     id: 'mom-5',
-    tag: 'Lumer Maksimal',
-    title: 'KEJU TARIK + GOCHUJANG PEDAS',
+    tag: 'Review Pelanggan',
+    title: 'FAVORIT FOOD LOVER BANDUNG',
     caption:
-      'Kombinasi paling nagih buat cuaca dingin Bandung: Topokki Extra Odeng + Mozarella yang pedas-gurih dan lumer hangat.',
-    locationNote: 'Best Seller Malam Hari',
-    reactionText: '🌶️ Pedas-gurih bikin nagih!',
-    image: '/images/cheese-pull.jpg',
-    ctaLabel: 'Pesan Topokki Odeng Moza',
-    priceLabel: formatRupiah(MENU_ITEMS[2].variants[2].price),
-    actionType: 'item',
-    menuId: 'topokki',
-    variantId: 'topo-moza',
+      'Dari jajan sore sampai nongkrong rame-rame, ekspresi puas pelanggan di setiap kotak KHANTAKO jadi bukti rasa autentik harga kaki lima.',
+    locationNote: 'Rating 4.8★ GoFood',
+    reactionText: '⭐ Worth it banget mulai 10K!',
+    image: '/images/moment-reviewer-hd.jpg',
+    imagePos: 'object-[center_18%]',
+    ctaLabel: 'Ambil Paket Nongkrong',
+    priceLabel: formatRupiah(COMBO_PACKAGES[3].price),
+    actionType: 'combo',
+    comboId: 'combo-nongkrong',
   },
 ];
 
-const DARK_RIBBON_FACTS = [
-  '100% BAHAN HALAL',
-  'MULAI RP 10.000',
-  'DIMASAK DADAKAN 5–10 MENIT',
-  'BEBAS MIX ISIAN & SAUS DIPISAH',
-  'SPLIT BILL OTOMATIS (BAYAR DI KASIR)',
-  'RATING 4.8★ GOFOOD',
-];
-
-const GOLD_RIBBON_FACTS = [
-  '5 CABANG BANDUNG: GADING TUTUKA • GADING JUNTI ASRI',
-  'MIKO MALL KOPO • PODOMORO • FESTIVAL CITYLINK',
-  'TERIMA BOX ACARA & SEWA BOOTH LIVE',
-  '7 MENU JEPANG & KOREA • 19 VARIAN',
+const TRUST_HIGHLIGHTS = [
+  '100% Bahan Halal',
+  'Dimasak Dadakan',
+  '7 Menu • Mulai Rp 10.000',
+  '5 Cabang Resmi Bandung',
 ];
 
 export const GallerySection: React.FC = () => {
-  const { addItem, addCombo } = useCart();
   const [activeId, setActiveId] = useState(SHOPPABLE_MOMENTS[0].id);
   const [isHovering, setIsHovering] = useState(false);
-  const [addedMomentId, setAddedMomentId] = useState<string | null>(null);
-  const ribbonRef = useRef<HTMLDivElement>(null);
-
-  // Smooth GPU scroll-linked opposing diagonal info ribbons!
-  const { scrollYProgress } = useScroll({
-    target: ribbonRef,
-    offset: ['start end', 'end start'],
-  });
-  const smoothRibbon = useSpring(scrollYProgress, { stiffness: 70, damping: 24 });
-  const ribbonLeftX = useTransform(smoothRibbon, [0, 1], ['-10%', '10%']);
-  const ribbonRightX = useTransform(smoothRibbon, [0, 1], ['10%', '-10%']);
 
   // Gently auto-cycle gallery panels when not hovered
   useEffect(() => {
@@ -142,22 +125,17 @@ export const GallerySection: React.FC = () => {
     return () => clearInterval(timer);
   }, [isHovering]);
 
-  const handleOrderMoment = (e: React.MouseEvent, moment: ShoppableMoment) => {
+  const handleGoToBuilder = (e: React.MouseEvent, moment: ShoppableMoment) => {
     e.stopPropagation();
-    if (moment.actionType === 'combo' && moment.comboId) {
-      const combo = COMBO_PACKAGES.find((c) => c.id === moment.comboId);
-      if (combo) addCombo(combo);
-    } else if (moment.menuId && moment.variantId) {
-      addItem(moment.menuId, moment.variantId, 1);
-    }
-    setAddedMomentId(moment.id);
-    setTimeout(() => setAddedMomentId((prev) => (prev === moment.id ? null : prev)), 1500);
+    const targetId = moment.actionType === 'combo' ? 'paket' : 'rakit-jajan';
+    const el = document.getElementById(targetId);
+    if (el) el.scrollIntoView({ behavior: 'smooth' });
   };
 
   return (
     <section
       id="galeri"
-      className="relative overflow-hidden bg-gradient-to-b from-[#FFFDF9] via-[#FAF2E4] to-[#FFFDF9] pb-10 sm:pb-20"
+      className="relative overflow-hidden bg-gradient-to-b from-[#F6EFE2] via-[#FAF2E4] to-[#F6EFE2] pt-2 pb-10 sm:pt-4 sm:pb-20"
     >
       {/* Subtle Seigaiha Japanese Wave Pattern — softly feathered top & bottom so ZERO hard seam ever shows */}
       <svg
@@ -241,56 +219,36 @@ export const GallerySection: React.FC = () => {
           <line x1="30" y1="86" x2="30" y2="98" stroke="#EAA221" strokeWidth="2" />
         </svg>
       </motion.div>
-      {/* CROSSED SCROLL-PARALLAX INFORMATIVE STREET-FOOD RIBBONS */}
-      <div
-        ref={ribbonRef}
-        className="relative my-1 flex h-16 items-center justify-center overflow-hidden sm:my-4 sm:h-32"
-      >
-        {/* Ribbon 1: Dark Charcoal — Real Practical Info moving right on scroll */}
-        <motion.div
-          style={{ x: ribbonLeftX, rotate: '-2deg' }}
-          className="absolute flex w-[170%] items-center justify-center gap-6 bg-[#161412] py-2.5 text-[#F7BE38] shadow-lg will-change-transform"
-        >
-          {[...DARK_RIBBON_FACTS, ...DARK_RIBBON_FACTS].map((fact, i) => (
-            <span
-              key={i}
-              className="flex shrink-0 items-center gap-6 font-mono-receipt text-[11px] font-extrabold tracking-[0.2em] uppercase"
-            >
-              <span>{fact}</span>
-              <span className="text-[#C92A2A]">✦</span>
-            </span>
+      {/* CLEAN MINIMAL EDITORIAL DIVIDER STRIP (replaces busy crossed ribbons) */}
+      <div className="relative z-10 mx-auto max-w-7xl px-4 pt-2 sm:px-6 sm:pt-4 lg:px-8">
+        <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1.5 border-y border-[#161412]/10 py-2.5 sm:gap-x-7 sm:py-3">
+          {TRUST_HIGHLIGHTS.map((item, idx) => (
+            <React.Fragment key={item}>
+              <span className="font-mono-receipt text-[10px] font-extrabold tracking-[0.14em] text-[#161412]/70 uppercase sm:text-[11px]">
+                {item}
+              </span>
+              {idx < TRUST_HIGHLIGHTS.length - 1 && (
+                <span aria-hidden="true" className="hidden text-[#C92A2A]/60 sm:inline">
+                  •
+                </span>
+              )}
+            </React.Fragment>
           ))}
-        </motion.div>
-
-        {/* Ribbon 2: Warm Mustard — 3 Branch Hours & Capabilities moving left on scroll */}
-        <motion.div
-          style={{ x: ribbonRightX, rotate: '2deg' }}
-          className="absolute flex w-[170%] items-center justify-center gap-6 bg-[#EAA221] py-2.5 text-[#161412] shadow-md will-change-transform"
-        >
-          {[...GOLD_RIBBON_FACTS, ...GOLD_RIBBON_FACTS].map((fact, i) => (
-            <span
-              key={i}
-              className="flex shrink-0 items-center gap-6 font-display text-xs tracking-[0.18em] uppercase sm:text-sm"
-            >
-              <span>{fact}</span>
-              <span className="text-[#C92A2A]">★</span>
-            </span>
-          ))}
-        </motion.div>
+        </div>
       </div>
 
-      <div className="mx-auto max-w-7xl px-4 pt-5 sm:px-6 sm:pt-8 lg:px-8">
-        <div className="mb-6 flex flex-col justify-between gap-3 sm:mb-10 sm:gap-4 md:flex-row md:items-end">
+      <div className="mx-auto max-w-7xl px-4 pt-6 sm:px-6 sm:pt-10 lg:px-8">
+        <div className="mb-4 flex flex-col justify-between gap-2.5 sm:mb-10 sm:gap-4 md:flex-row md:items-end">
           <ScrollReveal direction="up" distance={44}>
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-[#C92A2A]/10 px-3.5 py-1 font-mono-receipt text-[10.5px] font-bold tracking-[0.22em] text-[#C92A2A] uppercase sm:text-[11px]">
-              <Camera className="h-3.5 w-3.5" />
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-[#C92A2A]/10 px-2.5 py-0.5 font-mono-receipt text-[9px] font-bold tracking-[0.16em] text-[#C92A2A] uppercase sm:px-3.5 sm:py-1 sm:text-[11px] sm:tracking-[0.22em]">
+              <Camera className="h-3 w-3 sm:h-3.5 sm:w-3.5" />
               SUASANA BOOTH &amp; REELS
             </span>
-            <h2 className="font-display mt-1.5 text-[24px] leading-tight text-[#161412] uppercase sm:mt-2 sm:text-5xl lg:text-6xl">
+            <h2 className="font-display mt-1.5 text-[22px] leading-tight text-[#161412] uppercase sm:mt-2 sm:text-[2.2rem] md:text-[2.65rem] xl:text-6xl">
               MOMEN SERU DI <span className="text-[#C92A2A]">KHANTAKO</span>
             </h2>
-            <p className="mt-1 max-w-lg text-xs text-[#161412]/70 sm:mt-2 sm:text-sm">
-              Intip suasana booth dan tarikan keju aslinya—klik foto untuk langsung pesan menu di dalamnya.
+            <p className="mt-1 max-w-lg text-[11px] text-[#161412]/70 sm:mt-2 sm:text-sm">
+              Intip suasana booth, proses masak dadakan, dan ekspresi pelanggan asli kami—klik foto untuk mulai meracik di Rakit Nampan.
             </p>
           </ScrollReveal>
 
@@ -299,11 +257,11 @@ export const GallerySection: React.FC = () => {
               href="https://www.instagram.com/khantako_takoyaki/"
               target="_blank"
               rel="noreferrer"
-              className="inline-flex shrink-0 items-center gap-2 rounded-full bg-[#161412] px-5 py-3 text-xs font-extrabold tracking-wider text-[#F7BE38] uppercase shadow-lg transition hover:bg-[#C92A2A] hover:text-white"
+              className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-[#161412] px-3.5 py-2 text-[10px] font-extrabold tracking-wider text-[#F7BE38] uppercase shadow-lg transition hover:bg-[#C92A2A] hover:text-white sm:gap-2 sm:px-5 sm:py-3 sm:text-xs"
             >
-              <Flame className="h-4 w-4 text-[#EAA221]" />
+              <Flame className="h-3.5 w-3.5 text-[#EAA221] sm:h-4 sm:w-4" />
               Galeri &amp; Reels @khantako_takoyaki
-              <ArrowUpRight className="h-4 w-4" />
+              <ArrowUpRight className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
             </a>
           </ScrollReveal>
         </div>
@@ -324,7 +282,6 @@ export const GallerySection: React.FC = () => {
             </p>
             <div className="no-scrollbar -mx-4 flex snap-x snap-mandatory gap-3.5 overflow-x-auto px-4 pb-2">
               {SHOPPABLE_MOMENTS.map((moment, idx) => {
-                const isAdded = addedMomentId === moment.id;
                 return (
                   <div
                     key={moment.id}
@@ -333,7 +290,7 @@ export const GallerySection: React.FC = () => {
                     <img
                       src={moment.image}
                       alt={moment.title}
-                      className="absolute inset-0 h-full w-full object-cover"
+                      className={`absolute inset-0 h-full w-full object-cover ${moment.imagePos ?? 'object-center'}`}
                     />
                     <div className="absolute inset-0 bg-gradient-to-t from-[#161412]/95 via-[#161412]/35 to-transparent" />
 
@@ -359,24 +316,11 @@ export const GallerySection: React.FC = () => {
                       </p>
                       <button
                         type="button"
-                        onClick={(e) => handleOrderMoment(e, moment)}
-                        className={`mt-2 inline-flex w-full items-center justify-center gap-1 truncate whitespace-nowrap rounded-full px-3 py-1.5 text-[9px] font-extrabold tracking-wider uppercase shadow-lg transition active:scale-95 ${
-                          isAdded
-                            ? 'bg-emerald-500 text-white'
-                            : 'bg-[#EAA221] text-[#161412]'
-                        }`}
+                        onClick={(e) => handleGoToBuilder(e, moment)}
+                        className="mt-2 inline-flex w-full cursor-pointer items-center justify-center gap-1 truncate whitespace-nowrap rounded-full bg-[#EAA221] px-3 py-1.5 text-[9px] font-extrabold tracking-wider text-[#161412] uppercase shadow-lg transition hover:bg-[#F7BE38] active:scale-95"
                       >
-                        {isAdded ? (
-                          <>
-                            <Check className="h-3.5 w-3.5" />
-                            Masuk Nampan!
-                          </>
-                        ) : (
-                          <>
-                            <Plus className="h-3.5 w-3.5" />
-                            {moment.ctaLabel} • {moment.priceLabel}
-                          </>
-                        )}
+                        <span>{moment.actionType === 'combo' ? 'Lihat Paket Bundling' : 'Racik di Rakit Nampan'}</span>
+                        <ArrowRight className="h-3 w-3 shrink-0" />
                       </button>
                     </div>
                   </div>
@@ -389,11 +333,10 @@ export const GallerySection: React.FC = () => {
           <div
             onMouseEnter={() => setIsHovering(true)}
             onMouseLeave={() => setIsHovering(false)}
-            className="hidden h-[500px] gap-3 md:flex md:flex-row"
+            className="hidden gap-3 md:flex md:h-[370px] md:flex-row lg:h-[430px] xl:h-[500px]"
           >
             {SHOPPABLE_MOMENTS.map((moment, idx) => {
               const isActive = moment.id === activeId;
-              const isAdded = addedMomentId === moment.id;
 
               return (
                 <motion.div
@@ -413,7 +356,7 @@ export const GallerySection: React.FC = () => {
                   <img
                     src={moment.image}
                     alt={moment.title}
-                    className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"
+                    className={`absolute inset-0 h-full w-full object-cover transition-transform duration-700 group-hover:scale-105 ${moment.imagePos ?? 'object-center'}`}
                   />
                   <div
                     className={`absolute inset-0 transition-opacity duration-300 ${isActive
@@ -494,27 +437,19 @@ export const GallerySection: React.FC = () => {
                           {moment.caption}
                         </p>
 
-                        {/* Shoppable 1-Click Order Action Bar */}
+                        {/* Action Bar — navigates cleanly to Rakit Nampan / Paket Bundling */}
                         <div className="mt-4 flex flex-wrap items-center gap-2.5">
                           <button
                             type="button"
-                            onClick={(e) => handleOrderMoment(e, moment)}
-                            className={`inline-flex items-center gap-1.5 rounded-full px-4 py-2.5 text-xs font-extrabold tracking-wider uppercase shadow-lg transition active:scale-95 ${isAdded
-                              ? 'bg-emerald-500 text-white'
-                              : 'bg-[#EAA221] text-[#161412] hover:bg-[#F7BE38]'
-                              }`}
+                            onClick={(e) => handleGoToBuilder(e, moment)}
+                            className="inline-flex cursor-pointer items-center gap-1.5 rounded-full bg-[#EAA221] px-4 py-2.5 text-xs font-extrabold tracking-wider text-[#161412] uppercase shadow-lg transition hover:bg-[#F7BE38] active:scale-95"
                           >
-                            {isAdded ? (
-                              <>
-                                <Check className="h-3.5 w-3.5" />
-                                Masuk Nampan!
-                              </>
-                            ) : (
-                              <>
-                                <Plus className="h-3.5 w-3.5" />
-                                {moment.ctaLabel} • {moment.priceLabel}
-                              </>
-                            )}
+                            <span>
+                              {moment.actionType === 'combo'
+                                ? `Lihat Paket • ${moment.priceLabel}`
+                                : `Racik di Rakit Nampan • ${moment.priceLabel}`}
+                            </span>
+                            <ArrowRight className="h-3.5 w-3.5" />
                           </button>
 
                           <a

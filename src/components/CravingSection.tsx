@@ -3,7 +3,6 @@ import { animate, motion, useInView, useMotionValue, useTransform } from 'framer
 import {
   ArrowDown,
   BookOpen,
-  Check,
   ChevronLeft,
   ChevronRight,
   Clock,
@@ -12,7 +11,6 @@ import {
   Hand,
   Layers,
   MapPin,
-  Plus,
   ShieldCheck,
   Sparkles,
 } from 'lucide-react';
@@ -194,14 +192,13 @@ interface ActiveFlip {
 }
 
 export const CravingSection: React.FC = () => {
-  const { addItem, setIsSmartPickOpen } = useCart();
+  const { setIsSmartPickOpen } = useCart();
   const [spreadIdx, setSpreadIdx] = useState(0);
   const [flip, setFlip] = useState<ActiveFlip | null>(null);
   const [hoverCorner, setHoverCorner] = useState<'left' | 'right' | null>(null);
   const [coverOpened, setCoverOpened] = useState(false);
   const [isManuallyClosed, setIsManuallyClosed] = useState(false);
   const [openSequenceKey, setOpenSequenceKey] = useState(0);
-  const [addedRecipeId, setAddedRecipeId] = useState<string | null>(null);
   const [isDesktop, setIsDesktop] = useState(true);
 
   const bookRef = useRef<HTMLDivElement>(null);
@@ -344,12 +341,6 @@ export const CravingSection: React.FC = () => {
         },
       });
     }
-  };
-
-  const handleTryMix = (recipe: FavoriteMixRecipe) => {
-    addItem(recipe.menuId, recipe.variantId, 1, recipe.note);
-    setAddedRecipeId(recipe.id);
-    setTimeout(() => setAddedRecipeId((prev) => (prev === recipe.id ? null : prev)), 1500);
   };
 
   const scrollToTray = () => {
@@ -505,7 +496,7 @@ export const CravingSection: React.FC = () => {
                 MIX FAVORIT
               </span>
               <span className="shrink-0 rounded-full bg-[#EAA221]/25 px-1.5 py-0.5 font-mono-receipt text-[6.5px] font-extrabold text-[#6D4200] lg:px-2.5 lg:text-[10px]">
-                1-KLIK
+                FAVORIT
               </span>
             </div>
 
@@ -514,52 +505,44 @@ export const CravingSection: React.FC = () => {
             </h3>
 
             <div className="mt-2 space-y-1.5 lg:mt-4 lg:space-y-3">
-              {FAVORITE_MIXES_LEFT.map((rec) => {
-                const isAdded = addedRecipeId === rec.id;
-                return (
-                  <div
-                    key={rec.id}
-                    className="flex items-center gap-1.5 rounded-lg border border-[#161412]/10 bg-[#F6EFE2] p-1.5 lg:gap-3.5 lg:rounded-2xl lg:p-3"
-                  >
-                    <img
-                      src={rec.image}
-                      alt={rec.title}
-                      draggable={false}
-                      className="h-8 w-8 shrink-0 rounded-md border border-white object-cover shadow lg:h-14 lg:w-14 lg:rounded-xl lg:border-2"
-                    />
-                    <div className="min-w-0 flex-1">
-                      <span className="hidden rounded bg-[#C92A2A] px-2 py-0.5 font-mono-receipt text-[9px] font-extrabold text-white lg:inline-block">
-                        {rec.badge}
-                      </span>
-                      <p className="truncate text-[8px] leading-tight font-extrabold text-[#161412] lg:mt-1 lg:text-sm">
-                        {rec.title}
-                      </p>
-                      <p className="mt-0.5 line-clamp-1 text-[6.5px] font-medium text-[#3A2B22] lg:line-clamp-none lg:text-xs">
-                        {rec.mixDetail}
-                      </p>
-                    </div>
-                    <button
-                      type="button"
-                      onClick={() => handleTryMix(rec)}
-                      className={`inline-flex shrink-0 flex-col items-center justify-center rounded-md px-1.5 py-1 text-[7px] font-extrabold shadow-sm transition lg:rounded-xl lg:px-3 lg:py-2 lg:text-[11px] ${
-                        isAdded
-                          ? 'bg-emerald-600 text-white'
-                          : 'bg-[#161412] text-[#F7BE38] hover:bg-[#C92A2A] hover:text-white'
-                      }`}
-                    >
-                      {isAdded ? <Check className="h-2.5 w-2.5 lg:h-4 lg:w-4" /> : <Plus className="h-2.5 w-2.5 lg:h-4 lg:w-4" />}
-                      <span className="font-mono-receipt lg:mt-0.5">{formatK(rec.price)}</span>
-                    </button>
+              {FAVORITE_MIXES_LEFT.map((rec) => (
+                <div
+                  key={rec.id}
+                  className="flex items-center gap-1.5 rounded-lg border border-[#161412]/10 bg-[#F6EFE2] p-1.5 lg:gap-3.5 lg:rounded-2xl lg:p-3"
+                >
+                  <img
+                    src={rec.image}
+                    alt={rec.title}
+                    draggable={false}
+                    className="h-8 w-8 shrink-0 rounded-md border border-white object-cover shadow lg:h-14 lg:w-14 lg:rounded-xl lg:border-2"
+                  />
+                  <div className="min-w-0 flex-1">
+                    <span className="hidden rounded bg-[#C92A2A] px-2 py-0.5 font-mono-receipt text-[9px] font-extrabold text-white lg:inline-block">
+                      {rec.badge}
+                    </span>
+                    <p className="truncate text-[8px] leading-tight font-extrabold text-[#161412] lg:mt-1 lg:text-sm">
+                      {rec.title}
+                    </p>
+                    <p className="mt-0.5 line-clamp-1 text-[6.5px] font-medium text-[#3A2B22] lg:line-clamp-none lg:text-xs">
+                      {rec.mixDetail}
+                    </p>
                   </div>
-                );
-              })}
+                  <span className="shrink-0 rounded-md border border-[#161412]/15 bg-white px-1.5 py-1 font-mono-receipt text-[7.5px] font-extrabold text-[#C92A2A] lg:rounded-xl lg:px-3 lg:py-1.5 lg:text-xs">
+                    {formatK(rec.price)}
+                  </span>
+                </div>
+              ))}
             </div>
           </div>
 
           <div className="mt-2 flex items-center justify-between gap-1 border-t border-dashed border-[#5A3921]/20 pt-1.5 lg:mt-4 lg:pt-3.5">
-            <span className="truncate text-[7px] font-semibold text-[#5A3921] lg:text-xs">
-              Klik + masuk Nampan
-            </span>
+            <button
+              type="button"
+              onClick={scrollToTray}
+              className="inline-flex items-center gap-0.5 truncate text-[7px] font-extrabold text-[#C92A2A] hover:underline lg:text-xs"
+            >
+              Racik di Rakit Nampan ↓
+            </button>
             <span className="shrink-0 whitespace-nowrap font-mono-receipt text-[7.5px] font-bold text-[#5A3921]/65 lg:text-xs">
               {sp.leftPageNo}
             </span>
@@ -772,45 +755,33 @@ export const CravingSection: React.FC = () => {
             </h3>
 
             <div className="mt-2 space-y-1.5 lg:mt-4 lg:space-y-3">
-              {FAVORITE_MIXES_RIGHT.map((rec) => {
-                const isAdded = addedRecipeId === rec.id;
-                return (
-                  <div
-                    key={rec.id}
-                    className="flex items-center gap-1.5 rounded-lg border border-[#161412]/10 bg-[#F6EFE2] p-1.5 lg:gap-3.5 lg:rounded-2xl lg:p-3"
-                  >
-                    <img
-                      src={rec.image}
-                      alt={rec.title}
-                      draggable={false}
-                      className="h-8 w-8 shrink-0 rounded-md border border-white object-cover shadow lg:h-14 lg:w-14 lg:rounded-xl lg:border-2"
-                    />
-                    <div className="min-w-0 flex-1">
-                      <span className="hidden rounded bg-[#161412] px-2 py-0.5 font-mono-receipt text-[9px] font-extrabold text-[#F7BE38] lg:inline-block">
-                        {rec.badge}
-                      </span>
-                      <p className="truncate text-[8px] leading-tight font-extrabold text-[#161412] lg:mt-1 lg:text-sm">
-                        {rec.title}
-                      </p>
-                      <p className="mt-0.5 line-clamp-1 text-[6.5px] font-medium text-[#3A2B22] lg:line-clamp-none lg:text-xs">
-                        {rec.mixDetail}
-                      </p>
-                    </div>
-                    <button
-                      type="button"
-                      onClick={() => handleTryMix(rec)}
-                      className={`inline-flex shrink-0 flex-col items-center justify-center rounded-md px-1.5 py-1 text-[7px] font-extrabold shadow-sm transition lg:rounded-xl lg:px-3 lg:py-2 lg:text-[11px] ${
-                        isAdded
-                          ? 'bg-emerald-600 text-white'
-                          : 'bg-[#EAA221] text-[#161412] hover:bg-[#161412] hover:text-[#F7BE38]'
-                      }`}
-                    >
-                      {isAdded ? <Check className="h-2.5 w-2.5 lg:h-4 lg:w-4" /> : <Plus className="h-2.5 w-2.5 lg:h-4 lg:w-4" />}
-                      <span className="font-mono-receipt lg:mt-0.5">{formatK(rec.price)}</span>
-                    </button>
+              {FAVORITE_MIXES_RIGHT.map((rec) => (
+                <div
+                  key={rec.id}
+                  className="flex items-center gap-1.5 rounded-lg border border-[#161412]/10 bg-[#F6EFE2] p-1.5 lg:gap-3.5 lg:rounded-2xl lg:p-3"
+                >
+                  <img
+                    src={rec.image}
+                    alt={rec.title}
+                    draggable={false}
+                    className="h-8 w-8 shrink-0 rounded-md border border-white object-cover shadow lg:h-14 lg:w-14 lg:rounded-xl lg:border-2"
+                  />
+                  <div className="min-w-0 flex-1">
+                    <span className="hidden rounded bg-[#161412] px-2 py-0.5 font-mono-receipt text-[9px] font-extrabold text-[#F7BE38] lg:inline-block">
+                      {rec.badge}
+                    </span>
+                    <p className="truncate text-[8px] leading-tight font-extrabold text-[#161412] lg:mt-1 lg:text-sm">
+                      {rec.title}
+                    </p>
+                    <p className="mt-0.5 line-clamp-1 text-[6.5px] font-medium text-[#3A2B22] lg:line-clamp-none lg:text-xs">
+                      {rec.mixDetail}
+                    </p>
                   </div>
-                );
-              })}
+                  <span className="shrink-0 rounded-md border border-[#161412]/15 bg-white px-1.5 py-1 font-mono-receipt text-[7.5px] font-extrabold text-[#C92A2A] lg:rounded-xl lg:px-3 lg:py-1.5 lg:text-xs">
+                    {formatK(rec.price)}
+                  </span>
+                </div>
+              ))}
             </div>
           </div>
 
@@ -821,7 +792,7 @@ export const CravingSection: React.FC = () => {
               className="inline-flex items-center gap-0.5 rounded-full bg-[#161412] px-2 py-1 text-[7px] font-extrabold text-[#F7BE38] transition hover:bg-[#C92A2A] hover:text-white lg:gap-1.5 lg:px-4 lg:py-2 lg:text-xs"
             >
               <Sparkles className="h-2.5 w-2.5 lg:h-3.5 lg:w-3.5" />
-              Smart Pick
+              Tanya AI
             </button>
             <span className="shrink-0 whitespace-nowrap font-mono-receipt text-[7.5px] font-bold text-[#5A3921]/65 lg:text-xs">
               {sp.rightPageNo}
@@ -900,7 +871,7 @@ export const CravingSection: React.FC = () => {
   return (
     <section
       id="craving"
-      className="relative overflow-hidden bg-gradient-to-b from-[#F6EFE2] via-[#FAF3E6] to-[#F6EFE2] py-10 sm:py-16 lg:py-22"
+      className="relative overflow-hidden bg-gradient-to-b from-[#F6EFE2] via-[#FAF3E6] to-[#F6EFE2] py-10 sm:py-14 xl:py-22"
     >
       {/* Feathered Japanese Seigaiha Background Pattern */}
       <svg
@@ -972,7 +943,7 @@ export const CravingSection: React.FC = () => {
               <BookOpen className="h-3 w-3 sm:h-3.5 sm:w-3.5" />
               BUKU PANDUAN 3D
             </span>
-            <h2 className="font-display mt-1.5 text-[24px] leading-none text-[#161412] uppercase sm:mt-2 sm:text-5xl lg:text-6xl">
+            <h2 className="font-display mt-1.5 text-[23px] leading-none text-[#161412] uppercase sm:mt-2 sm:text-[2.2rem] md:text-[2.6rem] xl:text-6xl">
               PANDUAN RASA{' '}
               <span className="font-serif-italic font-normal lowercase text-[#C92A2A]">
                 khantako
@@ -987,7 +958,7 @@ export const CravingSection: React.FC = () => {
               className="inline-flex items-center gap-1.5 rounded-full bg-[#161412] px-3.5 py-2 text-[10px] font-extrabold tracking-wider text-[#F7BE38] uppercase shadow-xl transition hover:bg-[#C92A2A] hover:text-white sm:gap-2 sm:px-5 sm:py-3 sm:text-xs"
             >
               <Sparkles className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
-              Bingung Pilih? Smart Pick
+              Bingung Pilih? Tanya AI
             </button>
           </ScrollReveal>
         </div>

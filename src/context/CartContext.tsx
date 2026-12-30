@@ -134,6 +134,8 @@ interface CartContextValue {
   setIsCheckoutOpen: (open: boolean) => void;
   isSmartPickOpen: boolean;
   setIsSmartPickOpen: (open: boolean) => void;
+  isFaqChatOpen: boolean;
+  setIsFaqChatOpen: (open: boolean) => void;
   toastMessage: string | null;
   showToast: (msg: string) => void;
   activeCategoryFilter: string;
@@ -142,7 +144,7 @@ interface CartContextValue {
 
 const CartContext = createContext<CartContextValue | null>(null);
 
-const STORAGE_KEY = 'khantako_tray_v1';
+const STORAGE_KEY = 'khantako_tray_v2';
 const HISTORY_STORAGE_KEY = 'khantako_history_v1';
 
 export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
@@ -156,21 +158,7 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
     } catch {
       // ignore storage errors
     }
-    const takoyaki = MENU_ITEMS[0];
-    const variant = takoyaki.variants[1];
-    return [
-      {
-        key: `${takoyaki.id}__${variant.id}`,
-        menuId: takoyaki.id,
-        name: takoyaki.name,
-        variantId: variant.id,
-        variantLabel: variant.label,
-        price: variant.price,
-        qty: 1,
-        image: takoyaki.image,
-        prepMinutes: takoyaki.prepMinutes,
-      },
-    ];
+    return [];
   });
 
   const [orderHistory, setOrderHistory] = useState<OrderHistoryEntry[]>(() => {
@@ -191,6 +179,7 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const [splitCount, setSplitCount] = useState<number>(1);
   const [isCheckoutOpen, setIsCheckoutOpen] = useState(false);
   const [isSmartPickOpen, setIsSmartPickOpen] = useState(false);
+  const [isFaqChatOpen, setIsFaqChatOpen] = useState(false);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
   const [activeCategoryFilter, setActiveCategoryFilter] = useState<string>('semua');
 
@@ -401,6 +390,8 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
         setIsCheckoutOpen,
         isSmartPickOpen,
         setIsSmartPickOpen,
+        isFaqChatOpen,
+        setIsFaqChatOpen,
         toastMessage,
         showToast,
         activeCategoryFilter,

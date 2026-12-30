@@ -326,10 +326,10 @@ const PreorderSlipPreview: React.FC<{ stepIdx: number }> = ({ stepIdx }) => {
                 <div className="rounded-xl border border-[#161412]/15 bg-[#FFFDF9] p-3">
                   <div className="flex justify-between text-xs font-extrabold">
                     <span>Estimasi Total</span>
-                    <span className="font-mono-receipt text-[#C92A2A]">Rp 65.000</span>
+                    <span className="font-mono-receipt text-[#C92A2A]">Rp 60.000</span>
                   </div>
                   <p className="mt-1 font-mono-receipt text-[10px] font-bold text-[#4A2218]/75">
-                    Patungan 3 org: Rp 21.700/org [Kasir]
+                    Patungan 3 org: Rp 20.000/org [Kasir]
                   </p>
                 </div>
               </motion.div>
@@ -376,13 +376,12 @@ const PreorderSlipPreview: React.FC<{ stepIdx: number }> = ({ stepIdx }) => {
                   ))}
                 </div>
 
-                <div className="grid grid-cols-2 gap-1.5">
-                  <div className="flex items-center justify-center gap-1 rounded-xl bg-[#161412] py-2 text-[10px] font-extrabold text-[#F7BE38]">
-                    <Store className="h-3 w-3" /> Ambil Booth
-                  </div>
-                  <div className="flex items-center justify-center gap-1 rounded-xl border border-[#161412]/20 bg-[#FFFDF9] py-2 text-[10px] font-bold text-[#161412]">
-                    <Truck className="h-3 w-3" /> Delivery
-                  </div>
+                <div className="flex items-center justify-center gap-1.5 rounded-xl border border-[#161412]/20 bg-[#FFFDF9] px-3 py-2 text-[10px] font-extrabold text-[#161412]">
+                  <Store className="h-3 w-3 text-[#C92A2A]" />
+                  <span>Ambil Booth</span>
+                  <span className="font-mono-receipt text-[#161412]/40">/</span>
+                  <Truck className="h-3 w-3 text-[#C92A2A]" />
+                  <span>Delivery</span>
                 </div>
               </motion.div>
             )}
@@ -394,38 +393,82 @@ const PreorderSlipPreview: React.FC<{ stepIdx: number }> = ({ stepIdx }) => {
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: -12 }}
                 transition={{ duration: 0.28 }}
-                className="flex h-full flex-col justify-between"
+                className="flex h-full flex-col justify-between gap-1.5"
               >
-                <div className="flex items-center gap-2.5 rounded-xl bg-[#075E54] px-3 py-2 text-white">
-                  <div className="flex h-7 w-7 items-center justify-center rounded-full bg-[#FFFDF9] font-display text-[11px] text-[#C92A2A]">
+                <div className="flex shrink-0 items-center gap-2 rounded-xl bg-[#075E54] px-2.5 py-1.5 text-white">
+                  <div className="flex h-6 w-6 items-center justify-center rounded-full bg-[#FFFDF9] font-display text-[10px] text-[#C92A2A]">
                     KTK
                   </div>
                   <div>
-                    <p className="text-[11px] font-extrabold">KHANTAKO Gading Tutuka</p>
-                    <p className="text-[9px] text-white/80">0878-2105-3997</p>
+                    <p className="text-[10.5px] leading-tight font-extrabold">
+                      KHANTAKO Gading Tutuka
+                    </p>
+                    <p className="text-[8.5px] text-white/80">0878-2105-3997</p>
                   </div>
                 </div>
 
-                <div className="ml-4 rounded-2xl rounded-br-xs border border-[#161412]/10 bg-[#DCF8C6] p-3 text-left text-[10px] leading-relaxed text-[#161412] shadow-xs">
+                <div className="menu-scroll ml-2 flex-1 overflow-y-auto rounded-2xl rounded-br-xs border border-[#161412]/10 bg-[#DCF8C6] px-2.5 py-2 text-left text-[8px] leading-[1.35] text-[#161412] shadow-xs">
+                  <p>
+                    Halo <strong>KHANTAKO</strong>! Saya mau pesan lewat website:
+                  </p>
                   <p className="font-mono-receipt font-extrabold text-[#075E54]">
-                    *Kode Pesanan: #KTK-482*
+                    Kode Pesanan: #KTK-482
                   </p>
-                  <p className="mt-1">
-                    1. Takoyaki Isi 10 (Mix Keju+Beef) ×2
-                    <br />
-                    2. Dimsum 4 Pcs + Chilli Oil ×1
+
+                  <div className="mt-1 space-y-0.5 text-[#161412]/85">
+                    <p>Cabang: Khantako Gading Tutuka (Soreang)</p>
+                    <p>Nama: Nasywa</p>
+                    <p>Pengambilan: Ambil di Booth (15–20 menit lagi)</p>
+                  </div>
+
+                  <p className="mt-1.5 font-extrabold">Daftar Pesanan (Harga Asli Lapak):</p>
+                  <div className="mt-0.5 space-y-1">
+                    <div>
+                      <p className="font-semibold">
+                        1. [Pesanan #1] Takoyaki (Isi 10) ×2 = Rp 40.000
+                      </p>
+                      <p className="pl-2.5 italic text-[#161412]/75">
+                        Isian: 5× Keju, 5× Beef
+                      </p>
+                      <p className="pl-2.5 italic text-[#161412]/75">
+                        Saus: Saus Takoyaki, Mayonnaise
+                      </p>
+                      <p className="pl-2.5 italic text-[#161412]/75">
+                        Topping: Katsuobushi
+                      </p>
+                    </div>
+                    <div>
+                      <p className="font-semibold">
+                        2. [Pesanan #2] Dimsum (Dimsum Mix 4 Pcs) ×1 = Rp 20.000
+                      </p>
+                      <p className="pl-2.5 italic text-[#161412]/75">
+                        Isian: 2× Siomay Ayam, 2× Kulit Tahu
+                      </p>
+                      <p className="pl-2.5 italic text-[#161412]/75">
+                        Saus: Chilli Oil, Saus Dimsum
+                      </p>
+                    </div>
+                  </div>
+
+                  <div className="mt-1.5 border-t border-[#161412]/15 pt-1 font-mono-receipt">
+                    <p>Subtotal: Rp 60.000</p>
+                    <p className="font-extrabold">
+                      Total Estimasi: Rp 60.000 [Bayar di kasir]
+                    </p>
+                  </div>
+
+                  <p className="mt-1 text-[7.5px] text-[#161412]/80">
+                    Mohon konfirmasi ketersediaan &amp; estimasi siapnya ya. Terima kasih!
                   </p>
-                  <p className="mt-1.5 border-t border-[#161412]/15 pt-1 font-mono-receipt font-bold">
-                    Total: Rp 65.000 [Bayar di kasir]
-                  </p>
-                  <div className="mt-1 flex items-center justify-end gap-1 text-[9px] text-sky-700">
+
+                  <div className="mt-0.5 flex items-center justify-end gap-1 text-[8px] text-sky-700">
                     <span>16:30</span>
-                    <CheckCheck className="h-3.5 w-3.5" />
+                    <CheckCheck className="h-3 w-3" />
                   </div>
                 </div>
 
-                <p className="text-center font-mono-receipt text-[9px] font-bold text-[#4A2218]/75">
-                  Rapi otomatis • Tanpa salah catat
+                <p className="shrink-0 text-center font-mono-receipt text-[8.5px] font-bold text-[#4A2218]/75">
+                  Format sama persis seperti Struk Rakit Nampan
                 </p>
               </motion.div>
             )}
@@ -540,7 +583,7 @@ export const OrderFlowSection: React.FC = () => {
           <span className="font-mono-receipt text-[9.5px] font-bold tracking-[0.22em] text-[#F7BE38] uppercase sm:text-[11px] sm:tracking-[0.28em]">
             ALUR PESAN MUDAH
           </span>
-          <h2 className="font-display mt-1.5 text-[21px] leading-[1.05] tracking-wide uppercase sm:mt-3 sm:text-5xl lg:text-6xl">
+          <h2 className="font-display mt-1.5 text-[21px] leading-[1.05] tracking-wide uppercase sm:mt-2.5 sm:text-[2.15rem] md:text-[2.6rem] xl:mt-3 xl:text-6xl">
             CARA PESAN DI <span className="text-[#EAA221]">KHANTAKO</span>
           </h2>
 

@@ -12,39 +12,39 @@ export const FAQ_WHATSAPP_PREFILL =
 
 export const faqItems: FaqItem[] = [
   {
-    id: 'tentang-khantako',
-    question: 'Apa itu KHANTAKO dan menu apa saja yang tersedia?',
+    id: 'ketahanan-hangatkan',
+    question: 'Berapa lama menu tetap enak dibawa pulang & cara menghangatkannya?',
     answer:
-      'KHANTAKO adalah kedai Japanese & Korean street food di Bandung dengan 7 menu utama: Takoyaki, Okonomiyaki, Topokki, Corndog Mozzarella, Mac n Cheese, Bungeoppang, dan Dimsum yang dimasak dadakan. Anda bisa eksplor semua varian langsung di web ini atau hubungi WhatsApp pusat kami di 0878-2105-3997.',
+      'Semua menu paling nikmat disantap dalam 30–45 menit selagi hangat. Jika menempuh perjalanan agak jauh, minta saus dipisah agar tekstur tetap renyah. Untuk menghangatkan ulang di rumah, gunakan air fryer atau teflon api kecil selama 2–3 menit tanpa minyak (hindari microwave terlalu lama untuk Corndog & Bungeoppang agar kulit tidak lembek).',
   },
   {
-    id: 'lokasi-gofood',
-    question: 'Cabang mana saja yang tersedia dan bisa dipesan lewat GoFood?',
+    id: 'alergi-pantangan',
+    question: 'Bagaimana jika saya punya alergi seafood, telur, atau keju?',
     answer:
-      'KHANTAKO hadir di Gading Tutuka, Gading Junti Asri, Miko Mall, Podomoro, dan Festival Citylink. Untuk pemesanan online via GoFood saat ini terkonfirmasi pada cabang Gading Tutuka dan Podomoro, sementara cabang lainnya dapat langsung didatangi atau dihubungi lewat WhatsApp pusat (0878-2105-3997).',
+      'Takoyaki & Okonomiyaki mengandung telur, tepung terigu, serta taburan katsuobushi (serutan ikan cakalang); isian Tako, Crabstick, dan Siomay Seafood mengandung seafood. Jika alergi seafood, Anda bisa pilih Takoyaki full Keju/Beef tanpa katsuobushi, Mac n Cheese, Corndog, Bungeoppang, atau Dimsum Ayam. Karena dimasak di area dapur yang sama, mohon tulis info alergi di catatan pesanan.',
   },
   {
-    id: 'wa-delivery',
-    question: 'Apakah KHANTAKO melayani delivery langsung via WhatsApp?',
+    id: 'ubah-batal-pesanan',
+    question: 'Apakah pesanan bisa diubah atau dibatalkan setelah dikirim?',
     answer:
-      'Delivery via WhatsApp hanya berlaku di cabang tertentu yang mengaktifkan layanan ini (waDeliveryEnabled), dengan konfirmasi ongkos kirim langsung dari admin WhatsApp pusat (0878-2105-3997) sebelum pesanan diproses.',
+      'Perubahan isian, saus, atau pembatalan masih bisa dilakukan selama tim dapur belum mulai menuang adonan ke pan. Setelah penjual mengonfirmasi pesanan sedang dimasak, pesanan tidak dapat dibatalkan agar bahan segar tidak terbuang.',
   },
   {
-    id: 'struk-digital',
-    question: 'Bagaimana cara kerja Struk Digital dan pembayarannya?',
+    id: 'jam-ramai-stok',
+    question: 'Kapan jam paling ramai di booth dan bagaimana jika isian favorit habis?',
     answer:
-      'Website KHANTAKO menggunakan Struk Digital (kode pesanan, estimasi total, serta fitur split bill) sebagai acuan pickup di outlet atau konfirmasi pesanan via WhatsApp. Pembayaran tetap dilakukan secara offline (bukan checkout online).',
+      'Jam paling ramai biasanya pukul 16.00–20.30 WIB serta akhir pekan. Karena adonan dan isian disiapkan segar harian, varian favorit tertentu bisa habis lebih cepat di malam hari—untuk rombongan atau porsi banyak, sebaiknya konfirmasi lebih awal sebelum berangkat.',
   },
   {
-    id: 'halal-alergen',
-    question: 'Apakah bahan KHANTAKO halal dan aman untuk alergi makanan?',
+    id: 'booking-h-berapa',
+    question: 'Untuk pesanan acara atau sewa booth, minimal konfirmasi H-berapa?',
     answer:
-      'Seluruh menu KHANTAKO menggunakan 100% bahan halal dan dimasak dadakan setiap pesanan. Jika Anda memiliki alergi bahan tertentu (seperti seafood/gurita, telur, susu/keju, atau gluten), silakan tulis di catatan pesanan atau konfirmasi terlebih dahulu kepada tim kami sebelum memesan.',
+      'Untuk pesanan box di atas 20 porsi, disarankan konfirmasi minimal H-1 agar stok bahan segar disiapkan khusus. Sedangkan untuk Sewa Booth Live-Cooking (ultah, OSIS/sekolah, arisan, atau bazar), idealnya booking H-7 sampai H-3 agar jadwal kru dan perlengkapan aman.',
   },
   {
-    id: 'event-popup',
-    question: 'Apakah KHANTAKO juga hadir di event atau bazar tertentu?',
+    id: 'metode-bayar-booth',
+    question: 'Metode pembayaran apa saja yang diterima langsung di kasir booth?',
     answer:
-      'Ya, KHANTAKO sesekali hadir di event atau bazar pop-up tertentu. Jika sedang ada jadwal aktif, tab EVENT akan muncul otomatis di bagian Lokasi & Cabang, dan update terbaru selalu kami bagikan di Instagram @khantako_takoyaki.',
+      'Di kasir outlet KHANTAKO Anda bisa membayar secara tunai maupun scan QRIS langsung di tempat. Website ini tidak memungut pembayaran online atau biaya layanan tambahan—harga yang tertera murni harga asli lapak.',
   },
 ];
