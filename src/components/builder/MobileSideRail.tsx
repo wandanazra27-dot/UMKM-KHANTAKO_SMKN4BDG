@@ -142,7 +142,7 @@ export const MobileSideRail: React.FC<MobileSideRailProps> = ({
   return (
     <aside
       aria-label={`Panel racik samping ${config.menu.name}`}
-      className="flex h-[410px] w-[96px] shrink-0 flex-col overflow-hidden rounded-2xl border border-[#161412]/15 bg-[#F6EFE2] shadow-lg sm:h-[460px] sm:w-[116px] lg:hidden"
+      className="flex h-[435px] w-[96px] shrink-0 flex-col overflow-hidden rounded-2xl border border-[#161412]/15 bg-[#F6EFE2] shadow-lg sm:h-[460px] sm:w-[116px] lg:hidden"
     >
       {/* Vertical Rail Mini-Navbar Category Tabs */}
       {tabs.length > 0 && (

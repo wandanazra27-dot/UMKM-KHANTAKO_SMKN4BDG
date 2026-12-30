@@ -79,7 +79,7 @@ export const KHANTAKO_INFO = {
   whatsappNumber: '6287821053997',
   whatsappDisplay: '0878-2105-3997',
   instagram: '@khantako_takoyaki',
-  address: 'Kab. Bandung (Podomoro & Gading Tutuka) & Festival Citylink Jl. Peta No. 241, Jawa Barat',
+  address: 'Bandung (Gading Tutuka, Junti Asri, Miko Mall, Podomoro) & Citymall Garut Lt. 1, Jawa Barat',
   openHour: 15, // 15:00 WIB
   closeHour: 22, // 22:00 WIB
   openHoursLabel: 'Setiap Hari • 15.00 – 22.00 WIB',

@@ -20,7 +20,7 @@ Terinspirasi dari istilah kuliner Jepang untuk *rasa gurih autentik* (ciri khas 
 
 ## Latar Belakang & Pemecahan Masalah UMKM
 
-UMKM kuliner kaki lima seperti **KHANTAKO** memiliki 7 menu (19 varian) yang bebas mix isian & saus, 5 cabang Bandung, serta pengalaman di **20+ event besar sejak 2018**. Kendala operasional harian yang ditemui di lapangan langsung diselesaikan lewat fitur-fitur di **UMAMI**:
+UMKM kuliner kaki lima seperti **KHANTAKO** memiliki 7 menu (19 varian) yang bebas mix isian & saus, 5 cabang Bandung & Garut, serta pengalaman di **20+ event besar sejak 2018**. Kendala operasional harian yang ditemui di lapangan langsung diselesaikan lewat fitur-fitur di **UMAMI**:
 
 | Permasalahan Nyata UMKM | Solusi Interaktif di UMAMI × KHANTAKO |
 | :--- | :--- |
@@ -28,7 +28,7 @@ UMKM kuliner kaki lima seperti **KHANTAKO** memiliki 7 menu (19 varian) yang beb
 | **Pembeli baru bingung memilih menu/varian sesuai selera & budget** | **Meja Bundar Interaktif 7 Menu** (*Auto-Zoom halus di Laptop/iPad Landscape & Scroll Manual di HP*), **Buku Panduan Rasa 3D** (*drag & flip halaman real-time* untuk bahan halal, saus, & mix favorit), **Pencarian Menu Instan**, dan **AI "Bingung Pilih?"**. |
 | **Pelajar/mahasiswa ribet hitung patungan saat nongkrong** | **4 Kartu Paket Bundling Hemat** (kolase foto isi paket + hemat s/d Rp 11.000 + hitungan per orang) & **Kalkulator Split Bill Otomatis (1–5 orang)** langsung di Struk Live. |
 | **Potensi omzet event belum terekspos & panitia bingung cara booking** | **Jejak 20+ Event Resmi (2018–2026)** lengkap dengan **20 poster asli** (Kurasi Bank Indonesia KKJB, Sabuga ITB, Summarecon Mall, TSM, Braga Citywalk, 23 Paskal, Ciwalk, BIP, Istana Plaza, dll) + **Kalkulator Pesan Box Acara & Sewa Booth Live** dengan **Preview WA** sebelum kirim. |
-| **Admin WA kewalahan menjawab pertanyaan berulang & arah 5 cabang** | **Peta Google Maps Interaktif 5 Cabang Resmi Bandung** (Gading Tutuka, Gading Junti Asri, Miko Mall, Podomoro, Festival Citylink — status buka real-time WIB) + **Accordion FAQ** + **Chatbot "Asisten Khantako"**. |
+| **Admin WA kewalahan menjawab pertanyaan berulang & arah 5 cabang** | **Peta Google Maps Interaktif 5 Cabang Resmi Bandung & Garut** (Gading Tutuka, Gading Junti Asri, Miko Mall, Podomoro, Citymall Garut Lantai 1 — status buka real-time WIB) + **Accordion FAQ** + **Chatbot "Asisten Khantako"**. |
 
 ---
 
@@ -37,7 +37,7 @@ UMKM kuliner kaki lima seperti **KHANTAKO** memiliki 7 menu (19 varian) yang beb
 Pengembangan **UMAMI** tidak dilakukan dengan sekali *generate* otomatis, melainkan melalui proses kolaboratif di mana **ide, riset UMKM, arah desain, kurasi konten, dan validasi keputusan 100% dipegang oleh Tim lhomba?**, sementara AI berperan sebagai akselerator teknis (*Vibe Coding partner*).
 
 ### 1. Riset Dasar, Pengumpulan Referensi & Perumusan Ide (Human-Led)
-- **Observasi Data Asli UMKM**: Tim mengumpulkan langsung data riil KHANTAKO — 7 menu & 19 varian resmi, harga asli lapak (Rp 10.000–Rp 30.000), jam buka & lokasi 5 cabang Bandung, kontak WhatsApp pusat (`0878-2105-3997`), Instagram (`@khantako_takoyaki`), foto dokumentasi booth nyata, hingga **20 poster event resmi dari 2018–2026**.
+- **Observasi Data Asli UMKM**: Tim mengumpulkan langsung data riil KHANTAKO — 7 menu & 19 varian resmi, harga asli lapak (Rp 10.000–Rp 30.000), jam buka & lokasi 5 cabang Bandung & Garut, kontak WhatsApp pusat (`0878-2105-3997`), Instagram (`@khantako_takoyaki`), foto dokumentasi booth nyata, hingga **20 poster event resmi dari 2018–2026**.
 - **Eksplorasi Referensi Visual & Interaksi**: Tim meriset gaya visual *Japanese–Korean Street Food* (palet *Kuning Mustard, Hitam Charcoal, Merah Gochujang, Krem Linen*) dan referensi interaksi modern (*Meja Putar interaktif, Buku Panduan 3D, peracikan box visual, dan alur cerita landing page*).
 - **Kurasi Jujur & Realistis**: Tim secara sadar menetapkan prinsip anti-konten fiktif — menghapus menu yang memang tidak dijual, tidak menampilkan angka rating mengada-ada (diganti dengan bukti nyata **20+ Event Resmi** termasuk kurasi Bank Indonesia & Sabuga ITB), menyatukan alur pemesanan ke **Rakit Nampan**, dan memastikan setiap transaksi selalu dimulai bersih dari `0`.
 
@@ -96,6 +96,7 @@ Setiap iterasi langsung diuji oleh tim di **HP, iPad, dan Laptop** serta melalui
 - **Tailwind CSS v4**
 - **Framer Motion** (*scroll-linked parallax, 3D book page-flip physics, Fly-to-Nampan, spring micro-interactions*)
 - **Lucide React**
+- **Hybrid Gemini AI (`api/chat.ts`)** — Vercel Serverless Function memanggil **Google Gemini API** (`gemini-2.5-flash`) dengan *Grounded Knowledge Base* KHANTAKO, *Structured JSON Output* (kartu foto & harga 100% terverifikasi), API Key aman di Environment Variable server, serta *Graceful Auto-Fallback* ke engine lokal jika offline/limit.
 - **Vercel** (*Continuous Deployment terhubung ke branch `main` GitHub*)
 
 ---
@@ -122,3 +123,13 @@ Build produksi:
 npm run build
 npm run preview
 ```
+
+### Konfigurasi Opsional Gemini API Key (Vercel)
+
+Chatbot **"Bingung Pilih?"** dan **"Asisten Khantako"** mendukung mode **Hybrid Gemini AI** melalui endpoint serverless [`api/chat.ts`](./api/chat.ts):
+
+1. Ambil API Key gratis dari [Google AI Studio](https://aistudio.google.com/apikey).
+2. Di **Vercel Dashboard → Settings → Environment Variables**, tambahkan:
+   - `GEMINI_API_KEY` = API key Gemini kamu (disimpan aman di server, tidak pernah terekspos ke browser/GitHub).
+   - `GEMINI_MODEL` = `gemini-2.5-flash` *(opsional, default otomatis `gemini-2.5-flash`)*.
+3. Redeploy di Vercel. Jika key belum diisi atau kuota habis, chatbot otomatis memakai engine lokal tanpa error.

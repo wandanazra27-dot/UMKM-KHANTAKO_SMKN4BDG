@@ -56,7 +56,7 @@ const BRANCH_META: Record<string, { shortName: string; openHour: number; closeHo
   junti: { shortName: 'Gading Junti Asri', openHour: 10, closeHour: 21 },
   miko: { shortName: 'Miko Mall', openHour: 10, closeHour: 21 },
   podomoro: { shortName: 'Podomoro', openHour: 11, closeHour: 21 },
-  citylink: { shortName: 'Citylink Mall', openHour: 11, closeHour: 21 },
+  citymall: { shortName: 'Citymall Garut', openHour: 10, closeHour: 22 },
 };
 
 const QUICK_SEARCH_CHIPS = ['Mozarella', 'Pedas', 'Manis', 'Dimsum', '10K', 'Paket'];

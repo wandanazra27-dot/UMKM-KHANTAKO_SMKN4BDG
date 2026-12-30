@@ -60,8 +60,8 @@ const SHOPPABLE_MOMENTS: ShoppableMoment[] = [
     tag: 'Suasana Outlet',
     title: 'BOOTH MERAH KHANTAKO DI MALL',
     caption:
-      'Hadir di 5 cabang Bandung termasuk Miko Mall & Festival Citylink. Pesan lewat web dulu biar sampai booth tinggal ambil hangat tanpa antre!',
-    locationNote: '5 Cabang Resmi Bandung',
+      'Hadir di 5 cabang Bandung & Garut termasuk Miko Mall & Citymall Garut Lantai 1. Pesan lewat web dulu biar sampai booth tinggal ambil hangat tanpa antre!',
+    locationNote: '5 Cabang Resmi Bandung & Garut',
     reactionText: '⚡ Pre-order WA biar tanpa antre!',
     image: '/images/moment-booth-mall-hd.jpg',
     imagePos: 'object-center',

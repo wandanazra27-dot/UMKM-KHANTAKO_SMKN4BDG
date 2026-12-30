@@ -10,8 +10,8 @@
  * - Gading Junti Asri: Jl. Komplek Gading Junti Asri Blok G1 No.4, Katapang.
  *   Jam publik ±10.00–21.00.
  * - Miko Mall: Jl. Kopo Raya No.599. Jam publik 10.15–20.30.
- * - Festival Citylink: Food Court Lantai 3, Jl. Peta No.241.
- *   Senin–Kamis & Sabtu–Minggu 11.00–20.30, Jumat 10.15–21.00.
+ * - Citymall Garut: Lantai 1, Jl. Jenderal Sudirman No.31, Sucikaler, Karangpawitan, Garut.
+ *   Jam operasional mall 10.00–22.00 WIB.
  * - Podomoro: nama cabang diminta tim, tetapi unit pastinya belum muncul
  *   di daftar publik. Peta memakai pencarian nama; ganti mapsUrl, embedUrl,
  *   dan jam begitu titik resmi ada.
@@ -127,40 +127,20 @@ export const branches: Branch[] = [
     gofoodUrl: GOFOOD_PODOMORO,
   },
   {
-    id: 'festival-citylink',
-    shortName: 'Festival Citylink',
-    name: 'KHANTAKO Festival Citylink',
-    badge: 'Food Court',
+    id: 'citymall-garut',
+    shortName: 'Citymall Garut',
+    name: 'KHANTAKO Citymall Garut',
+    badge: 'Garut · Lt. 1',
     status: 'Sesuai jadwal',
     isOpen: true,
     address:
-      'Food Court Lantai 3, Festival Citylink, Jl. Peta No.241, Suka Asih, Bojongloa Kaler, Kota Bandung',
-    landmark: 'Jumat buka lebih awal dan tutup lebih malam',
-    hours: 'Senin–Kamis, Sabtu & Minggu, 11.00 – 20.30 WIB',
-    hoursNote: 'Jumat 10.15 – 21.00 WIB',
+      'Lantai 1, Citimall (Citymall) Garut, Jl. Jenderal Sudirman No.31, Sucikaler, Karangpawitan, Kabupaten Garut, Jawa Barat 44182',
+    landmark: 'Lantai 1 — mengikuti jam operasional mall',
+    hours: 'Setiap hari, 10.00 – 22.00 WIB',
     whatsappPrefill:
-      'Halo KHANTAKO! Saya ingin pesan / bertanya untuk cabang Festival Citylink.',
-    mapsUrl: mapsSearch('Festival Citylink Jl. Peta No.241 Bandung'),
-    embedUrl: mapsEmbedQuery('Festival Citylink Bandung'),
-  },
-  {
-    id: 'event-bandung-kuliner-fest',
-    type: 'event',
-    isActive: true,
-    eventPeriod: '10–12 Jan 2027',
-    shortName: 'Bandung Kuliner Fest',
-    name: 'KHANTAKO @ Bandung Kuliner Fest',
-    badge: 'Pop-Up Event',
-    status: 'Event aktif',
-    isOpen: true,
-    address:
-      'Area Tenant Kuliner Booth B-12, Lapangan Gasibu / Gedung Sate, Bandung, Jawa Barat',
-    landmark: 'Booth pop-up spesial menu signature & paket hemat',
-    hours: 'Jumat–Minggu, 10.00 – 21.00 WIB',
-    whatsappPrefill:
-      'Halo KHANTAKO! Saya ingin bertanya mengenai booth/event KHANTAKO @ Bandung Kuliner Fest (10–12 Jan 2027).',
-    mapsUrl: mapsSearch('Lapangan Gasibu Bandung'),
-    embedUrl: mapsEmbedQuery('Lapangan Gasibu Bandung'),
+      'Halo KHANTAKO! Saya ingin pesan / bertanya untuk cabang Citymall Garut Lantai 1.',
+    mapsUrl: mapsSearch('Citimall Garut Jl. Jenderal Sudirman No.31 Garut'),
+    embedUrl: mapsEmbedQuery('Citimall Garut Jl. Jenderal Sudirman No. 31 Garut'),
   },
 ];
 

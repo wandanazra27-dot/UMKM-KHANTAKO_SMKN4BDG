@@ -26,7 +26,7 @@ const BRAND_TICKER = [
   'JAPANESE & KOREAN STREET FOOD',
   'DIMASAK DADAKAN DARI PAN PANAS',
   '100% BAHAN HALAL',
-  '5 CABANG BANDUNG: GADING TUTUKA • JUNTI ASRI • MIKO MALL • PODOMORO • CITYLINK',
+  '5 CABANG BANDUNG & GARUT: GADING TUTUKA • JUNTI ASRI • MIKO MALL • PODOMORO • CITYMALL GARUT LT. 1',
   'RACIK ISIAN & SAUS SESUKA HATI',
   '20+ EVENT BESAR BANDUNG & JABAR',
 ];
@@ -768,7 +768,7 @@ export const WelcomeHeroHeader: React.FC<WelcomeHeroHeaderProps> = ({
               <span className="text-white/25">•</span>
               <span className="inline-flex items-center gap-1 text-[#E9DEC9]">
                 <MapPin className="h-3 w-3 text-[#EAA221]" />
-                5 Cabang Bandung
+                5 Cabang Bandung &amp; Garut
               </span>
             </motion.div>
           </div>

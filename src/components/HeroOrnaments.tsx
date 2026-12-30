@@ -206,7 +206,7 @@ export const HeroOrnaments: React.FC<HeroOrnamentsProps> = ({
           FRESH FROM THE PAN
         </p>
         <p className="font-mono-receipt text-[11px] text-[#E9DEC9]/60">
-          Kab. Bandung • Festival Citylink • GoFood
+          Bandung • Citymall Garut Lt. 1 • GoFood
         </p>
       </div>
 

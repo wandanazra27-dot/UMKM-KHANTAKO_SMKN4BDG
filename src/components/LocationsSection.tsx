@@ -7,7 +7,6 @@ import {
   ExternalLink,
   Copy,
   Check,
-  Calendar,
   ChevronLeft,
   ChevronRight,
 } from 'lucide-react';
@@ -26,7 +25,7 @@ const CART_TO_LOCATION_BRANCH: Record<string, string> = {
   junti: 'gading-junti-asri',
   miko: 'miko-mall',
   podomoro: 'podomoro',
-  citylink: 'festival-citylink',
+  citymall: 'citymall-garut',
 };
 
 const LOCATION_TO_CART_BRANCH: Record<string, string> = {
@@ -34,7 +33,7 @@ const LOCATION_TO_CART_BRANCH: Record<string, string> = {
   'gading-junti-asri': 'junti',
   'miko-mall': 'miko',
   podomoro: 'podomoro',
-  'festival-citylink': 'citylink',
+  'citymall-garut': 'citymall',
 };
 
 export interface LocationsSectionProps {
@@ -46,30 +45,19 @@ export interface LocationsSectionProps {
 }
 
 const EASE_CURVE = [0.22, 1, 0.36, 1] as const;
-const EVENT_TAB_ID = 'event';
 
 export default function LocationsSection({
   id = 'lokasi',
   branches = defaultBranches,
-  eyebrow = 'Bandung, Jawa Barat • Outlet Resmi',
+  eyebrow = 'Bandung & Garut, Jawa Barat • 5 Outlet Resmi',
   title = 'LOKASI & CABANG KAMI',
   subtitle = 'Pilih cabang terdekat untuk melihat alamat lengkap, jam buka, chat WhatsApp pusat, atau arahkan rute di Google Maps.',
 }: LocationsSectionProps) {
   const { selectedBranchId, setSelectedBranchId } = useCart();
   const permanentBranches = branches.filter((item) => item.type !== 'event');
-  const activeEvents = branches.filter(
-    (item) => item.type === 'event' && item.isActive === true
-  );
-  const hasActiveEvents = activeEvents.length > 0;
 
   const [activeId, setActiveId] = useState<string>(
-    CART_TO_LOCATION_BRANCH[selectedBranchId] ??
-      permanentBranches[0]?.id ??
-      activeEvents[0]?.id ??
-      ''
-  );
-  const [selectedEventId, setSelectedEventId] = useState<string>(
-    activeEvents[0]?.id ?? ''
+    CART_TO_LOCATION_BRANCH[selectedBranchId] ?? permanentBranches[0]?.id ?? ''
   );
   const [isMapLoaded, setIsMapLoaded] = useState<boolean>(false);
   const [copiedId, setCopiedId] = useState<string | null>(null);
@@ -84,42 +72,22 @@ export default function LocationsSection({
     if (isMapLoaded) return;
     const timer = window.setTimeout(() => setIsMapLoaded(true), 2200);
     return () => window.clearTimeout(timer);
-  }, [isMapLoaded, activeId, selectedEventId]);
+  }, [isMapLoaded, activeId]);
 
-  const isEventTabActive = hasActiveEvents && activeId === EVENT_TAB_ID;
-  const activeEvent =
-    activeEvents.find((item) => item.id === selectedEventId) ?? activeEvents[0];
   const activePermanentIndex = Math.max(
     0,
     permanentBranches.findIndex((item) => item.id === activeId)
   );
-  const activeBranch = isEventTabActive
-    ? activeEvent
-    : (permanentBranches[activePermanentIndex] ?? permanentBranches[0] ?? activeEvent);
+  const activeBranch = permanentBranches[activePermanentIndex] ?? permanentBranches[0];
 
-  const tabItems = [
-    ...permanentBranches.map((branch) => ({
-      id: branch.id,
-      label: branch.shortName || branch.name,
-    })),
-    ...(hasActiveEvents ? [{ id: EVENT_TAB_ID, label: 'EVENT' }] : []),
-  ];
+  const tabItems = permanentBranches.map((branch) => ({
+    id: branch.id,
+    label: branch.shortName || branch.name,
+  }));
 
   useEffect(() => {
     const selectIfKnown = (branchId: string | null) => {
       if (!branchId) return;
-      if (branchId === EVENT_TAB_ID && hasActiveEvents) {
-        setIsMapLoaded(false);
-        setActiveId(EVENT_TAB_ID);
-        return;
-      }
-      const matchedEvent = activeEvents.find((item) => item.id === branchId);
-      if (matchedEvent) {
-        setIsMapLoaded(false);
-        setSelectedEventId(matchedEvent.id);
-        setActiveId(EVENT_TAB_ID);
-        return;
-      }
       if (!permanentBranches.some((item) => item.id === branchId)) return;
       setIsMapLoaded(false);
       setActiveId(branchId);
@@ -160,9 +128,7 @@ export default function LocationsSection({
   const activeTabIndex = activeBranch
     ? Math.max(
         0,
-        tabItems.findIndex(
-          (item) => item.id === (isEventTabActive ? EVENT_TAB_ID : activeBranch.id)
-        )
+        tabItems.findIndex((item) => item.id === activeBranch.id)
       )
     : 0;
 
@@ -313,12 +279,7 @@ export default function LocationsSection({
     `Mohon info stok, total ongkir, dan estimasi sampai ya. Terima kasih!`,
   ].join('\n');
 
-  const whatsappUrl = buildWhatsAppUrl(
-    isEventTabActive
-      ? activeBranch.whatsappPrefill ||
-          `Halo KHANTAKO! Saya ingin bertanya mengenai booth/event ${activeBranch.name}.`
-      : deliveryWaTemplate
-  );
+  const whatsappUrl = buildWhatsAppUrl(deliveryWaTemplate);
   const isCopied = copiedId === activeBranch.id;
 
   return (
@@ -392,8 +353,7 @@ export default function LocationsSection({
               className="flex max-w-full gap-1.5 overflow-x-auto scroll-smooth p-1.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
             >
               {tabItems.map((tab, index) => {
-                const isActive =
-                  tab.id === (isEventTabActive ? EVENT_TAB_ID : activeBranch.id);
+                const isActive = tab.id === activeBranch.id;
                 return (
                   <button
                     key={tab.id}
@@ -514,49 +474,9 @@ export default function LocationsSection({
                       {activeBranch.landmark}
                     </p>
                   )}
-                  {isEventTabActive && activeEvents.length > 1 && (
-                    <div className="mt-4 flex flex-wrap gap-2">
-                      {activeEvents.map((ev) => (
-                        <button
-                          key={ev.id}
-                          type="button"
-                          onClick={() => {
-                            setIsMapLoaded(false);
-                            setSelectedEventId(ev.id);
-                          }}
-                          className={`cursor-pointer rounded-full border px-3.5 py-1.5 text-xs font-bold tracking-[0.06em] uppercase transition-colors duration-200 ${
-                            ev.id === activeBranch.id
-                              ? 'border-mustard-gold bg-mustard-gold text-charcoal-ink'
-                              : 'border-espresso-leather bg-charcoal-ink text-linen-parchment hover:border-mustard-gold hover:text-soft-cream'
-                          }`}
-                        >
-                          {ev.shortName || ev.name}
-                        </button>
-                      ))}
-                    </div>
-                  )}
                 </div>
 
                 <div className="space-y-3.5 py-3.5">
-                  {isEventTabActive && activeBranch.eventPeriod && (
-                    <div className="grid grid-cols-[2.5rem_minmax(0,1fr)] items-start gap-3.5">
-                      <span
-                        aria-hidden="true"
-                        className="grid h-10 w-10 place-items-center rounded-xl border border-espresso-leather bg-charcoal-ink text-mustard-gold"
-                      >
-                        <Calendar className="h-[18px] w-[18px]" strokeWidth={2} />
-                      </span>
-                      <div className="min-w-0">
-                        <span className="mb-1 block text-[10px] font-bold tracking-[0.14em] text-linen-parchment uppercase sm:text-[11px]">
-                          Periode Event
-                        </span>
-                        <p className="text-xs leading-snug font-medium text-soft-cream sm:text-sm">
-                          {activeBranch.eventPeriod}
-                        </p>
-                      </div>
-                    </div>
-                  )}
-
                   <div className="grid grid-cols-[2.5rem_minmax(0,1fr)] items-start gap-3.5">
                     <span
                       aria-hidden="true"
@@ -566,7 +486,7 @@ export default function LocationsSection({
                     </span>
                     <div className="min-w-0">
                       <span className="mb-1 block text-[10px] font-bold tracking-[0.14em] text-linen-parchment uppercase sm:text-[11px]">
-                        {isEventTabActive ? 'Lokasi Venue' : 'Alamat Lengkap'}
+                        Alamat Lengkap
                       </span>
                       <p className="text-xs leading-snug font-medium text-soft-cream sm:text-sm">
                         {activeBranch.address}

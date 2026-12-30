@@ -26,6 +26,13 @@ const SAUCE_SHORT_LABELS: Record<string, string> = {
   mayonnaise: 'Mayonaise',
 };
 
+const SAUCE_MOBILE_LABELS: Record<string, string> = {
+  'saus-dimsum': 'Dimsum',
+  'saus-tomat': 'Tomat',
+  'chilli-oil': 'Chili Oil',
+  mayonnaise: 'Mayo',
+};
+
 interface DimsumStageProps {
   slots: (BuilderToken | null)[];
   sauceIds: string[];
@@ -70,7 +77,7 @@ export const DimsumStage: React.FC<DimsumStageProps> = ({
         background:
           'radial-gradient(circle at 50% 34%, rgba(247, 190, 56, 0.20) 0%, rgba(56, 35, 20, 0.96) 54%, #17100B 100%)',
       }}
-      className="relative flex h-full w-full flex-col items-center justify-center gap-1.5 overflow-hidden px-3 pt-7 pb-12 sm:gap-2 sm:px-4"
+      className="relative flex h-full w-full flex-col items-center justify-between overflow-hidden px-2 pt-7 pb-2 sm:justify-center sm:gap-2 sm:px-4 sm:pt-7 sm:pb-12"
     >
       {/* Subtle warm wood counter lines */}
       <div
@@ -91,7 +98,7 @@ export const DimsumStage: React.FC<DimsumStageProps> = ({
       {/* Bamboo Steamer Container — native 620x580 aspect ratio */}
       <div
         data-dimsum-steamer="true"
-        className="relative w-full max-w-[290px] shrink-0 select-none sm:max-w-[325px] lg:max-w-[355px]"
+        className="relative w-[68%] max-w-[156px] shrink-0 select-none sm:w-full sm:max-w-[300px] lg:max-w-[345px]"
         style={{ aspectRatio: '620 / 580' }}
       >
         {/* LAYER 1 (z-10): Bamboo Steamer Base */}
@@ -218,7 +225,7 @@ export const DimsumStage: React.FC<DimsumStageProps> = ({
       {/* LAYER 3 (z-30): Dipping Sauce Bowls neatly lined BELOW the bamboo steamer */}
       <div
         data-layer="dimsum-dipping-sauces"
-        className="relative z-30 -mt-3 flex min-h-[76px] w-full items-center justify-center gap-2 px-1 sm:-mt-4 sm:gap-3"
+        className="relative z-30 mt-0 flex min-h-[54px] w-full max-w-full items-end justify-center gap-1 px-0.5 sm:-mt-3 sm:min-h-[76px] sm:gap-3 sm:px-1"
       >
         <AnimatePresence>
           {activeSauces.map((sauceId) => {
@@ -231,9 +238,9 @@ export const DimsumStage: React.FC<DimsumStageProps> = ({
                 animate={{ opacity: 1, scale: 1, y: 0 }}
                 exit={{ opacity: 0, scale: 0.82, y: 6 }}
                 transition={{ duration: 0.2, ease: 'easeOut' }}
-                className="group relative flex flex-col items-center"
+                className="group relative flex min-w-0 flex-1 max-w-[50px] flex-col items-center sm:max-w-[76px]"
               >
-                <div className="relative w-[68px] sm:w-[76px]" style={{ aspectRatio: '460 / 390' }}>
+                <div className="relative w-full" style={{ aspectRatio: '460 / 390' }}>
                   <img
                     src={sauceSrc}
                     alt={SAUCE_SHORT_LABELS[sauceId] ?? sauceId}
@@ -250,8 +257,11 @@ export const DimsumStage: React.FC<DimsumStageProps> = ({
                     <X className="h-2.5 w-2.5" />
                   </button>
                 </div>
-                <span className="mt-0.5 font-mono-receipt text-[8.5px] font-bold text-[#E9DEC9]/80">
-                  {SAUCE_SHORT_LABELS[sauceId] ?? sauceId}
+                <span className="mt-0.5 max-w-full truncate text-center font-mono-receipt text-[7.5px] leading-tight font-bold text-[#E9DEC9]/90 sm:text-[8.5px]">
+                  <span className="sm:hidden">{SAUCE_MOBILE_LABELS[sauceId] ?? sauceId}</span>
+                  <span className="hidden sm:inline">
+                    {SAUCE_SHORT_LABELS[sauceId] ?? sauceId}
+                  </span>
                 </span>
               </motion.div>
             );
@@ -259,9 +269,9 @@ export const DimsumStage: React.FC<DimsumStageProps> = ({
         </AnimatePresence>
       </div>
 
-      {/* Subtle Corner Summary Badge */}
-      <div className="pointer-events-none absolute bottom-2.5 left-3 z-30 flex items-center gap-1.5 rounded-full bg-[#161412]/82 px-2.5 py-1 text-[10px] font-bold tracking-wider text-[#F7BE38] uppercase ring-1 ring-[#F7BE38]/30 backdrop-blur-sm">
-        <span className="h-2 w-2 rounded-full bg-[#EAA221]" />
+      {/* Subtle Corner Summary Badge — top-left on mobile so dipping bowls at bottom stay 100% unobstructed */}
+      <div className="pointer-events-none absolute top-1.5 left-2 z-30 flex items-center gap-1 rounded-full bg-[#161412]/82 px-2 py-0.5 text-[8.5px] font-bold tracking-wider text-[#F7BE38] uppercase ring-1 ring-[#F7BE38]/30 backdrop-blur-sm sm:top-auto sm:bottom-2.5 sm:left-3 sm:gap-1.5 sm:px-2.5 sm:py-1 sm:text-[10px]">
+        <span className="h-1.5 w-1.5 rounded-full bg-[#EAA221] sm:h-2 sm:w-2" />
         {slots.filter(Boolean).length}/4 Pcs •{' '}
         {activeSauces.length === 0 ? 'Tanpa Saus' : `${activeSauces.length} Saus Cocol`}
       </div>

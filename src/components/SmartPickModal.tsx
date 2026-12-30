@@ -17,6 +17,16 @@ import {
   formatRupiah,
 } from '../data/menuData';
 import { KHANTAKO_BRANCHES, useCart } from '../context/CartContext';
+import { fetchSmartPickGeminiReply } from '../lib/khantakoAiClient';
+
+const SECTION_CHIP_LABELS: Record<string, string> = {
+  'rakit-jajan': 'Buka Rakit Nampan',
+  paket: 'Lihat 4 Paket Bundling',
+  'paket-acara': 'Atur Paket Acara',
+  lokasi: 'Lihat Peta 5 Cabang',
+  craving: 'Buka Buku Panduan 3D',
+  'alur-pesan': 'Lihat Alur Pesan',
+};
 
 type BudgetOption = 'hemat' | 'sedang' | 'rame';
 type MoodOption = 'lumer' | 'gurih' | 'pedas' | 'dimsum' | 'manis';
@@ -47,11 +57,11 @@ interface ChatMessage {
 }
 
 const MOOD_CHIPS: QuickChip[] = [
-  { label: 'Keju Lumer', action: 'send', value: 'Lagi pengin Keju Lumer' },
-  { label: 'Gurih Jepang', action: 'send', value: 'Lagi pengin Gurih Jepang' },
-  { label: 'Pedas Korea', action: 'send', value: 'Lagi pengin Pedas Korea' },
-  { label: 'Dimsum & Kukus', action: 'send', value: 'Lagi pengin Dimsum & Kukus' },
-  { label: 'Manis Hangat', action: 'send', value: 'Lagi pengin Manis Hangat' },
+  { label: 'Keju Lumer', action: 'send', value: 'Lagi pengen Keju Lumer' },
+  { label: 'Gurih Jepang', action: 'send', value: 'Lagi pengen Gurih Jepang' },
+  { label: 'Pedas Korea', action: 'send', value: 'Lagi pengen Pedas Korea' },
+  { label: 'Dimsum & Kukus', action: 'send', value: 'Lagi pengen Dimsum & Kukus' },
+  { label: 'Manis Hangat', action: 'send', value: 'Lagi pengen Manis Hangat' },
 ];
 
 const BUDGET_CHIPS: QuickChip[] = [
@@ -99,7 +109,8 @@ function buildMenuCard(
 
 function getRecommendationsFor(
   mood: MoodOption,
-  budget: BudgetOption
+  budget: BudgetOption,
+  exactMaxRp?: number
 ): { cards: RecommendationCard[]; intro: string; tip: string } {
   const raw: (RecommendationCard | null)[] = [];
   let intro = '';
@@ -134,7 +145,7 @@ function getRecommendationsFor(
           '2 Pcs • Mix Keju & Redbean'
         )
       );
-      intro = 'Untuk tim Manis Hangat yang pengin puas (atau berdua), duet 4 kue ikan hangat ini juara banget:';
+      intro = 'Untuk tim Manis Hangat yang pengen puas (atau berdua), duet 4 kue ikan hangat ini juara banget:';
     } else {
       raw.push(
         buildMenuCard(
@@ -157,11 +168,18 @@ function getRecommendationsFor(
     tip = 'Semua Bungeoppang dipanggang dadakan tanpa saus — nikmati selagi kulitnya renyah hangat!';
   } else if (mood === 'lumer') {
     if (budget === 'hemat') {
-      raw.push(
-        buildMenuCard('corndog', 'corn-full', 'Full mozzarella molor panjang, cuma 10K!'),
-        buildMenuCard('mac-n-cheese', 'mac-ori', 'Makaroni keju creamy hangat cuma 10K.')
-      );
-      intro = 'Budget hemat tapi pengin keju lumer maksimal? Kombinasi 20K ini paling worth it:';
+      if (exactMaxRp && exactMaxRp <= 15000) {
+        raw.push(
+          buildMenuCard('corndog', 'corn-full', 'Full mozzarella molor panjang, cuma 10K!')
+        );
+        intro = `Pas banget buat budget ${formatRupiah(exactMaxRp)}! Corndog Full Moza ini kejunya molor maksimal:`;
+      } else {
+        raw.push(
+          buildMenuCard('corndog', 'corn-full', 'Full mozzarella molor panjang, cuma 10K!'),
+          buildMenuCard('mac-n-cheese', 'mac-ori', 'Makaroni keju creamy hangat cuma 10K.')
+        );
+        intro = 'Budget hemat tapi pengen keju lumer maksimal? Kombinasi 20K ini paling worth it:';
+      }
     } else if (budget === 'sedang') {
       raw.push(
         buildMenuCard('okonomiyaki', 'okono-moza', 'Pancake Jepang tebal + lelehan mozzarella melimpah.'),
@@ -179,14 +197,25 @@ function getRecommendationsFor(
     tip = 'Tips: minta saus dipisah kalau dibawa pulang biar kulit Corndog tetap renyah!';
   } else if (mood === 'pedas') {
     if (budget === 'hemat') {
-      raw.push(
-        buildMenuCard(
-          'topokki',
-          'topo-odeng',
-          'Kue beras kenyal + ekstra odeng dalam kuah gochujang pedas-manis pekat!'
-        )
-      );
-      intro = 'Lagi ngidam Pedas Korea yang hemat? Topokki Extra Odeng ini paling pas di lidah & kantong:';
+      if (exactMaxRp && exactMaxRp <= 12000) {
+        raw.push(
+          buildMenuCard(
+            'topokki',
+            'topo-ori',
+            'Kue beras Korea kenyal dengan kuah gochujang pedas-manis pekat, cuma 10K!'
+          )
+        );
+        intro = `Pas buat budget ${formatRupiah(exactMaxRp)}! Topokki Original ini pedas manisnya nagih banget:`;
+      } else {
+        raw.push(
+          buildMenuCard(
+            'topokki',
+            'topo-odeng',
+            'Kue beras kenyal + ekstra odeng dalam kuah gochujang pedas-manis pekat!'
+          )
+        );
+        intro = 'Lagi ngidam Pedas Korea yang hemat? Topokki Extra Odeng ini paling pas di lidah & kantong:';
+      }
     } else if (budget === 'sedang') {
       raw.push(
         buildMenuCard(
@@ -227,7 +256,7 @@ function getRecommendationsFor(
           '4 pcs dimsum kukus hangat padat daging + Saus Dimsum & Chilli Oil wangi!'
         )
       );
-      intro = 'Lagi pengin yang hangat & lembut? Dimsum Mix 4 Pcs ini paling favorit di lapak:';
+      intro = 'Lagi pengen yang hangat & lembut? Dimsum Mix 4 Pcs ini paling favorit di lapak:';
     } else if (budget === 'sedang') {
       raw.push(
         buildMenuCard('dimsum', 'dim-mix', 'Campuran 4 varian favorit dalam satu klakat hangat.'),
@@ -245,14 +274,25 @@ function getRecommendationsFor(
     tip = 'Cocolan favorit: padukan Saus Dimsum manis-gurih + Chilli Oil biar aromanya makin keluar!';
   } else {
     if (budget === 'hemat') {
-      raw.push(
-        buildMenuCard(
-          'takoyaki',
-          'tako-10',
-          'Signature Khantako! 10 bola hangat bisa mix isian Tako, Keju, Beef & Crabstick.'
-        )
-      );
-      intro = 'Signature Gurih Jepang paling aman & pasti enak — Takoyaki Isi 10 juara banget:';
+      if (exactMaxRp && exactMaxRp <= 16000) {
+        raw.push(
+          buildMenuCard(
+            'takoyaki',
+            'tako-6',
+            '6 bola hangat bebas mix isian Tako, Keju, Beef & Crabstick — pas 15K!'
+          )
+        );
+        intro = `Pas buat budget ${formatRupiah(exactMaxRp)}! Takoyaki Isi 6 ini gurih hangatnya juara:`;
+      } else {
+        raw.push(
+          buildMenuCard(
+            'takoyaki',
+            'tako-10',
+            'Signature Khantako! 10 bola hangat bisa mix isian Tako, Keju, Beef & Crabstick.'
+          )
+        );
+        intro = 'Signature Gurih Jepang paling aman & pasti enak — Takoyaki Isi 10 juara banget:';
+      }
     } else if (budget === 'sedang') {
       raw.push(
         buildMenuCard('takoyaki', 'tako-10', 'Mix bebas isian + katsuobushi goyang di atasnya.'),
@@ -279,7 +319,7 @@ function getRecommendationsFor(
 const OFFICIAL_SCOPE_SUMMARY =
   'Yang tersedia & layanan resmi KHANTAKO saat ini hanya:\n' +
   '• 7 Menu Resmi (100% Halal, dimasak dadakan): Takoyaki, Okonomiyaki, Topokki, Corndog, Mac n Cheese, Bungeoppang, dan Dimsum.\n' +
-  '• Pemesanan Harian: Rakit Nampan → kirim format pre-order/delivery sekitar booth via WhatsApp ke 5 cabang Bandung (Gading Tutuka, Gading Junti Asri, Miko Mall, Podomoro, Festival Citylink) atau via GoFood.\n' +
+  '• Pemesanan Harian: Rakit Nampan → kirim format pre-order/delivery sekitar booth via WhatsApp ke 5 cabang Bandung & Garut (Gading Tutuka, Gading Junti Asri, Miko Mall, Podomoro, Citymall Garut Lantai 1) atau via GoFood.\n' +
   '• Layanan Acara: Pesan Box Acara & Sewa Booth Live-Cooking (ultah, sekolah/OSIS, arisan, bazar).\n' +
   '• Pembayaran: Langsung di kasir booth (Tunai / QRIS, harga asli lapak — tanpa checkout online & tanpa kode promo).';
 
@@ -301,6 +341,28 @@ function detectMood(text: string): MoodOption | null {
     return 'gurih';
   }
   return null;
+}
+
+function extractExactBudgetRp(text: string): number | undefined {
+  const q = text.toLowerCase();
+  const fullRpMatch = q.match(/(?:rp\.?\s*)?(\d{1,3}(?:[.,]\d{3})+|\d{4,6})\b/);
+  if (fullRpMatch) {
+    const raw = Number(fullRpMatch[1].replace(/[.,]/g, ''));
+    if (raw >= 5000 && raw <= 500000) return raw;
+  }
+  const compactMatch = q.match(/(?:rp\.?\s*)?(\d{1,3})\s*(?:k|rb|ribu)\b/);
+  if (compactMatch) {
+    const raw = Number(compactMatch[1]) * 1000;
+    if (raw >= 5000 && raw <= 500000) return raw;
+  }
+  const contextNumMatch = q.match(
+    /(?:budget|bajet|uang|duit|modal|sekitar|kisaran|cuma|punya|maks|max)\s*(\d{1,3})\b/
+  );
+  if (contextNumMatch) {
+    const raw = Number(contextNumMatch[1]) * 1000;
+    if (raw >= 5000 && raw <= 500000) return raw;
+  }
+  return undefined;
 }
 
 function detectBudget(text: string): BudgetOption | null {
@@ -382,12 +444,14 @@ export const SmartPickModal: React.FC = () => {
   const [messages, setMessages] = useState<ChatMessage[]>(() => [createWelcomeMessage()]);
   const [inputText, setInputText] = useState('');
   const [isTyping, setIsTyping] = useState(false);
+  const [isGeminiLive, setIsGeminiLive] = useState(false);
   const [activeMood, setActiveMood] = useState<MoodOption | null>(null);
   const [activeBudget, setActiveBudget] = useState<BudgetOption | null>(null);
 
-  // Refs prevent stale closures inside setTimeout replies
+  // Refs prevent stale closures inside async/timeout replies
   const pendingMoodRef = useRef<MoodOption | null>(null);
   const pendingBudgetRef = useRef<BudgetOption | null>(null);
+  const requestSeqRef = useRef(0);
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const replyTimerRef = useRef<number | null>(null);
@@ -440,6 +504,7 @@ export const SmartPickModal: React.FC = () => {
   };
 
   const handleReset = () => {
+    requestSeqRef.current += 1;
     if (replyTimerRef.current !== null) {
       window.clearTimeout(replyTimerRef.current);
     }
@@ -509,7 +574,7 @@ export const SmartPickModal: React.FC = () => {
       return {
         id,
         sender: 'bot',
-        text: 'Tenang, biar aku bantu pilihkan! Dari 7 menu resmi KHANTAKO, kamu lagi pengin mood rasa yang seperti apa nih?',
+        text: 'Tenang, biar aku bantu pilihkan! Dari 7 menu resmi KHANTAKO, kamu lagi pengen mood rasa yang seperti apa nih?',
         chips: MOOD_CHIPS,
       };
     }
@@ -532,8 +597,54 @@ export const SmartPickModal: React.FC = () => {
       return {
         id,
         sender: 'bot',
-        text: 'Halo! Selamat datang di KHANTAKO AI. Mau aku pilihkan jajan sesuai mood & budget, atau mau cek daftar menu, best seller, alergi, dan 5 cabang Bandung?',
+        text: 'Halo! Selamat datang di KHANTAKO AI. Mau aku pilihkan jajan sesuai mood & budget, atau mau cek daftar menu, best seller, alergi, dan 5 cabang Bandung & Garut?',
         chips: MOOD_CHIPS,
+      };
+    }
+
+    const foundMood = detectMood(q);
+    const foundBudget = detectBudget(q);
+    const exactBudgetRp = extractExactBudgetRp(q);
+    const isMoodChipPhrase = q.startsWith('lagi pengen ') || q.startsWith('lagi pengin ');
+    const isBudgetChipPhrase = q.startsWith('budget ');
+
+    // 4B. Priority fast-path for official Mood & Budget quick chips (NEVER hijacked by keyword rules like "hangat"!)
+    if (isMoodChipPhrase && foundMood) {
+      setMoodSync(foundMood);
+      setBudgetSync(null);
+      return {
+        id,
+        sender: 'bot',
+        text: `Sip, tim ${MOOD_LABELS[foundMood]}! Kira-kira budget jajanmu di kisaran berapa nih biar aku pilihkan kombinasi paling pas?`,
+        chips: BUDGET_CHIPS,
+      };
+    }
+
+    if (isBudgetChipPhrase && foundBudget) {
+      const currentMood = pendingMoodRef.current;
+      setBudgetSync(foundBudget);
+      if (!currentMood) {
+        return {
+          id,
+          sender: 'bot',
+          text: `Oke, budget ${BUDGET_LABELS[foundBudget]} ya! Biar makin pas di lidah, kamu lagi pengen rasa apa?`,
+          chips: MOOD_CHIPS,
+        };
+      }
+      const { cards, intro, tip } = getRecommendationsFor(currentMood, foundBudget);
+      const totalPrice = cards.reduce((sum, c) => sum + c.variant.price * c.qty, 0);
+      return {
+        id,
+        sender: 'bot',
+        text: intro,
+        recommendations: cards,
+        totalPrice,
+        tip,
+        chips: [
+          { label: 'Buka Rakit Nampan', action: 'navigate', value: 'rakit-jajan', accent: 'gold' },
+          { label: 'Ganti Budget', action: 'change-budget', value: 'change-budget' },
+          { label: 'Ganti Mood Rasa', action: 'change-mood', value: 'change-mood' },
+        ],
       };
     }
 
@@ -564,7 +675,7 @@ export const SmartPickModal: React.FC = () => {
         sender: 'bot',
         text: `Maaf, KHANTAKO belum melayani pengiriman luar kota/ekspedisi maupun produk frozen karena semua menu dimasak segar dadakan.\n\n${OFFICIAL_SCOPE_SUMMARY}`,
         chips: [
-          { label: 'Lihat 5 Cabang Bandung', action: 'navigate', value: 'lokasi', accent: 'gold' },
+          { label: 'Lihat 5 Cabang', action: 'navigate', value: 'lokasi', accent: 'gold' },
           { label: 'Atur Paket Acara', action: 'navigate', value: 'paket-acara' },
         ],
       };
@@ -621,16 +732,32 @@ export const SmartPickModal: React.FC = () => {
       };
     }
 
-    // 6. Full menu list query
-    if (/(daftar menu|semua menu|menu apa|ada menu|jual apa|ada apa aja|pilihan menu|list menu|menu khantako)/.test(q)) {
-      const list = MENU_ITEMS.map((m) => {
+    // 6. Full menu list query (with real menu photos!)
+    if (
+      /(daftar menu|semua menu|menu apa|ada menu|jual apa|ada apa aja|pilihan menu|list menu|menu khantako)/.test(q) &&
+      !foundMood &&
+      !foundBudget
+    ) {
+      const allMenuCards: RecommendationCard[] = MENU_ITEMS.map((m) => {
         const minPrice = Math.min(...m.variants.map((v) => v.price));
-        return `• ${m.name} (${m.origin}) — mulai ${formatRupiah(minPrice)}`;
-      }).join('\n');
+        const maxPrice = Math.max(...m.variants.map((v) => v.price));
+        return {
+          menu: m,
+          variant: m.variants[0],
+          qty: 1,
+          customLabel:
+            minPrice === maxPrice
+              ? `${m.variants.length} varian • ${formatRupiah(minPrice)}`
+              : `${m.variants.length} varian • ${formatRupiah(minPrice)} – ${formatRupiah(maxPrice)}`,
+          reason: m.tastingNote,
+        };
+      });
       return {
         id,
         sender: 'bot',
-        text: `KHANTAKO punya 7 menu resmi (total 19 varian):\n${list}\n\nMau aku pilihkan sesuai mood rasamu sekarang?`,
+        text: 'KHANTAKO punya 7 menu resmi (total 19 varian, 100% halal & dimasak dadakan). Mau aku pilihkan sesuai mood rasamu sekarang?',
+        recommendations: allMenuCards,
+        tip: 'Klik menu apa saja atau pilih mood rasa di bawah untuk rekomendasi sesuai budgetmu.',
         chips: [
           { label: 'Buka Rakit Nampan', action: 'navigate', value: 'rakit-jajan', accent: 'gold' },
           ...MOOD_CHIPS.slice(0, 4),
@@ -639,9 +766,6 @@ export const SmartPickModal: React.FC = () => {
     }
 
     // 7. Best seller / favorite query (when no specific mood or budget given)
-    const foundMood = detectMood(q);
-    const foundBudget = detectBudget(q);
-
     if (
       /(best seller|bestseller|terlaris|paling laris|favorit|recommended|rekomendasi|paling enak|enak apa|andalan|signature)/.test(q) &&
       !foundMood &&
@@ -690,7 +814,6 @@ export const SmartPickModal: React.FC = () => {
 
     // 9. Specific menu detail / price lookup (e.g. "harga takoyaki", "dimsum ada varian apa", "bungeoppang isi apa")
     const mentionedMenu = findMentionedMenu(q);
-    const isMoodChipPhrase = q.startsWith('lagi pengin ');
     const isAskingMenuDetail =
       mentionedMenu &&
       !foundBudget &&
@@ -725,16 +848,30 @@ export const SmartPickModal: React.FC = () => {
       };
     }
 
-    // 10. Bundling / package query
+    // 10. Bundling / package query (with photos!)
     if (/(paket|bundling|promo|diskon|hemat banget|combo)/.test(q) && !foundMood) {
-      const summary = COMBO_PACKAGES.map(
-        (p) =>
-          `• ${p.name} — ${formatRupiah(p.price)} (hemat ${formatRupiah(p.originalPrice - p.price)})`
-      ).join('\n');
+      const comboCards: RecommendationCard[] = COMBO_PACKAGES.map((p) => ({
+        menu: {
+          ...MENU_ITEMS[0],
+          id: p.includedItems[0]?.menuId ?? 'takoyaki',
+          name: p.name,
+          image: p.image,
+        },
+        variant: {
+          id: p.id,
+          label: `Hemat ${formatRupiah(p.originalPrice - p.price)}`,
+          price: p.price,
+        },
+        qty: 1,
+        customLabel: `${p.badge} • Hemat ${formatRupiah(p.originalPrice - p.price)}`,
+        reason: p.tagline,
+      }));
       return {
         id,
         sender: 'bot',
-        text: `Ada 4 Paket Bundling KHANTAKO yang lebih hemat sampai Rp 11.000:\n${summary}`,
+        text: 'Ada 4 Paket Bundling KHANTAKO yang lebih hemat sampai Rp 11.000 dibanding beli satuan:',
+        recommendations: comboCards,
+        tip: 'Klik Lihat 4 Paket Bundling di bawah untuk langsung ambil paket ke nampanmu!',
         chips: [
           { label: 'Lihat 4 Paket Bundling', action: 'navigate', value: 'paket', accent: 'gold' },
           ...MOOD_CHIPS.slice(0, 3),
@@ -756,7 +893,7 @@ export const SmartPickModal: React.FC = () => {
     }
 
     // 12. Halal query
-    if (/(halal|haram|babi|pork|mirin|sake|alkohol|bahan)/.test(q)) {
+    if (/(halal|haram|babi|pork|mirin|sake|alkohol|komposisi|bahan dasar|bahannya)/.test(q) && !foundMood) {
       return {
         id,
         sender: 'bot',
@@ -769,7 +906,7 @@ export const SmartPickModal: React.FC = () => {
     }
 
     // 13. Sauces & toppings query
-    if (/(saus|saos|topping|toping|katsuobushi|mayo|chilli oil|gochujang|dipisah)/.test(q) && !foundBudget) {
+    if (/(saus|saos|topping|toping|katsuobushi|mayo|chilli oil|gochujang|dipisah)/.test(q) && !foundBudget && !foundMood) {
       return {
         id,
         sender: 'bot',
@@ -781,8 +918,8 @@ export const SmartPickModal: React.FC = () => {
       };
     }
 
-    // 14. Shelf-life / reheating query
-    if (/(tahan|basi|hangat|panas|panasin|air fryer|microwave|lembek|dingin|bawa pulang|awet)/.test(q)) {
+    // 14. Shelf-life / reheating query (strictly reheating/shelf-life so "manis hangat" never gets hijacked!)
+    if (/(tahan berapa|ketahanan|tahan lama|basi|hangatkan|hangatin|panasin|panaskan|air fryer|microwave|lembek|bawa pulang|awet)/.test(q)) {
       return {
         id,
         sender: 'bot',
@@ -799,7 +936,7 @@ export const SmartPickModal: React.FC = () => {
       return {
         id,
         sender: 'bot',
-        text: 'Cara Pesan di KHANTAKO super simpel:\n1. Racik menu, isian & saus di bagian Rakit Nampan.\n2. Pilih 1 dari 5 cabang terdekat & pilih Ambil Sendiri atau Delivery sekitar booth.\n3. Klik kirim ke WhatsApp — format pesanan + kode #KTK langsung rapi otomatis.\n4. Bayar langsung Tunai atau QRIS di kasir booth (harga asli lapak, tanpa mark-up ojol!). Cabang Miko Mall juga tersedia di GoFood.',
+        text: 'Cara Pesan di KHANTAKO super simpel:\n1. Racik menu, isian & saus di bagian Rakit Nampan.\n2. Pilih 1 dari 5 cabang terdekat & pilih Ambil Sendiri atau Delivery sekitar booth.\n3. Klik kirim ke WhatsApp — format pesanan + kode #KTK langsung rapi otomatis.\n4. Bayar langsung Tunai atau QRIS di kasir booth (harga asli lapak, tanpa mark-up ojol!). Cabang Gading Tutuka & Podomoro juga tersedia di GoFood.',
         chips: [
           { label: 'Lihat Alur Pesan', action: 'navigate', value: 'alur-pesan', accent: 'gold' },
           { label: 'Buka Rakit Nampan', action: 'navigate', value: 'rakit-jajan' },
@@ -833,12 +970,12 @@ export const SmartPickModal: React.FC = () => {
     }
 
     // 17. Branch / location / hours query
-    if (/(cabang|lokasi|alamat|dimana|di mana|buka|tutup|jam|maps|bandung|miko|gading|podomoro|citylink|junti|terdekat)/.test(q)) {
+    if (/(cabang|lokasi|alamat|dimana|di mana|jam buka|jam tutup|jam operasional|buka jam|tutup jam|maps|peta|bandung|garut|miko|gading|podomoro|citymall|citimall|junti|terdekat|outlet)/.test(q)) {
       const branchList = KHANTAKO_BRANCHES.map((b) => `• ${b.name} (${b.hours})`).join('\n');
       return {
         id,
         sender: 'bot',
-        text: `KHANTAKO punya 5 outlet resmi di Bandung:\n${branchList}\n\nKamu bisa langsung lihat rute Google Maps & chat WA tiap cabang di bagian Lokasi.`,
+        text: `KHANTAKO punya 5 outlet resmi di Bandung & Garut:\n${branchList}\n\nKamu bisa langsung lihat rute Google Maps & chat WA tiap cabang di bagian Lokasi.`,
         chips: [
           { label: 'Lihat Peta 5 Cabang', action: 'navigate', value: 'lokasi', accent: 'gold' },
           { label: 'Pilih Mood Rasa', action: 'change-mood', value: 'change-mood' },
@@ -878,7 +1015,7 @@ export const SmartPickModal: React.FC = () => {
       return {
         id,
         sender: 'bot',
-        text: `Oke, budget ${BUDGET_LABELS[foundBudget]} ya! Biar makin pas di lidah, kamu lagi pengin rasa apa?`,
+        text: `Oke, budget ${BUDGET_LABELS[foundBudget]} ya! Biar makin pas di lidah, kamu lagi pengen rasa apa?`,
         chips: MOOD_CHIPS,
       };
     }
@@ -886,7 +1023,11 @@ export const SmartPickModal: React.FC = () => {
     if (resolvedMood && resolvedBudget) {
       setMoodSync(resolvedMood);
       setBudgetSync(resolvedBudget);
-      const { cards, intro, tip } = getRecommendationsFor(resolvedMood, resolvedBudget);
+      const { cards, intro, tip } = getRecommendationsFor(
+        resolvedMood,
+        resolvedBudget,
+        exactBudgetRp
+      );
       const totalPrice = cards.reduce((sum, c) => sum + c.variant.price * c.qty, 0);
 
       return {
@@ -921,7 +1062,103 @@ export const SmartPickModal: React.FC = () => {
   const handleSendText = (rawText: string) => {
     const clean = rawText.trim();
     if (!clean || isTyping) return;
-    enqueueBotReply(clean, () => generateBotReply(clean));
+
+    const lower = clean.toLowerCase();
+    const isInstantLocalFlow =
+      lower.startsWith('lagi pengen ') ||
+      lower.startsWith('lagi pengin ') ||
+      lower === 'menu apa aja yang ada?';
+
+    if (isInstantLocalFlow) {
+      enqueueBotReply(clean, () => generateBotReply(clean));
+      return;
+    }
+
+    if (replyTimerRef.current !== null) {
+      window.clearTimeout(replyTimerRef.current);
+    }
+
+    const detectedMood = detectMood(lower);
+    const detectedBudget = detectBudget(lower);
+    if (detectedMood) setMoodSync(detectedMood);
+    if (detectedBudget) setBudgetSync(detectedBudget);
+
+    const historySnapshot = messages.slice(-6).map((m) => ({
+      sender: m.sender,
+      text: m.text,
+    }));
+
+    const userMsg: ChatMessage = {
+      id: `user-${Date.now()}-${Math.random().toString(36).slice(2, 5)}`,
+      sender: 'user',
+      text: clean,
+    };
+
+    setMessages((prev) => [...prev, userMsg]);
+    setInputText('');
+    setIsTyping(true);
+
+    const seq = ++requestSeqRef.current;
+
+    void fetchSmartPickGeminiReply({
+      message: clean,
+      history: historySnapshot,
+      activeMood: pendingMoodRef.current ? MOOD_LABELS[pendingMoodRef.current] : null,
+      activeBudget: pendingBudgetRef.current ? BUDGET_LABELS[pendingBudgetRef.current] : null,
+    }).then((aiResult) => {
+      if (seq !== requestSeqRef.current) return;
+
+      if (aiResult) {
+        setIsGeminiLive(true);
+        const cards = aiResult.recommendations
+          .map((rec) => buildMenuCard(rec.menuId, rec.variantId, rec.reason, rec.qty))
+          .filter((c): c is RecommendationCard => Boolean(c));
+
+        const chips: QuickChip[] = [];
+        if (aiResult.navigateTo && SECTION_CHIP_LABELS[aiResult.navigateTo]) {
+          chips.push({
+            label: SECTION_CHIP_LABELS[aiResult.navigateTo],
+            action: 'navigate',
+            value: aiResult.navigateTo,
+            accent: 'gold',
+          });
+        } else if (cards.length > 0) {
+          chips.push({
+            label: 'Buka Rakit Nampan',
+            action: 'navigate',
+            value: 'rakit-jajan',
+            accent: 'gold',
+          });
+        }
+        chips.push({ label: 'Ganti Mood Rasa', action: 'change-mood', value: 'change-mood' });
+        if (cards.length > 0) {
+          chips.push({ label: 'Ganti Budget', action: 'change-budget', value: 'change-budget' });
+        }
+
+        const totalPrice =
+          cards.length > 0
+            ? cards.reduce((sum, c) => sum + c.variant.price * c.qty, 0)
+            : undefined;
+
+        const botMsg: ChatMessage = {
+          id: makeMsgId(),
+          sender: 'bot',
+          text: aiResult.reply,
+          recommendations: cards.length > 0 ? cards : undefined,
+          totalPrice,
+          tip: aiResult.tip,
+          chips,
+        };
+        setMessages((prev) => [...prev, botMsg]);
+        setIsTyping(false);
+        return;
+      }
+
+      // Seamless automatic fallback to local smart engine if offline / unconfigured / rate-limited
+      const fallbackMsg = generateBotReply(clean);
+      setMessages((prev) => [...prev, fallbackMsg]);
+      setIsTyping(false);
+    });
   };
 
   const handleSubmit = (e: React.FormEvent) => {
@@ -960,7 +1197,7 @@ export const SmartPickModal: React.FC = () => {
       enqueueBotReply('Ganti Mood Rasa', () => ({
         id: makeMsgId(),
         sender: 'bot',
-        text: 'Siap, kita pilih ulang dari awal ya! Lagi pengin rasa yang seperti apa nih?',
+        text: 'Siap, kita pilih ulang dari awal ya! Lagi pengen rasa yang seperti apa nih?',
         chips: MOOD_CHIPS,
       }));
       return;
@@ -1002,7 +1239,7 @@ export const SmartPickModal: React.FC = () => {
                     </h3>
                     <span className="inline-flex items-center gap-0.5 rounded-full bg-[#EAA221]/18 px-2 py-0.5 font-mono-receipt text-[9px] font-extrabold text-[#F7BE38] uppercase">
                       <Sparkles className="h-2.5 w-2.5" />
-                      ONLINE
+                      {isGeminiLive ? 'GEMINI AI' : 'ONLINE'}
                     </span>
                   </div>
                   <p className="mt-0.5 truncate text-[11px] text-[#E9DEC9]/70">
@@ -1094,7 +1331,8 @@ export const SmartPickModal: React.FC = () => {
                                 <img
                                   src={rec.menu.image}
                                   alt={rec.menu.name}
-                                  className="h-11 w-11 shrink-0 rounded-full border border-[#EAA221]/50 object-cover"
+                                  loading="eager"
+                                  className="h-11 w-11 shrink-0 rounded-full border border-[#EAA221]/50 bg-[#2B211B] object-cover"
                                 />
                                 <div className="min-w-0 flex-1">
                                   <p className="text-[11.5px] leading-snug font-extrabold text-white">

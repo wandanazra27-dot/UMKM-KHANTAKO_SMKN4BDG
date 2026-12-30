@@ -41,7 +41,7 @@ const WALKIN_STEPS: WalkinStep[] = [
     shortLabel: 'Lokasi',
     kicker: '01 • CEK CABANG',
     title: 'Pilih Cabang & Jam Buka',
-    desc: 'Cek 5 cabang Bandung & rute peta sebelum jalan.',
+    desc: 'Cek 5 cabang Bandung & Garut beserta rute peta sebelum jalan.',
     footnote: '5 Outlet • Buka 10.00–21.30 WIB',
     icon: MapPin,
     pinX: 90,
@@ -144,7 +144,7 @@ const WalkinStoryboard: React.FC<{ stepIdx: number }> = ({ stepIdx }) => {
             { name: 'Gading Junti Asri', hrs: '10–21', type: 'BOOTH' },
             { name: 'Miko Mall', hrs: '10.15–20.30', type: 'MALL' },
             { name: 'Podomoro', hrs: '11–21', type: 'BOOTH' },
-            { name: 'Festival Citylink', hrs: '11–20.30', type: 'MALL' },
+            { name: 'Citymall Garut Lt. 1', hrs: '10–22', type: 'MALL' },
           ].map((b, i) => (
             <motion.div
               key={b.name}
@@ -357,7 +357,7 @@ const PreorderSlipPreview: React.FC<{ stepIdx: number }> = ({ stepIdx }) => {
                     { name: 'Gading Junti Asri', wa: '0878-2105-3997', active: false },
                     { name: 'Miko Mall', wa: '0878-2105-3997', active: false },
                     { name: 'Podomoro', wa: '0878-2105-3997', active: false },
-                    { name: 'Festival Citylink', wa: '0878-2105-3997', active: false },
+                    { name: 'Citymall Garut Lt. 1', wa: '0878-2105-3997', active: false },
                   ].map((b) => (
                     <div
                       key={b.name}

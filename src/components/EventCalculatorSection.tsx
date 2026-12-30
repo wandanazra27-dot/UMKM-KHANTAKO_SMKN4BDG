@@ -404,7 +404,7 @@ export const EventCalculatorSection: React.FC = () => {
         `• Perkiraan Tamu: ${guestCount} orang`,
         `• Durasi Sewa Booth: ${boothDays} hari`,
         `• ${boothDays >= 2 ? 'Rentang Tanggal Acara' : 'Tanggal Acara'}: ${scheduleText}`,
-        `• Lokasi Acara: ${boothLocation.trim() || '(akan diinfokan)'}`,
+        `• Alamat: ${boothLocation.trim() || '(akan diinfokan)'}`,
         ``,
         `Mohon info ketersediaan jadwal, skema paket booth live, & mekanisme pembayarannya lewat chat WA ini ya. Terima kasih!`,
       ].join('\n');
@@ -674,13 +674,13 @@ export const EventCalculatorSection: React.FC = () => {
                 /* SEWA BOOTH LIVE — COMPACT 2-CARD FORM (PRECISION ALIGNED!)   */
                 /* ============================================================ */
                 <div className="mt-3 space-y-2.5 sm:mt-3.5 sm:space-y-3">
-                  {/* CARD 1: IDENTITAS, LOKASI & FORMAT ACARA */}
+                  {/* CARD 1: IDENTITAS, ALAMAT & FORMAT ACARA */}
                   <div className="rounded-xl border-2 border-[#161412]/15 bg-[#F6EFE2]/65 p-3 sm:rounded-2xl sm:p-3.5">
                     <p className="mb-2 flex items-center gap-1.5 font-mono-receipt text-[10px] font-extrabold tracking-wider text-[#161412] uppercase">
                       <span className="inline-flex h-4 w-4 items-center justify-center rounded-full bg-[#C92A2A] text-[9px] text-white">
                         1
                       </span>
-                      Identitas, Lokasi &amp; Format Acara
+                      Identitas, Alamat &amp; Format Acara
                     </p>
 
                     <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
@@ -706,7 +706,7 @@ export const EventCalculatorSection: React.FC = () => {
                           htmlFor="booth-location"
                           className="block font-mono-receipt text-[9.5px] font-extrabold text-[#161412]/70 uppercase"
                         >
-                          Lokasi Acara
+                          Alamat
                         </label>
                         <div className="relative mt-1">
                           <MapPin className="pointer-events-none absolute top-1/2 left-2.5 h-3.5 w-3.5 -translate-y-1/2 text-[#C92A2A]" />
@@ -715,7 +715,7 @@ export const EventCalculatorSection: React.FC = () => {
                             type="text"
                             value={boothLocation}
                             onChange={(e) => setBoothLocation(e.target.value)}
-                            placeholder="cth: Aula SMKN 4 Bandung"
+                            placeholder="cth: Jl. Kliningan No. 6, SMKN 4 Bandung"
                             className="w-full rounded-xl border-2 border-[#161412]/20 bg-[#FFFDF9] py-1.5 pr-3 pl-7.5 text-xs font-bold text-[#161412] placeholder:font-normal placeholder:text-[#161412]/40 focus:border-[#161412] focus:outline-none"
                           />
                         </div>
@@ -1014,7 +1014,7 @@ export const EventCalculatorSection: React.FC = () => {
                             htmlFor="event-location"
                             className="block font-mono-receipt text-[9.5px] font-extrabold text-[#161412]/70 uppercase"
                           >
-                            Alamat Lengkap Lokasi Acara
+                            Alamat
                           </label>
                           <input
                             id="event-location"
@@ -1176,7 +1176,7 @@ export const EventCalculatorSection: React.FC = () => {
                         </div>
                         <div>
                           <span className="block font-mono-receipt text-[9px] text-white/50 uppercase">
-                            Lokasi Acara
+                            Alamat
                           </span>
                           <span className="block truncate font-extrabold text-[#FFFDF9]">
                             {boothLocation.trim() || 'Belum diisi'}

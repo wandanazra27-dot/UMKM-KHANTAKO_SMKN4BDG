@@ -123,16 +123,16 @@ export const KHANTAKO_BRANCHES = [
     ],
   },
   {
-    id: 'citylink',
-    name: 'Festival Citylink (Jl. Peta 241)',
-    hours: '11.00 – 20.30 WIB',
+    id: 'citymall',
+    name: 'Citymall Garut (Lantai 1)',
+    hours: '10.00 – 22.00 WIB',
     whatsappNumber: '6287821053997',
     whatsappDisplay: '0878-2105-3997',
     deliveryZones: [
-      'Jl. Peta & Pasirkoja',
-      'Jamika & Sudirman',
-      'Kopo & Cibaduyut',
-      'Tegalega & Moh. Toha',
+      'Citymall Garut & Jl. Sudirman',
+      'Sucikaler & Karangpawitan',
+      'Garut Kota & Tarogong',
+      'Wanaraja & sekitarnya',
     ],
   },
 ] as const;

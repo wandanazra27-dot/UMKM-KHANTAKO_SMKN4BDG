@@ -16,6 +16,7 @@ import {
 } from '../data/menuData';
 import { WHATSAPP_DISPLAY, WHATSAPP_NUMBER } from '../data/siteConfig';
 import { KHANTAKO_BRANCHES, useCart } from '../context/CartContext';
+import { fetchFaqGeminiReply } from '../lib/khantakoAiClient';
 
 interface FaqQuickChip {
   label: string;
@@ -172,7 +173,7 @@ function matchFaqReply(rawInput: string): FaqChatMessage {
 
   // 8. Lokasi, Pengiriman & Ongkir (Umum)
   if (
-    /(lokasi|cabang|alamat|dimana|di mana|pengiriman|ongkir|antar|delivery|luar kota|kirim|bandung|miko|gading|podomoro|citylink|junti)/.test(
+    /(lokasi|cabang|alamat|dimana|di mana|pengiriman|ongkir|antar|delivery|luar kota|kirim|bandung|garut|miko|gading|podomoro|citymall|citimall|junti)/.test(
       q
     )
   ) {
@@ -180,7 +181,7 @@ function matchFaqReply(rawInput: string): FaqChatMessage {
     return {
       id,
       sender: 'bot',
-      text: `KHANTAKO hadir di 5 cabang resmi area Bandung & Kab. Bandung kak:\n${branches}\n\nUntuk pengiriman:\n• Jajan harian: bisa Ambil di Booth, Delivery area sekitar cabang via WA, atau pesan via GoFood.\n• Pesan Box Acara & Sewa Booth Live: lokasi pengantaran bebas sesuai permintaan acara — penyesuaian ongkir dikonfirmasi langsung lewat WhatsApp ya kak!`,
+      text: `KHANTAKO hadir di 5 cabang resmi area Bandung & Garut kak:\n${branches}\n\nUntuk pengiriman:\n• Jajan harian: bisa Ambil di Booth, Delivery area sekitar cabang via WA, atau pesan via GoFood.\n• Pesan Box Acara & Sewa Booth Live: lokasi pengantaran bebas sesuai permintaan acara — penyesuaian ongkir dikonfirmasi langsung lewat WhatsApp ya kak!`,
       showCta: true,
       waMessage: 'Halo Admin KHANTAKO! Saya mau tanya ongkir / pesan antar ke alamat saya.',
       waLabel: 'Pesan via WhatsApp',
@@ -276,7 +277,7 @@ function matchFaqReply(rawInput: string): FaqChatMessage {
   }
 
   // 16. Ketahanan Produk & Cara Hangatkan (Spesifik Produk)
-  if (/(tahan|ketahanan|basi|hangat|hangatkan|panasin|air fryer|microwave|lembek|bawa pulang|awet)/.test(q)) {
+  if (/(tahan|ketahanan|basi|hangatkan|hangatin|panasin|panaskan|air fryer|microwave|lembek|bawa pulang|awet)/.test(q)) {
     return {
       id,
       sender: 'bot',
@@ -367,10 +368,11 @@ export const FaqChatbotWidget: React.FC = () => {
   const [messages, setMessages] = useState<FaqChatMessage[]>(() => [createWelcomeMessage()]);
   const [inputText, setInputText] = useState('');
   const [isTyping, setIsTyping] = useState(false);
+  const [isGeminiLive, setIsGeminiLive] = useState(false);
 
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
-  const timerRef = useRef<number | null>(null);
+  const requestSeqRef = useRef(0);
 
   useEffect(() => {
     if (isFaqChatOpen) {
@@ -390,14 +392,8 @@ export const FaqChatbotWidget: React.FC = () => {
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [isFaqChatOpen, setIsFaqChatOpen]);
 
-  useEffect(() => {
-    return () => {
-      if (timerRef.current !== null) window.clearTimeout(timerRef.current);
-    };
-  }, []);
-
   const handleReset = () => {
-    if (timerRef.current !== null) window.clearTimeout(timerRef.current);
+    requestSeqRef.current += 1;
     setIsTyping(false);
     setInputText('');
     setMessages([createWelcomeMessage()]);
@@ -408,7 +404,10 @@ export const FaqChatbotWidget: React.FC = () => {
     const cleanQuery = (queryText ?? displayLabel).trim();
     if (!cleanDisplay || isTyping) return;
 
-    if (timerRef.current !== null) window.clearTimeout(timerRef.current);
+    const historySnapshot = messages.slice(-6).map((m) => ({
+      sender: m.sender,
+      text: m.text,
+    }));
 
     setMessages((prev) => [
       ...prev,
@@ -421,11 +420,35 @@ export const FaqChatbotWidget: React.FC = () => {
     setInputText('');
     setIsTyping(true);
 
-    timerRef.current = window.setTimeout(() => {
+    const seq = ++requestSeqRef.current;
+
+    void fetchFaqGeminiReply({
+      message: cleanQuery,
+      history: historySnapshot,
+    }).then((aiResult) => {
+      if (seq !== requestSeqRef.current) return;
+
+      if (aiResult) {
+        setIsGeminiLive(true);
+        setMessages((prev) => [
+          ...prev,
+          {
+            id: `faq-bot-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+            sender: 'bot',
+            text: aiResult.reply,
+            showCta: aiResult.showCta,
+            waMessage: aiResult.waMessage,
+            waLabel: aiResult.waLabel,
+          },
+        ]);
+        setIsTyping(false);
+        return;
+      }
+
       const reply = matchFaqReply(cleanQuery);
       setMessages((prev) => [...prev, reply]);
       setIsTyping(false);
-    }, 300);
+    });
   };
 
   const handleAskAnother = () => {
@@ -501,7 +524,7 @@ export const FaqChatbotWidget: React.FC = () => {
                   <div className="mt-1 flex items-center gap-1.5">
                     <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/18 px-1.5 py-0.5 font-mono-receipt text-[9px] font-extrabold text-emerald-300 uppercase">
                       <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-emerald-400" />
-                      Online
+                      {isGeminiLive ? 'Gemini AI' : 'Online'}
                     </span>
                     <span className="truncate text-[11px] text-[#E9DEC9]/70">
                       FAQ &amp; Layanan Pelanggan

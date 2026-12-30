@@ -700,12 +700,13 @@ export const ReviewsSection: React.FC = () => {
               onClick={(e) => e.stopPropagation()}
               className="flex max-h-[88svh] w-full max-w-5xl flex-col overflow-hidden rounded-[24px] border-2 border-[#161412] bg-[#FFFDF9] text-[#161412] shadow-[10px_10px_0px_#EAA221]"
             >
-              <div className="flex items-center justify-between border-b border-dashed border-[#161412]/15 bg-[#F6EFE2] px-4 py-3.5 sm:px-6 sm:py-4">
-                <div>
-                  <span className="font-mono-receipt text-[10px] font-extrabold tracking-[0.2em] text-[#C92A2A] uppercase">
-                    ARSIP EVENT RESMI KHANTAKO (2018 – 2026)
+              <div className="flex items-start justify-between gap-2 border-b border-dashed border-[#161412]/15 bg-[#F6EFE2] px-4 py-3.5 sm:items-center sm:px-6 sm:py-4">
+                <div className="min-w-0">
+                  <span className="block font-mono-receipt text-[9.5px] leading-snug font-extrabold tracking-[0.16em] text-[#C92A2A] uppercase sm:text-[10px] sm:tracking-[0.2em]">
+                    ARSIP EVENT RESMI KHANTAKO{' '}
+                    <span className="whitespace-nowrap">(2018 – 2026)</span>
                   </span>
-                  <h3 className="font-display text-xl text-[#161412] uppercase sm:text-2xl">
+                  <h3 className="font-display mt-0.5 text-lg leading-tight text-[#161412] uppercase sm:text-2xl">
                     {KHANTAKO_EVENTS.length} EVENT &amp; FESTIVAL YANG PERNAH DIIKUTI
                   </h3>
                 </div>
@@ -719,14 +720,14 @@ export const ReviewsSection: React.FC = () => {
                 </button>
               </div>
 
-              <div className="min-h-0 flex-1 overflow-y-auto p-4 sm:p-6">
-                <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4">
+              <div className="min-h-0 flex-1 overflow-y-auto p-3 sm:p-6">
+                <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4">
                   {KHANTAKO_EVENTS.map((evt, idx) => (
                     <button
                       key={evt.id}
                       type="button"
                       onClick={() => setSelectedEventIdx(idx)}
-                      className="group flex cursor-pointer flex-col overflow-hidden rounded-2xl border border-[#161412]/15 bg-white text-left shadow-sm transition hover:-translate-y-1 hover:border-[#C92A2A] hover:shadow-md"
+                      className="group flex w-full min-w-0 cursor-pointer flex-col overflow-hidden rounded-2xl border border-[#161412]/15 bg-white text-left shadow-sm transition hover:-translate-y-1 hover:border-[#C92A2A] hover:shadow-md"
                     >
                       <div className="relative aspect-square w-full shrink-0 overflow-hidden bg-[#F6EFE2]">
                         <img
@@ -739,16 +740,18 @@ export const ReviewsSection: React.FC = () => {
                           {evt.year}
                         </span>
                       </div>
-                      <div className="flex flex-1 flex-col justify-between p-2.5">
-                        <p className="line-clamp-2 font-display text-xs leading-snug text-[#161412] uppercase sm:text-sm">
+                      <div className="flex w-full min-w-0 flex-1 flex-col justify-between p-2 sm:p-2.5">
+                        <p className="w-full break-words whitespace-normal font-display text-[11px] leading-snug text-[#161412] uppercase sm:text-sm">
                           {evt.title}
                         </p>
-                        <div className="mt-1.5">
-                          <p className="flex items-center gap-1 truncate text-[10px] font-semibold text-[#C92A2A]">
-                            <MapPin className="h-2.5 w-2.5 shrink-0" />
-                            <span className="truncate">{evt.venue}</span>
+                        <div className="mt-1.5 w-full min-w-0">
+                          <p className="flex items-start gap-1 text-[9.5px] leading-snug font-semibold text-[#C92A2A] sm:text-[10px]">
+                            <MapPin className="mt-0.5 h-2.5 w-2.5 shrink-0" />
+                            <span className="min-w-0 flex-1 break-words whitespace-normal">
+                              {evt.venue}
+                            </span>
                           </p>
-                          <p className="mt-0.5 truncate font-mono-receipt text-[9px] text-[#161412]/60">
+                          <p className="mt-0.5 break-words whitespace-normal font-mono-receipt text-[8.5px] leading-snug text-[#161412]/60 sm:text-[9px]">
                             {evt.dateLabel}
                           </p>
                         </div>
