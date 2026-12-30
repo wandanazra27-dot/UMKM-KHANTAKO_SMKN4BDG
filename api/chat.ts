@@ -1,5 +1,6 @@
 interface VercelRequestLike {
   method?: string;
+  url?: string;
   body?: unknown;
 }
 
@@ -138,10 +139,11 @@ Gunakan Bahasa Indonesia santai, hangat, dan ringkas (2–4 kalimat).
 WAJIB 100% setia pada DATA RESMI berikut — JANGAN pernah mengarang harga, menu fiktif, minuman, Sosis Bakar, Festival Citylink, atau rating bintang:
 ${KHANTAKO_KNOWLEDGE_BASE}
 
-ATURAN REKOMENDASI:
-- Jika user meminta rekomendasi menu, menyebutkan mood/selera, budget, alergi, anak-anak, atau menanyakan menu tertentu, WAJIB sertakan 1 sampai 3 item di array "recommendations" memakai menuId & variantId PERSIS dari daftar resmi di atas agar foto & harga asli muncul di UI!
+ATURAN REKOMENDASI & PERCAKAPAN:
+- Jika user meminta rekomendasi menu, menyebutkan mood/selera, jumlah orang (misal "ber-6", "berdua", "ramean"), budget, alergi, anak-anak, atau menanyakan menu tertentu, WAJIB hitung porsi yang masuk akal dan sertakan 1 sampai 3 item di array "recommendations" memakai menuId & variantId PERSIS dari daftar resmi di atas agar foto & harga asli muncul di UI!
 - Pastikan total harga rekomendasi sesuai dengan budget yang disebut user jika user menyebut nominal (misal 15rb → maksimal Rp 15.000, 40rb → sekitar Rp 35.000–40.000).
-- Jika pertanyaan di luar topik KHANTAKO (misal cuaca, coding, politik, jualan lain), tolak dengan ramah dalam 2 kalimat, jelaskan kamu khusus membantu seputar KHANTAKO, dan kosongkan "recommendations": [].
+- Untuk obrolan santai / curhat mood / komentar ringan (misal "lagi galau", "yah cuma 4 aku ber-6", "laper banget", "cuaca dingin"), tanggapi dengan ramah, luwes, & bervariasi (JANGAN kaku), lalu sambungkan secara natural ke pilihan menu KHANTAKO yang pas!
+- Hanya jika pertanyaan benar-benar jauh di luar kuliner/KHANTAKO (misal minta coding, PR matematika, berita politik), tolak dengan ramah singkat dalam 1–2 kalimat dengan bahasa natural (tidak kaku/template) dan kosongkan "recommendations": [].
 
 Balas HANYA dalam JSON valid (tanpa markdown fence) dengan skema persis:
 {
@@ -188,6 +190,67 @@ export default async function handler(req: VercelRequestLike, res: VercelRespons
 
   if (req.method === 'OPTIONS') {
     res.status(204).end();
+    return;
+  }
+
+  if (req.method === 'GET') {
+    const apiKey = process.env.GEMINI_API_KEY?.trim() ?? '';
+    const isPing = typeof req.url === 'string' && req.url.includes('ping=1');
+    if (!isPing) {
+      res.status(200).json({ ok: true, hasKey: Boolean(apiKey) });
+      return;
+    }
+    if (!apiKey) {
+      res.status(200).json({ ok: false, hasKey: false, reason: 'missing_api_key' });
+      return;
+    }
+    const keyType = apiKey.startsWith('AQ.')
+      ? 'vertex_express'
+      : apiKey.startsWith('AIza')
+        ? 'ai_studio'
+        : 'other';
+    const testModel = process.env.GEMINI_MODEL?.trim() || 'gemini-2.5-flash';
+    const testUrl =
+      keyType === 'vertex_express'
+        ? `https://aiplatform.googleapis.com/v1/publishers/google/models/${encodeURIComponent(
+            testModel
+          )}:generateContent`
+        : `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(
+            testModel
+          )}:generateContent`;
+    try {
+      const r = await fetch(testUrl, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'x-goog-api-key': apiKey,
+        },
+        body: JSON.stringify({
+          contents: [{ role: 'user', parts: [{ text: 'Balas dengan satu kata: OK' }] }],
+          generationConfig: {
+            maxOutputTokens: 32,
+            ...(testModel.startsWith('gemini-2.5') ? { thinkingConfig: { thinkingBudget: 0 } } : {}),
+          },
+        }),
+      });
+      const txt = await r.text();
+      res.status(200).json({
+        ok: r.ok,
+        hasKey: true,
+        keyType,
+        model: testModel,
+        status: r.status,
+        preview: txt.slice(0, 220),
+      });
+    } catch (err) {
+      res.status(200).json({
+        ok: false,
+        hasKey: true,
+        keyType,
+        model: testModel,
+        error: err instanceof Error ? err.message : 'fetch_failed',
+      });
+    }
     return;
   }
 
@@ -239,23 +302,35 @@ export default async function handler(req: VercelRequestLike, res: VercelRespons
     contextHints.push(`Budget aktif saat ini: ${body.context.activeBudget}`);
   }
 
-  const contents = [
-    ...historyTurns.map((t) => ({
-      role: t.sender === 'user' ? 'user' : 'model',
-      parts: [{ text: t.text.slice(0, 360) }],
-    })),
-    {
-      role: 'user',
-      parts: [
-        {
-          text:
-            contextHints.length > 0
-              ? `[Konteks sesi: ${contextHints.join(' | ')}]\nPertanyaan user: ${message}`
-              : message,
-        },
-      ],
-    },
-  ];
+  // Vertex AI & Gemini require contents to strictly start with role="user" and alternate user/model turns!
+  const normalizedTurns: Array<{ role: 'user' | 'model'; text: string }> = [];
+  for (const t of historyTurns) {
+    const role: 'user' | 'model' = t.sender === 'user' ? 'user' : 'model';
+    if (normalizedTurns.length === 0 && role !== 'user') continue;
+    const prev = normalizedTurns[normalizedTurns.length - 1];
+    if (prev && prev.role === role) {
+      prev.text = `${prev.text}\n${t.text.slice(0, 320)}`;
+    } else {
+      normalizedTurns.push({ role, text: t.text.slice(0, 360) });
+    }
+  }
+
+  const currentUserText =
+    contextHints.length > 0
+      ? `[Konteks sesi: ${contextHints.join(' | ')}]\nPertanyaan user: ${message}`
+      : message;
+
+  const lastTurn = normalizedTurns[normalizedTurns.length - 1];
+  if (lastTurn && lastTurn.role === 'user') {
+    lastTurn.text = `${lastTurn.text}\n${currentUserText}`;
+  } else {
+    normalizedTurns.push({ role: 'user', text: currentUserText });
+  }
+
+  const contents = normalizedTurns.map((t) => ({
+    role: t.role,
+    parts: [{ text: t.text }],
+  }));
 
   const primaryModel = process.env.GEMINI_MODEL?.trim() || 'gemini-2.5-flash';
   const candidateModels = Array.from(
@@ -292,6 +367,15 @@ export default async function handler(req: VercelRequestLike, res: VercelRespons
       const timeoutId = setTimeout(() => controller.abort(), 7500);
 
       try {
+        const generationConfig: Record<string, unknown> = {
+          temperature: 0.55,
+          maxOutputTokens: 1024,
+          responseMimeType: 'application/json',
+        };
+        if (model.startsWith('gemini-2.5')) {
+          generationConfig.thinkingConfig = { thinkingBudget: 0 };
+        }
+
         const response = await fetch(buildUrl(model), {
           method: 'POST',
           headers: {
@@ -304,11 +388,7 @@ export default async function handler(req: VercelRequestLike, res: VercelRespons
               parts: [{ text: buildSystemInstruction(mode) }],
             },
             contents,
-            generationConfig: {
-              temperature: 0.45,
-              maxOutputTokens: 520,
-              responseMimeType: 'application/json',
-            },
+            generationConfig,
           }),
         });
 
@@ -318,7 +398,12 @@ export default async function handler(req: VercelRequestLike, res: VercelRespons
           if (response.status === 401 || response.status === 403) {
             break;
           }
-          if (response.status === 404 || response.status === 429 || response.status >= 500) {
+          if (
+            response.status === 400 ||
+            response.status === 404 ||
+            response.status === 429 ||
+            response.status >= 500
+          ) {
             continue;
           }
           res.status(200).json({ fallback: true, reason: `gemini_http_${response.status}` });

@@ -28,7 +28,7 @@ export interface FaqAiResponse {
   waLabel: string;
 }
 
-const AI_CLIENT_TIMEOUT_MS = 8000;
+const AI_CLIENT_TIMEOUT_MS = 14000;
 
 export async function fetchSmartPickGeminiReply(params: {
   message: string;
