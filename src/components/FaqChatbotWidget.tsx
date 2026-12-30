@@ -16,7 +16,7 @@ import {
 } from '../data/menuData';
 import { WHATSAPP_DISPLAY, WHATSAPP_NUMBER } from '../data/siteConfig';
 import { KHANTAKO_BRANCHES, useCart } from '../context/CartContext';
-import { fetchFaqGeminiReply } from '../lib/khantakoAiClient';
+import { checkGeminiAvailability, fetchFaqGeminiReply } from '../lib/khantakoAiClient';
 
 interface FaqQuickChip {
   label: string;
@@ -382,6 +382,11 @@ export const FaqChatbotWidget: React.FC = () => {
 
   useEffect(() => {
     if (!isFaqChatOpen) return;
+    if (!isGeminiLive) {
+      void checkGeminiAvailability().then((available) => {
+        if (available) setIsGeminiLive(true);
+      });
+    }
     if (window.innerWidth >= 640) {
       window.setTimeout(() => inputRef.current?.focus(), 180);
     }
@@ -390,7 +395,7 @@ export const FaqChatbotWidget: React.FC = () => {
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [isFaqChatOpen, setIsFaqChatOpen]);
+  }, [isFaqChatOpen, isGeminiLive, setIsFaqChatOpen]);
 
   const handleReset = () => {
     requestSeqRef.current += 1;

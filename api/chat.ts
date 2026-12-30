@@ -371,12 +371,12 @@ export default async function handler(req: VercelRequestLike, res: VercelRespons
   for (const buildUrl of endpointBuilders) {
     for (const model of candidateModels) {
       const controller = new AbortController();
-      const timeoutId = setTimeout(() => controller.abort(), 7500);
+      const timeoutId = setTimeout(() => controller.abort(), 10500);
 
       try {
         const generationConfig: Record<string, unknown> = {
           temperature: 0.55,
-          maxOutputTokens: 1024,
+          maxOutputTokens: 2048,
           responseMimeType: 'application/json',
         };
         if (model.startsWith('gemini-2.5')) {
@@ -419,12 +419,15 @@ export default async function handler(req: VercelRequestLike, res: VercelRespons
 
         const data = (await response.json()) as {
           candidates?: Array<{
-            content?: { parts?: Array<{ text?: string }> };
+            content?: { parts?: Array<{ text?: string; thought?: boolean }> };
           }>;
         };
 
-        const rawText = data.candidates?.[0]?.content?.parts
-          ?.map((p) => p.text ?? '')
+        const rawParts = data.candidates?.[0]?.content?.parts ?? [];
+        const nonThoughtParts = rawParts.filter((p) => !p.thought && typeof p.text === 'string');
+        const effectiveParts = nonThoughtParts.length > 0 ? nonThoughtParts : rawParts;
+        const rawText = effectiveParts
+          .map((p) => p.text ?? '')
           .join('')
           .trim();
 

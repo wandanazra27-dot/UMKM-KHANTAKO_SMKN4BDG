@@ -17,7 +17,10 @@ import {
   formatRupiah,
 } from '../data/menuData';
 import { KHANTAKO_BRANCHES, useCart } from '../context/CartContext';
-import { fetchSmartPickGeminiReply } from '../lib/khantakoAiClient';
+import {
+  checkGeminiAvailability,
+  fetchSmartPickGeminiReply,
+} from '../lib/khantakoAiClient';
 
 const SECTION_CHIP_LABELS: Record<string, string> = {
   'rakit-jajan': 'Buka Rakit Nampan',
@@ -474,6 +477,11 @@ export const SmartPickModal: React.FC = () => {
 
   useEffect(() => {
     if (!isSmartPickOpen) return;
+    if (!isGeminiLive) {
+      void checkGeminiAvailability().then((available) => {
+        if (available) setIsGeminiLive(true);
+      });
+    }
     if (window.innerWidth >= 640) {
       window.setTimeout(() => inputRef.current?.focus(), 180);
     }
@@ -482,7 +490,7 @@ export const SmartPickModal: React.FC = () => {
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [isSmartPickOpen, setIsSmartPickOpen]);
+  }, [isSmartPickOpen, isGeminiLive, setIsSmartPickOpen]);
 
   useEffect(() => {
     return () => {

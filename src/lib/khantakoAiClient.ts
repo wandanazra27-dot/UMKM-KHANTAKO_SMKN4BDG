@@ -30,6 +30,19 @@ export interface FaqAiResponse {
 
 const AI_CLIENT_TIMEOUT_MS = 14000;
 
+export async function checkGeminiAvailability(): Promise<boolean> {
+  try {
+    const res = await fetch('/api/chat', { method: 'GET' });
+    if (!res.ok) return false;
+    const contentType = res.headers.get('content-type') ?? '';
+    if (!contentType.includes('application/json')) return false;
+    const data = (await res.json()) as { ok?: boolean; hasKey?: boolean };
+    return Boolean(data.ok && data.hasKey);
+  } catch {
+    return false;
+  }
+}
+
 export async function fetchSmartPickGeminiReply(params: {
   message: string;
   history: AiHistoryTurn[];
