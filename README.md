@@ -40,6 +40,7 @@ Pengembangan **UMAMI** tidak dilakukan dengan sekali *generate* otomatis (*one-s
 
 | Tahap Pengembangan | Peran Tim lhomba? (*Human-Led*) | Peran AI (*Vibe Coding Accelerator*) |
 | :--- | :--- | :--- |
+| **Brainstorming & Diskusi Produk** | Mengajak AI berdiskusi dua arah (*thought partner*) untuk menguji ide: perumusan nama & akronim **UMAMI**, strategi mengganti rating tidak akurat menjadi **Jejak 20+ Event Resmi**, penyusunan urutan *storytelling* 11 section, hingga pertimbangan *trade-off* chatbot lokal vs Hybrid Gemini API. | Memberikan opsi alternatif, analisis kelebihan-kekurangan (*pros & cons*), audit celah UX/konsistensi, dan rekomendasi arsitektur sebelum keputusan final ditetapkan oleh tim. |
 | **Riset & Kurasi Data UMKM** | Mengumpulkan data lapangan asli KHANTAKO: 7 menu (19 varian), harga asli lapak, 5 cabang aktif terbaru (termasuk penutupan FCL → ganti **Citymall Garut Lt. 1**), kontak WA pusat & IG, foto booth nyata, serta **20 poster event 2018–2026**. | Merapikan struktur data TypeScript (`menuData.ts`, `branches.ts`, `KHANTAKO_KNOWLEDGE_BASE`) agar konsisten di seluruh komponen dan bebas konflik data. |
 | **Eksplorasi Referensi & Arah Desain** | Menentukan identitas *Japanese–Korean Street Food* (palet *Kuning Mustard, Hitam Charcoal, Merah Gochujang, Krem Linen*), nama produk **UMAMI**, urutan cerita 11 section, dan standar kejujuran konten (anti rating/menu fiktif). | Menerjemahkan arahan visual & *prompt* deskriptif tim menjadi komponen UI interaktif responsif dengan **React 19 + Tailwind CSS v4 + Framer Motion**. |
 | **Aset Visual & Ilustrasi** | Menentukan komposisi suasana gerobak *Yatai* serta memilih foto dokumentasi booth nyata yang ingin dipertahankan keasliannya. | **Nano Banana (AI Image Generation & Enhancement)** membuat ilustrasi latar *Yatai Sunset* Osaka × Seoul dan melakukan *HD enhancement* foto dokumentasi asli booth tanpa mengubah momen nyatanya. |
@@ -48,8 +49,8 @@ Pengembangan **UMAMI** tidak dilakukan dengan sekali *generate* otomatis (*one-s
 
 ### 2. Tiga Pilar Pemanfaatan AI dalam Proyek Ini
 
-1. **Google Antigravity (*Agentic AI IDE — Gemini*) sebagai *Vibe Coding Partner***  
-   Tim mengarahkan AI lewat *prompting* iteratif berbasis referensi dan screenshot nyata untuk membangun interaksi kompleks yang butuh presisi fisika & tata letak:
+1. **Google Antigravity (*Agentic AI IDE — Gemini*) sebagai *Brainstorming & Vibe Coding Partner***  
+   AI tidak hanya dipakai sebagai "mesin ketik kode", melainkan diajak **brainstorming dua arah** sejak tahap konsep — mulai dari merumuskan nama 1 kata & akronim **UMAMI**, mendiskusikan urutan *storytelling* 11 section, menimbang strategi bukti kepercayaan pelanggan (ulasan vs dokumentasi **20+ Event Resmi**), hingga memilih arsitektur **Hybrid Gemini API** yang aman di Vercel. Dari hasil diskusi tersebut, tim mengarahkan AI lewat *prompting* iteratif berbasis referensi dan screenshot nyata untuk membangun interaksi kompleks yang butuh presisi fisika & tata letak:
    - **Meja Bundar 7 Menu** (rotasi 60fps: *Auto-Zoom halus* di Laptop/iPad Landscape & *Scroll Manual* responsif di HP).
    - **Buku Panduan Rasa 3D** (*live pointer-drag page curl* untuk bahan halal, panduan saus, mix favorit, & info 5 cabang).
    - **Rakit Nampan Multi-Box** (stage interaktif khusus untuk masing-masing 7 menu, termasuk klakat bambu Dimsum + 4 mangkok saus cocol responsif, animasi *Fly-to-Nampan*, dan **Struk Nampan Mengambang** langsung di ikon tas Navbar).
