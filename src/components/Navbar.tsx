@@ -1,15 +1,21 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { AnimatePresence, motion, useScroll, useSpring } from 'framer-motion';
 import {
+  ArrowRight,
   ChevronDown,
   Clock,
   ExternalLink,
   MapPin,
   Menu,
   MessageCircle,
+  Minus,
+  Plus,
+  Receipt,
   Search,
   ShoppingBag,
   Sparkles,
+  Trash2,
+  Users,
   X,
 } from 'lucide-react';
 import {
@@ -90,10 +96,16 @@ function getWibTime(): { hour: number; minute: number; label: string } {
 
 export const Navbar: React.FC = () => {
   const {
+    items,
     totalItems,
     total,
     selectedBranchId,
     setSelectedBranchId,
+    splitCount,
+    setSplitCount,
+    updateQty,
+    removeItem,
+    clearCart,
     setIsCheckoutOpen,
     setIsSmartPickOpen,
     showToast,
@@ -106,6 +118,7 @@ export const Navbar: React.FC = () => {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [branchMenuOpen, setBranchMenuOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
+  const [receiptMenuOpen, setReceiptMenuOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
   const [wibTime, setWibTime] = useState(() => getWibTime());
 
@@ -165,6 +178,7 @@ export const Navbar: React.FC = () => {
         setBranchMenuOpen(false);
         setSearchOpen(false);
         setMobileMenuOpen(false);
+        setReceiptMenuOpen(false);
       }
     };
     const handleKeyDown = (e: KeyboardEvent) => {
@@ -172,11 +186,13 @@ export const Navbar: React.FC = () => {
         e.preventDefault();
         setBranchMenuOpen(false);
         setMobileMenuOpen(false);
+        setReceiptMenuOpen(false);
         setSearchOpen((prev) => !prev);
       } else if (e.key === 'Escape') {
         setBranchMenuOpen(false);
         setSearchOpen(false);
         setMobileMenuOpen(false);
+        setReceiptMenuOpen(false);
       }
     };
     document.addEventListener('mousedown', handleClickOutside);
@@ -204,6 +220,7 @@ export const Navbar: React.FC = () => {
     setMobileMenuOpen(false);
     setBranchMenuOpen(false);
     setSearchOpen(false);
+    setReceiptMenuOpen(false);
     const el = document.getElementById(id);
     if (el) el.scrollIntoView({ behavior: 'smooth' });
   };
@@ -212,6 +229,7 @@ export const Navbar: React.FC = () => {
     setMobileMenuOpen(false);
     setBranchMenuOpen(false);
     setSearchOpen(false);
+    setReceiptMenuOpen(false);
     openBuilderForMenu(menuId);
   };
 
@@ -318,6 +336,7 @@ export const Navbar: React.FC = () => {
                 onClick={() => {
                   setSearchOpen(false);
                   setMobileMenuOpen(false);
+                  setReceiptMenuOpen(false);
                   setBranchMenuOpen((v) => !v);
                 }}
                 aria-expanded={branchMenuOpen}
@@ -390,6 +409,7 @@ export const Navbar: React.FC = () => {
                 onClick={() => {
                   setBranchMenuOpen(false);
                   setMobileMenuOpen(false);
+                  setReceiptMenuOpen(false);
                   setSearchOpen((v) => !v);
                 }}
                 aria-label="Cari menu cepat"
@@ -411,6 +431,7 @@ export const Navbar: React.FC = () => {
                 onClick={() => {
                   setBranchMenuOpen(false);
                   setSearchOpen(false);
+                  setReceiptMenuOpen(false);
                   setIsSmartPickOpen(true);
                 }}
                 title="Bingung pilih? Cari rekomendasi sesuai seleramu"
@@ -432,9 +453,16 @@ export const Navbar: React.FC = () => {
                 onClick={() => {
                   setBranchMenuOpen(false);
                   setSearchOpen(false);
-                  setIsCheckoutOpen(true);
+                  setMobileMenuOpen(false);
+                  setReceiptMenuOpen((v) => !v);
                 }}
-                className="relative flex h-6 shrink-0 items-center gap-1 rounded-full border border-white/35 bg-[#EAA221] px-2 text-[10px] font-extrabold tracking-wide whitespace-nowrap text-[#161412] shadow-[0_6px_20px_rgba(234,162,33,0.35)] transition hover:bg-[#F7BE38] active:scale-95 sm:h-9 sm:gap-1.5 sm:px-3 sm:text-xs 2xl:px-3.5"
+                aria-expanded={receiptMenuOpen}
+                title="Lihat struk nampan mengambang"
+                className={`relative flex h-6 shrink-0 items-center gap-1 rounded-full border px-2 text-[10px] font-extrabold tracking-wide whitespace-nowrap text-[#161412] shadow-[0_6px_20px_rgba(234,162,33,0.35)] transition active:scale-95 sm:h-9 sm:gap-1.5 sm:px-3 sm:text-xs 2xl:px-3.5 ${
+                  receiptMenuOpen
+                    ? 'border-[#FFFDF9] bg-[#F7BE38] ring-2 ring-[#F7BE38]/60'
+                    : 'border-white/35 bg-[#EAA221] hover:bg-[#F7BE38]'
+                }`}
               >
                 {cartPulseTick > 0 && (
                   <motion.span
@@ -472,6 +500,7 @@ export const Navbar: React.FC = () => {
                 onClick={() => {
                   setBranchMenuOpen(false);
                   setSearchOpen(false);
+                  setReceiptMenuOpen(false);
                   setMobileMenuOpen((v) => !v);
                 }}
                 aria-label="Toggle Menu"
@@ -900,6 +929,219 @@ export const Navbar: React.FC = () => {
                     WA Cabang
                   </a>
                 </div>
+              </motion.div>
+            </>
+          )}
+        </AnimatePresence>
+
+        {/* ================================================================= */}
+        {/* POPOVER 4: FLOATING STRUK NAMPAN (NGAMBANG DI BAWAH IKON TAS)     */}
+        {/* ================================================================= */}
+        <AnimatePresence>
+          {receiptMenuOpen && (
+            <>
+              <motion.div
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+                onClick={() => setReceiptMenuOpen(false)}
+                className="fixed inset-0 z-40 bg-black/40 backdrop-blur-[2px] sm:hidden"
+              />
+              <motion.div
+                initial={{ opacity: 0, y: -10, scale: 0.96 }}
+                animate={{ opacity: 1, y: 0, scale: 1 }}
+                exit={{ opacity: 0, y: -8, scale: 0.97 }}
+                transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
+                className="absolute top-full right-0 z-50 mt-2.5 w-full max-w-[370px] overflow-hidden rounded-[24px] border-2 border-[#161412] bg-[#FFFDF9] text-[#161412] shadow-[0_24px_64px_rgba(0,0,0,0.45),6px_6px_0px_#EAA221]"
+              >
+                {/* Receipt Top Header */}
+                <div className="flex items-center justify-between gap-2 border-b-2 border-dashed border-[#161412]/15 bg-[#F6EFE2] px-4 py-3">
+                  <div className="min-w-0">
+                    <div className="flex items-center gap-1.5">
+                      <Receipt className="h-3.5 w-3.5 shrink-0 text-[#C92A2A]" />
+                      <span className="font-mono-receipt text-[10.5px] font-black tracking-[0.16em] text-[#161412] uppercase">
+                        STRUK NAMPAN ({totalItems})
+                      </span>
+                    </div>
+                    <p className="mt-0.5 truncate text-[10.5px] font-semibold text-[#161412]/65">
+                      Cabang aktif: <strong className="text-[#C92A2A]">{activeBranchMeta.shortName}</strong>
+                    </p>
+                  </div>
+
+                  <div className="flex shrink-0 items-center gap-1.5">
+                    {items.length > 0 && (
+                      <button
+                        type="button"
+                        onClick={() => clearCart()}
+                        className="cursor-pointer rounded-full border border-[#161412]/15 bg-white px-2.5 py-1 font-mono-receipt text-[9.5px] font-bold text-[#C92A2A] transition hover:bg-[#C92A2A] hover:text-white"
+                      >
+                        Reset
+                      </button>
+                    )}
+                    <button
+                      type="button"
+                      onClick={() => setReceiptMenuOpen(false)}
+                      aria-label="Tutup struk nampan"
+                      className="flex h-7 w-7 cursor-pointer items-center justify-center rounded-full bg-[#161412] text-[#F7BE38] transition hover:bg-[#C92A2A] hover:text-white"
+                    >
+                      <X className="h-3.5 w-3.5" />
+                    </button>
+                  </div>
+                </div>
+
+                {/* Receipt Body */}
+                {items.length === 0 ? (
+                  <div className="px-5 py-6 text-center">
+                    <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-[#F6EFE2] text-[#C92A2A]">
+                      <ShoppingBag className="h-6 w-6" />
+                    </div>
+                    <p className="font-display mt-3 text-lg text-[#161412] uppercase">
+                      NAMPAN MASIH KOSONG
+                    </p>
+                    <p className="mt-1 text-xs leading-relaxed text-[#161412]/65">
+                      Yuk pilih menu favoritmu &amp; racik isian/sausnya di Rakit Nampan — nanti otomatis tercatat di struk ngambang ini.
+                    </p>
+                    <button
+                      type="button"
+                      onClick={() => scrollToSection('rakit-jajan')}
+                      className="mt-4 inline-flex w-full cursor-pointer items-center justify-center gap-1.5 rounded-full bg-[#161412] px-4 py-2.5 text-xs font-extrabold tracking-wider text-[#F7BE38] uppercase transition hover:bg-[#C92A2A] hover:text-white"
+                    >
+                      <span>Mulai Rakit Nampan</span>
+                      <ArrowRight className="h-3.5 w-3.5" />
+                    </button>
+                  </div>
+                ) : (
+                  <>
+                    {/* Ordered Items List */}
+                    <div className="menu-scroll max-h-[38svh] divide-y divide-dashed divide-[#161412]/12 overflow-y-auto px-3.5 py-2">
+                      {items.map((item) => (
+                        <div key={item.key} className="flex items-start gap-2.5 py-2.5">
+                          <img
+                            src={item.image}
+                            alt={item.name}
+                            className="h-11 w-11 shrink-0 rounded-full border border-[#161412]/15 object-cover"
+                          />
+                          <div className="min-w-0 flex-1">
+                            <div className="flex items-start justify-between gap-2">
+                              <p className="text-xs leading-snug font-extrabold text-[#161412]">
+                                {item.name}{' '}
+                                <span className="font-bold text-[#C92A2A]">
+                                  ({item.variantLabel})
+                                </span>
+                              </p>
+                              <span className="shrink-0 font-mono-receipt text-xs font-black text-[#161412]">
+                                {formatRupiah(item.price * item.qty)}
+                              </span>
+                            </div>
+                            {item.note && (
+                              <p className="mt-0.5 line-clamp-2 text-[10px] leading-snug text-[#161412]/65">
+                                {item.note}
+                              </p>
+                            )}
+                            <div className="mt-1.5 flex items-center justify-between gap-2">
+                              <div className="inline-flex items-center overflow-hidden rounded-full border border-[#161412]/20 bg-[#F6EFE2]">
+                                <button
+                                  type="button"
+                                  onClick={() => updateQty(item.key, -1)}
+                                  aria-label={`Kurangi ${item.name}`}
+                                  className="flex h-6 w-6 cursor-pointer items-center justify-center text-[#161412] transition hover:bg-[#EAA221]"
+                                >
+                                  <Minus className="h-3 w-3" />
+                                </button>
+                                <span className="min-w-[22px] text-center font-mono-receipt text-[11px] font-black text-[#161412]">
+                                  {item.qty}
+                                </span>
+                                <button
+                                  type="button"
+                                  onClick={() => updateQty(item.key, 1)}
+                                  aria-label={`Tambah ${item.name}`}
+                                  className="flex h-6 w-6 cursor-pointer items-center justify-center text-[#161412] transition hover:bg-[#EAA221]"
+                                >
+                                  <Plus className="h-3 w-3" />
+                                </button>
+                              </div>
+                              <button
+                                type="button"
+                                onClick={() => removeItem(item.key)}
+                                aria-label={`Hapus ${item.name}`}
+                                className="inline-flex cursor-pointer items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-bold text-[#161412]/55 transition hover:bg-rose-50 hover:text-[#C92A2A]"
+                              >
+                                <Trash2 className="h-3 w-3" />
+                                Hapus
+                              </button>
+                            </div>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+
+                    {/* Compact Split Bill + Total + Checkout CTA */}
+                    <div className="border-t-2 border-dashed border-[#161412]/15 bg-[#F6EFE2]/80 px-4 py-3">
+                      {/* Patungan / Split Bill quick pills */}
+                      <div className="mb-2.5 flex items-center justify-between gap-2">
+                        <span className="inline-flex items-center gap-1 font-mono-receipt text-[10px] font-bold text-[#161412]/70 uppercase">
+                          <Users className="h-3 w-3 text-[#C92A2A]" />
+                          Patungan
+                        </span>
+                        <div className="flex items-center gap-1">
+                          {[1, 2, 3, 4, 5].map((n) => (
+                            <button
+                              key={n}
+                              type="button"
+                              onClick={() => setSplitCount(n)}
+                              className={`h-6 w-6 cursor-pointer rounded-full font-mono-receipt text-[10px] font-extrabold transition ${
+                                splitCount === n
+                                  ? 'bg-[#161412] text-[#F7BE38]'
+                                  : 'bg-white text-[#161412]/70 ring-1 ring-[#161412]/15 hover:bg-[#EAA221]/30'
+                              }`}
+                            >
+                              {n}
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+
+                      <div className="flex items-baseline justify-between">
+                        <div>
+                          <span className="block font-mono-receipt text-[10px] font-bold text-[#161412]/65 uppercase">
+                            Total Harga Lapak
+                          </span>
+                          {splitCount > 1 && (
+                            <span className="font-mono-receipt text-[10px] font-extrabold text-[#C92A2A]">
+                              ≈ {formatRupiah(Math.ceil(total / splitCount))} / orang ({splitCount} org)
+                            </span>
+                          )}
+                        </div>
+                        <span className="font-mono-receipt text-lg font-black text-[#161412]">
+                          {formatRupiah(total)}
+                        </span>
+                      </div>
+
+                      <div className="mt-3 grid grid-cols-[1fr_auto] gap-2">
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setReceiptMenuOpen(false);
+                            setIsCheckoutOpen(true);
+                          }}
+                          className="inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-full bg-emerald-600 px-4 py-2.5 text-xs font-extrabold tracking-wide text-white uppercase shadow-md transition hover:bg-emerald-700"
+                        >
+                          <MessageCircle className="h-3.5 w-3.5" />
+                          <span>Pesan via WA</span>
+                          <ArrowRight className="h-3.5 w-3.5" />
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => scrollToSection('rakit-jajan')}
+                          className="inline-flex cursor-pointer items-center justify-center gap-1 rounded-full border-2 border-[#161412] bg-white px-3 py-2 text-[11px] font-extrabold text-[#161412] transition hover:bg-[#EAA221]"
+                        >
+                          <Plus className="h-3.5 w-3.5" />
+                          Menu
+                        </button>
+                      </div>
+                    </div>
+                  </>
+                )}
               </motion.div>
             </>
           )}

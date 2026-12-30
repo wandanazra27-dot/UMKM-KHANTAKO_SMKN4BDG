@@ -669,12 +669,12 @@ export const TableBuilderSection: React.FC = () => {
       </ScrollReveal>
 
       <div className="relative z-10 mx-auto max-w-[1400px] px-2.5 sm:px-6 lg:px-8">
-        {/* Box Size / Portion Selector + Multi-Order Draft Tabs (Single horizontal swipe row on mobile!) */}
+        {/* Box Size / Portion Selector + Multi-Order Draft Tabs (Clean 2-row layout on HP — zero clipping!) */}
         <ScrollReveal direction="up" delay={0.14} distance={34}>
-        <div className="mb-3 rounded-2xl bg-[#FFFDF9]/85 px-2.5 py-2 shadow-sm ring-1 ring-[#161412]/10 sm:mb-4 sm:p-3">
-          <div className="no-scrollbar flex items-center gap-2 overflow-x-auto sm:flex-wrap sm:justify-between sm:gap-3 sm:overflow-visible">
-            {/* Variant / Box Size */}
-            <div className="flex shrink-0 items-center gap-1.5 sm:flex-wrap">
+        <div className="mb-3 rounded-2xl bg-[#FFFDF9]/90 px-3 py-2.5 shadow-sm ring-1 ring-[#161412]/10 sm:mb-4 sm:p-3">
+          <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between sm:gap-3">
+            {/* Row 1 (HP) / Left (Desktop): Variant / Box Size */}
+            <div className="no-scrollbar flex items-center gap-1.5 overflow-x-auto py-0.5 sm:flex-wrap sm:overflow-visible">
               <span className="font-mono-receipt mr-0.5 hidden text-[10px] font-bold tracking-wider text-[#161412]/60 uppercase sm:inline">
                 Ukuran Box / Porsi:
               </span>
@@ -686,7 +686,7 @@ export const TableBuilderSection: React.FC = () => {
                     key={v.id}
                     type="button"
                     onClick={() => handleSelectVariant(v.id)}
-                    className={`shrink-0 rounded-xl px-2 py-1 text-[10px] font-bold whitespace-nowrap transition sm:px-3 sm:py-1.5 sm:text-[11px] ${
+                    className={`shrink-0 rounded-xl px-2.5 py-1 text-[10px] font-bold whitespace-nowrap transition sm:px-3 sm:py-1.5 sm:text-[11px] ${
                       isSel
                         ? 'bg-[#C92A2A] text-white shadow-sm'
                         : 'bg-[#F6EFE2] text-[#161412]/80 hover:bg-[#EAA221]/40'
@@ -702,33 +702,44 @@ export const TableBuilderSection: React.FC = () => {
               })}
             </div>
 
-            {/* Active Draft Switcher (Pesanan #1, #2, ...) */}
-            <div className="flex shrink-0 items-center gap-1.5 border-l border-[#161412]/12 pl-2 sm:flex-wrap sm:border-l-0 sm:pl-0">
-              <span className="flex items-center gap-1 font-mono-receipt text-[10px] font-bold text-[#161412]/60 uppercase">
-                <Layers className="h-3 w-3 text-[#C92A2A]" />
-                Box:
-              </span>
-              {drafts.map((d) => {
-                const isCur = d.id === activeDraft.id;
-                return (
-                  <button
-                    key={d.id}
-                    type="button"
-                    onClick={() => {
-                      setActiveDraftId(d.id);
-                      setSelectedBrush(null);
-                    }}
-                    className={`inline-flex shrink-0 items-center gap-1 rounded-full px-2.5 py-1 font-mono-receipt text-[10px] font-bold transition ${
-                      isCur
-                        ? 'bg-[#EAA221] text-[#161412] ring-2 ring-[#161412]'
-                        : 'bg-[#F6EFE2] text-[#161412]/70 hover:bg-[#E9DEC9]'
-                    }`}
-                  >
-                    #{d.orderNumber}
-                    {d.isSaved && <CheckCircle2 className="h-3 w-3 text-emerald-700" />}
-                  </button>
-                );
-              })}
+            {/* Row 2 (HP) / Right (Desktop): Active Draft Switcher (Pesanan #1, #2, ...) */}
+            <div className="flex items-center justify-between gap-2 border-t border-dashed border-[#161412]/12 pt-2 sm:shrink-0 sm:justify-start sm:border-t-0 sm:pt-0">
+              <div className="flex flex-wrap items-center gap-1.5">
+                <span className="flex shrink-0 items-center gap-1 font-mono-receipt text-[10px] font-bold text-[#161412]/65 uppercase">
+                  <Layers className="h-3 w-3 text-[#C92A2A]" />
+                  Box:
+                </span>
+                {drafts.map((d) => {
+                  const isCur = d.id === activeDraft.id;
+                  return (
+                    <button
+                      key={d.id}
+                      type="button"
+                      onClick={() => {
+                        setActiveDraftId(d.id);
+                        setSelectedBrush(null);
+                      }}
+                      className={`inline-flex shrink-0 items-center gap-1 rounded-full px-2.5 py-1 font-mono-receipt text-[10px] font-bold transition ${
+                        isCur
+                          ? 'bg-[#EAA221] text-[#161412] ring-2 ring-[#161412]'
+                          : 'bg-[#F6EFE2] text-[#161412]/70 hover:bg-[#E9DEC9]'
+                      }`}
+                    >
+                      <span>#{d.orderNumber}</span>
+                      {d.isSaved && <CheckCircle2 className="h-3 w-3 shrink-0 text-emerald-700" />}
+                    </button>
+                  );
+                })}
+              </div>
+
+              <button
+                type="button"
+                onClick={handleAddNewOrder}
+                className="inline-flex shrink-0 items-center gap-1 rounded-full border border-[#161412]/20 bg-[#F6EFE2] px-2.5 py-1 font-mono-receipt text-[9.5px] font-extrabold text-[#161412] uppercase transition active:scale-95 sm:hidden"
+              >
+                <Plus className="h-2.5 w-2.5" />
+                Box Baru
+              </button>
             </div>
           </div>
         </div>
