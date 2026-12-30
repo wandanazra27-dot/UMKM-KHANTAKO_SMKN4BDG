@@ -97,6 +97,7 @@ export const Navbar: React.FC = () => {
     setIsCheckoutOpen,
     setIsSmartPickOpen,
     showToast,
+    openBuilderForMenu,
   } = useCart();
 
   const [activeNav, setActiveNav] = useState<string | null>(null);
@@ -204,6 +205,13 @@ export const Navbar: React.FC = () => {
     setSearchOpen(false);
     const el = document.getElementById(id);
     if (el) el.scrollIntoView({ behavior: 'smooth' });
+  };
+
+  const handleRakitFromSearch = (menuId: string) => {
+    setMobileMenuOpen(false);
+    setBranchMenuOpen(false);
+    setSearchOpen(false);
+    openBuilderForMenu(menuId);
   };
 
   // Instant search across all 7 menu items & 4 bundling packages
@@ -680,7 +688,7 @@ export const Navbar: React.FC = () => {
                         <button
                           key={item.id}
                           type="button"
-                          onClick={() => scrollToSection('rakit-jajan')}
+                          onClick={() => handleRakitFromSearch(item.id)}
                           className="flex w-full items-center justify-between gap-3 rounded-2xl border border-white/10 bg-white/[0.05] p-2.5 text-left transition hover:border-white/25 hover:bg-white/[0.10]"
                         >
                           <div className="flex min-w-0 flex-1 items-center gap-3">

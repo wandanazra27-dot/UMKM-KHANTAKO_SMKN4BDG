@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
 import { ArrowRight, ArrowUpRight, Camera, Flame, Heart, Sparkles } from 'lucide-react';
 import { COMBO_PACKAGES, MENU_ITEMS, formatRupiah } from '../data/menuData';
+import { useCart } from '../context/CartContext';
 import { ScrollReveal } from './ScrollReveal';
 
 interface ShoppableMoment {
@@ -110,6 +111,7 @@ const TRUST_HIGHLIGHTS = [
 ];
 
 export const GallerySection: React.FC = () => {
+  const { openBuilderForMenu } = useCart();
   const [activeId, setActiveId] = useState(SHOPPABLE_MOMENTS[0].id);
   const [isHovering, setIsHovering] = useState(false);
 
@@ -127,9 +129,12 @@ export const GallerySection: React.FC = () => {
 
   const handleGoToBuilder = (e: React.MouseEvent, moment: ShoppableMoment) => {
     e.stopPropagation();
-    const targetId = moment.actionType === 'combo' ? 'paket' : 'rakit-jajan';
-    const el = document.getElementById(targetId);
-    if (el) el.scrollIntoView({ behavior: 'smooth' });
+    if (moment.actionType === 'combo') {
+      const el = document.getElementById('paket');
+      if (el) el.scrollIntoView({ behavior: 'smooth' });
+      return;
+    }
+    openBuilderForMenu(moment.menuId);
   };
 
   return (

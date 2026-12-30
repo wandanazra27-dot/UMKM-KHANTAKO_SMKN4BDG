@@ -17,6 +17,7 @@ import {
   Package,
   Plus,
   Store,
+  Trash2,
   Truck,
   Users,
   X,
@@ -29,11 +30,27 @@ type ServiceMode = 'box' | 'booth';
 type BoxMenuFilter = 'semua' | 'dipilih';
 
 interface EventLineItem {
+  lineId: string;
   menuId: string;
   variantId: string;
   qty: number;
   filling?: string;
   sauce?: string;
+}
+
+let eventLineSeq = 0;
+function createLineId(menuId: string): string {
+  eventLineSeq += 1;
+  return `${menuId}-${Date.now()}-${eventLineSeq}`;
+}
+
+function getEventVariantLabel(menu: MenuItem, variantLabel: string): string {
+  if (menu.id === 'takoyaki') {
+    if (variantLabel === 'Isi 6') return 'Box 6';
+    if (variantLabel === 'Isi 10') return 'Box 10';
+    if (variantLabel === 'Isi 15') return 'Box 15';
+  }
+  return variantLabel;
 }
 
 const GUEST_PRESETS = [15, 30, 50, 100, 200];
@@ -110,6 +127,7 @@ function getSauceOptions(menu: MenuItem): string[] | null {
 function createInitialBoxLines(): EventLineItem[] {
   return [
     {
+      lineId: 'init-takoyaki-1',
       menuId: 'takoyaki',
       variantId: 'tako-15',
       qty: 5,
@@ -117,6 +135,7 @@ function createInitialBoxLines(): EventLineItem[] {
       sauce: 'Saus Lengkap (Tomat + Mayo + Pedas)',
     },
     {
+      lineId: 'init-dimsum-1',
       menuId: 'dimsum',
       variantId: 'dim-mix',
       qty: 5,
@@ -229,9 +248,16 @@ export const EventCalculatorSection: React.FC = () => {
     }
   };
 
-  const activeByMenuId = useMemo(() => {
-    const map = new Map<string, EventLineItem>();
-    boxLines.forEach((line) => map.set(line.menuId, line));
+  const linesByMenuId = useMemo(() => {
+    const map = new Map<string, EventLineItem[]>();
+    boxLines.forEach((line) => {
+      const existing = map.get(line.menuId);
+      if (existing) {
+        existing.push(line);
+      } else {
+        map.set(line.menuId, [line]);
+      }
+    });
     return map;
   }, [boxLines]);
 
@@ -246,13 +272,27 @@ export const EventCalculatorSection: React.FC = () => {
           ...line,
           menu,
           variant,
+          variantLabel: getEventVariantLabel(menu, variant.label),
           lineTotal: line.qty * variant.price,
         };
       })
       .filter((r): r is NonNullable<typeof r> => r !== null);
 
+    const groups = MENU_ITEMS.map((menu) => {
+      const items = rows.filter((r) => r.menuId === menu.id);
+      if (items.length === 0) return null;
+      return {
+        menu,
+        items,
+        totalQty: items.reduce((sum, r) => sum + r.qty, 0),
+        subtotal: items.reduce((sum, r) => sum + r.lineTotal, 0),
+      };
+    }).filter((g): g is NonNullable<typeof g> => g !== null);
+
     return {
       rows,
+      groups,
+      selectedMenuCount: groups.length,
       totalPrice: rows.reduce((sum, r) => sum + r.lineTotal, 0),
       totalBoxes: rows.reduce((sum, r) => sum + r.qty, 0),
     };
@@ -260,72 +300,102 @@ export const EventCalculatorSection: React.FC = () => {
 
   const visibleBoxMenus = useMemo(() => {
     if (menuViewFilter === 'dipilih') {
-      return MENU_ITEMS.filter((m) => activeByMenuId.has(m.id));
+      return MENU_ITEMS.filter((m) => (linesByMenuId.get(m.id)?.length ?? 0) > 0);
     }
     return MENU_ITEMS;
-  }, [activeByMenuId, menuViewFilter]);
+  }, [linesByMenuId, menuViewFilter]);
 
-  const clearQtyDraft = (menuId: string) => {
+  const clearQtyDraft = (lineId: string) => {
     setQtyDrafts((prev) => {
-      if (!(menuId in prev)) return prev;
+      if (!(lineId in prev)) return prev;
       const next = { ...prev };
-      delete next[menuId];
+      delete next[lineId];
       return next;
     });
   };
 
-  const setMenuQty = (menu: MenuItem, nextQty: number) => {
+  const addMenuLine = (menu: MenuItem) => {
+    const fillingOpts = getFillingOptions(menu);
+    const sauceOpts = getSauceOptions(menu);
+
     setBoxLines((prev) => {
-      const existing = prev.find((r) => r.menuId === menu.id);
-      if (nextQty <= 0) {
-        return prev.filter((r) => r.menuId !== menu.id);
+      const existingForMenu = prev.filter((r) => r.menuId === menu.id);
+      const isFirst = existingForMenu.length === 0;
+      const defaultQty = isFirst
+        ? Math.max(1, Math.min(10, Math.ceil(guestCount / 10)))
+        : 1;
+
+      let nextVariantId = menu.variants[0]?.id ?? '';
+      if (!isFirst && menu.variants.length > 1) {
+        const usedVariantIds = new Set(existingForMenu.map((r) => r.variantId));
+        const unusedVariant = menu.variants.find((v) => !usedVariantIds.has(v.id));
+        nextVariantId = unusedVariant?.id ?? menu.variants[existingForMenu.length % menu.variants.length].id;
       }
-      if (existing) {
-        return prev.map((r) => (r.menuId === menu.id ? { ...r, qty: nextQty } : r));
+
+      let nextFilling = fillingOpts?.[0];
+      if (!isFirst && fillingOpts && menu.variants.length <= 1) {
+        const usedFillings = new Set(existingForMenu.map((r) => r.filling).filter(Boolean));
+        const unusedFilling = fillingOpts.find((f) => !usedFillings.has(f));
+        nextFilling = unusedFilling ?? fillingOpts[existingForMenu.length % fillingOpts.length];
       }
-      const fillingOpts = getFillingOptions(menu);
-      const sauceOpts = getSauceOptions(menu);
+
       return [
         ...prev,
         {
+          lineId: createLineId(menu.id),
           menuId: menu.id,
-          variantId: menu.variants[0]?.id ?? '',
-          qty: nextQty,
-          filling: fillingOpts?.[0],
+          variantId: nextVariantId,
+          qty: defaultQty,
+          filling: nextFilling,
           sauce: sauceOpts?.[0],
         },
       ];
     });
   };
 
-  const handleQtyInputChange = (menu: MenuItem, rawValue: string) => {
+  const removeBoxLine = (lineId: string) => {
+    clearQtyDraft(lineId);
+    setBoxLines((prev) => prev.filter((r) => r.lineId !== lineId));
+  };
+
+  const setLineQty = (lineId: string, nextQty: number) => {
+    if (nextQty <= 0) {
+      removeBoxLine(lineId);
+      return;
+    }
+    setBoxLines((prev) =>
+      prev.map((r) => (r.lineId === lineId ? { ...r, qty: nextQty } : r))
+    );
+  };
+
+  const handleQtyInputChange = (lineId: string, rawValue: string) => {
     const digitsOnly = rawValue.replace(/\D/g, '');
-    setQtyDrafts((prev) => ({ ...prev, [menu.id]: digitsOnly }));
+    setQtyDrafts((prev) => ({ ...prev, [lineId]: digitsOnly }));
     if (digitsOnly !== '') {
       const parsed = parseInt(digitsOnly, 10);
       if (!Number.isNaN(parsed) && parsed > 0) {
-        setMenuQty(menu, parsed);
+        setLineQty(lineId, parsed);
       }
     }
   };
 
-  const handleQtyInputBlur = (menu: MenuItem) => {
-    const draft = qtyDrafts[menu.id];
-    clearQtyDraft(menu.id);
+  const handleQtyInputBlur = (lineId: string) => {
+    const draft = qtyDrafts[lineId];
+    clearQtyDraft(lineId);
     if (draft === undefined) return;
     if (draft === '0') {
-      setMenuQty(menu, 0);
+      removeBoxLine(lineId);
       return;
     }
     const parsed = parseInt(draft, 10);
     if (!Number.isNaN(parsed) && parsed > 0) {
-      setMenuQty(menu, parsed);
+      setLineQty(lineId, parsed);
     }
   };
 
-  const updateBoxLine = (menuId: string, patch: Partial<EventLineItem>) => {
+  const updateBoxLine = (lineId: string, patch: Partial<EventLineItem>) => {
     setBoxLines((prev) =>
-      prev.map((r) => (r.menuId === menuId ? { ...r, ...patch } : r))
+      prev.map((r) => (r.lineId === lineId ? { ...r, ...patch } : r))
     );
   };
 
@@ -388,15 +458,19 @@ export const EventCalculatorSection: React.FC = () => {
         : `• Alamat Pengantaran: ${eventLocation.trim() || '(sesuai permintaan — akan diinfokan)'}`,
       ``,
       `*Daftar Menu Pilihan (${summary.totalBoxes} box/porsi):*`,
-      ...(summary.rows.length > 0
-        ? summary.rows.map((r, i) => {
-          const details: string[] = [];
-          if (r.filling) details.push(`Isian: ${r.filling}`);
-          if (r.sauce) details.push(`Saus: ${r.sauce}`);
-          const detailStr = details.length > 0 ? `\n   ${details.join(' | ')}` : '';
-          return `${i + 1}. ${r.menu.name} (${r.variant.label}) ×${r.qty} = ${formatRupiah(
-            r.lineTotal
-          )}${detailStr}`;
+      ...(summary.groups.length > 0
+        ? summary.groups.flatMap((group, gIdx) => {
+          const header = `${gIdx + 1}. *${group.menu.name}* (${group.totalQty} box/porsi • ${formatRupiah(
+            group.subtotal
+          )})`;
+          const itemLines = group.items.map((r) => {
+            const details: string[] = [];
+            if (r.filling) details.push(`Isian: ${r.filling}`);
+            if (r.sauce) details.push(`Saus: ${r.sauce}`);
+            const detailStr = details.length > 0 ? ` — ${details.join(' | ')}` : '';
+            return `   • ${r.variantLabel} ×${r.qty} = ${formatRupiah(r.lineTotal)}${detailStr}`;
+          });
+          return [header, ...itemLines];
         })
         : ['(Belum ada menu dipilih)']),
       ``,
@@ -450,21 +524,11 @@ export const EventCalculatorSection: React.FC = () => {
       id="paket-acara"
       className="relative overflow-hidden bg-[#F6EFE2] pt-12 pb-10 text-[#161412] sm:pt-16 sm:pb-14 xl:pt-24 xl:pb-20"
     >
-      {/* Sculpted Wave Divider from OrderFlowSection */}
-      <svg
+      {/* Soft top ambient cream-gold bridge (no overlapping SVG curve) */}
+      <div
         aria-hidden="true"
-        viewBox="0 0 1440 72"
-        preserveAspectRatio="none"
-        className="pointer-events-none absolute -top-[2px] right-0 left-0 z-10 block h-10 w-full sm:h-14"
-      >
-        <path d="M0,-2 L1440,-2 L1440,26 C1120,76 320,76 0,26 Z" fill="#161412" />
-        <path
-          d="M0,26 C320,76 1120,76 1440,26"
-          fill="none"
-          stroke="#EAA221"
-          strokeWidth="2.5"
-        />
-      </svg>
+        className="pointer-events-none absolute inset-x-0 top-0 z-0 h-32 bg-[radial-gradient(ellipse_62%_65%_at_50%_0%,rgba(234,162,33,0.12),transparent_72%)]"
+      />
 
       <div className="relative z-10 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <motion.div
@@ -1235,7 +1299,7 @@ export const EventCalculatorSection: React.FC = () => {
                   </div>
 
                   {/* Clean Filter Tabs */}
-                  <div className="mt-3 flex items-center justify-between gap-2">
+                  <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
                     <div className="inline-flex rounded-full border border-white/15 bg-black/30 p-0.5 text-[10.5px] font-extrabold">
                       <button
                         type="button"
@@ -1255,17 +1319,19 @@ export const EventCalculatorSection: React.FC = () => {
                           : 'text-[#E9DEC9]/75 hover:text-white'
                           }`}
                       >
-                        Dipilih ({summary.rows.length})
+                        Dipilih ({summary.selectedMenuCount})
                       </button>
                     </div>
                     <span className="hidden font-mono-receipt text-[9.5px] text-white/50 sm:inline">
-                      Klik + Tambah untuk atur varian &amp; saus
+                      {summary.rows.length > 0
+                        ? `${summary.rows.length} baris varian · bisa campur per menu`
+                        : 'Klik + Tambah untuk atur varian & saus'}
                     </span>
                   </div>
 
                   {/* Clean 7-Menu List — matches left column height to the exact pixel on desktop! */}
                   <div className="mt-3 lg:relative lg:min-h-[250px] lg:flex-1">
-                    <div className="menu-scroll max-h-[340px] space-y-2 overflow-y-auto pr-1 lg:absolute lg:inset-0 lg:max-h-none">
+                    <div className="menu-scroll max-h-[340px] space-y-2.5 overflow-y-auto pr-1 lg:absolute lg:inset-0 lg:max-h-none">
                       {visibleBoxMenus.length === 0 ? (
                         <div className="rounded-xl border border-dashed border-white/20 py-8 text-center">
                           <p className="text-xs font-bold text-[#E9DEC9]/80">
@@ -1281,24 +1347,26 @@ export const EventCalculatorSection: React.FC = () => {
                         </div>
                       ) : (
                         visibleBoxMenus.map((menu) => {
-                          const activeLine = activeByMenuId.get(menu.id);
-                          const qty = activeLine?.qty ?? 0;
-                          const isSelected = qty > 0;
-                          const currentVariant =
-                            menu.variants.find((v) => v.id === activeLine?.variantId) ??
-                            menu.variants[0];
+                          const menuLines = linesByMenuId.get(menu.id) ?? [];
+                          const isSelected = menuLines.length > 0;
                           const minPrice = Math.min(...menu.variants.map((v) => v.price));
                           const fillingOptions = getFillingOptions(menu);
                           const sauceOptions = getSauceOptions(menu);
-                          const lineTotal = qty * currentVariant.price;
-                          const defaultAddQty = Math.max(1, Math.min(10, Math.ceil(guestCount / 10)));
-
-                          // Count how many option fields appear below when selected
                           const hasVariantSelect = menu.variants.length > 1;
                           const colCount =
                             (hasVariantSelect ? 1 : 0) +
                             (fillingOptions ? 1 : 0) +
                             (sauceOptions ? 1 : 0);
+
+                          const menuTotalQty = menuLines.reduce((sum, l) => sum + l.qty, 0);
+                          const menuSubtotal = menuLines.reduce((sum, l) => {
+                            const v =
+                              menu.variants.find((vr) => vr.id === l.variantId) ??
+                              menu.variants[0];
+                            return sum + l.qty * v.price;
+                          }, 0);
+                          const addButtonLabel =
+                            menu.id === 'takoyaki' ? 'Tambah Box' : 'Tambah Varian';
 
                           return (
                             <div
@@ -1308,8 +1376,8 @@ export const EventCalculatorSection: React.FC = () => {
                                 : 'border-white/10 bg-white/[0.03] hover:border-white/25'
                                 }`}
                             >
-                              {/* Top Row: Thumbnail + Name + Price + Action */}
-                              <div className="flex items-center justify-between gap-3">
+                              {/* Menu Header: Thumbnail + Name + Summary + Add Variant/Box Button */}
+                              <div className="flex items-center justify-between gap-2.5">
                                 <div className="flex min-w-0 flex-1 items-center gap-2.5">
                                   <img
                                     src={menu.image}
@@ -1321,153 +1389,208 @@ export const EventCalculatorSection: React.FC = () => {
                                     <p className="truncate text-xs font-extrabold text-[#FFFDF9] sm:text-[13.5px]">
                                       {menu.name}
                                     </p>
-                                    <p className="mt-0.5 font-mono-receipt text-[10.5px] font-bold text-[#F7BE38]">
+                                    <p className="mt-0.5 truncate font-mono-receipt text-[10px] font-bold text-[#F7BE38] sm:text-[10.5px]">
                                       {isSelected
-                                        ? `${qty}× ${currentVariant.label} = ${formatRupiah(lineTotal)}`
+                                        ? `${menuLines.length} baris · ${menuTotalQty} box/porsi · ${formatRupiah(menuSubtotal)}`
                                         : `Mulai ${formatRupiah(minPrice)}`}
                                     </p>
                                   </div>
                                 </div>
 
-                                <div className="shrink-0">
-                                  {isSelected ? (
-                                    <div className="inline-flex items-center rounded-lg border border-[#EAA221]/55 bg-[#26201D]">
-                                      <button
-                                        type="button"
-                                        onClick={() => {
-                                          clearQtyDraft(menu.id);
-                                          setMenuQty(menu, qty - 1);
-                                        }}
-                                        aria-label={`Kurangi ${menu.name}`}
-                                        className="flex h-8 w-8 cursor-pointer items-center justify-center text-[#E9DEC9] transition hover:bg-white/10 hover:text-white"
-                                      >
-                                        <Minus className="h-3.5 w-3.5" />
-                                      </button>
-                                      <input
-                                        type="text"
-                                        inputMode="numeric"
-                                        aria-label={`Jumlah ${menu.name}`}
-                                        value={qtyDrafts[menu.id] ?? String(qty)}
-                                        onFocus={(e) => e.currentTarget.select()}
-                                        onChange={(e) => handleQtyInputChange(menu, e.target.value)}
-                                        onBlur={() => handleQtyInputBlur(menu)}
-                                        onKeyDown={(e) => {
-                                          if (e.key === 'Enter') e.currentTarget.blur();
-                                        }}
-                                        className="w-11 bg-transparent text-center font-mono-receipt text-xs font-black text-[#FFFDF9] focus:outline-none"
-                                      />
-                                      <button
-                                        type="button"
-                                        onClick={() => {
-                                          clearQtyDraft(menu.id);
-                                          setMenuQty(menu, qty + 1);
-                                        }}
-                                        aria-label={`Tambah ${menu.name}`}
-                                        className="flex h-8 w-8 cursor-pointer items-center justify-center text-[#F7BE38] transition hover:bg-[#EAA221]/25"
-                                      >
-                                        <Plus className="h-3.5 w-3.5" />
-                                      </button>
-                                    </div>
-                                  ) : (
-                                    <button
-                                      type="button"
-                                      onClick={() => setMenuQty(menu, defaultAddQty)}
-                                      className="inline-flex cursor-pointer items-center gap-1 rounded-full border border-[#EAA221]/55 bg-[#EAA221]/15 px-3.5 py-1.5 text-[11px] font-extrabold text-[#F7BE38] transition hover:bg-[#EAA221] hover:text-[#161412]"
-                                    >
-                                      <Plus className="h-3 w-3" />
-                                      Tambah
-                                    </button>
-                                  )}
-                                </div>
-                              </div>
-
-                              {/* Bottom Options Row (ONLY when selected — clean labeled full-width dropdowns!) */}
-                              {isSelected && (
-                                <div
-                                  className={`mt-2.5 grid gap-2 border-t border-white/10 pt-2.5 ${colCount >= 3
-                                    ? 'grid-cols-1 sm:grid-cols-3'
-                                    : colCount === 2
-                                      ? 'grid-cols-1 sm:grid-cols-2'
-                                      : 'grid-cols-1 sm:grid-cols-2'
+                                <button
+                                  type="button"
+                                  onClick={() => addMenuLine(menu)}
+                                  className={`inline-flex shrink-0 cursor-pointer items-center gap-1 rounded-full border px-3 py-1.5 text-[10.5px] font-extrabold transition sm:px-3.5 sm:text-[11px] ${isSelected
+                                    ? 'border-[#EAA221] bg-[#EAA221] text-[#161412] hover:bg-[#F7BE38]'
+                                    : 'border-[#EAA221]/55 bg-[#EAA221]/15 text-[#F7BE38] hover:bg-[#EAA221] hover:text-[#161412]'
                                     }`}
                                 >
-                                  {/* 1. VARIAN DROPDOWN (when menu has multiple variants) */}
-                                  {hasVariantSelect && (
-                                    <div>
-                                      <label className="mb-1 block font-mono-receipt text-[9px] font-bold tracking-wider text-white/55 uppercase">
-                                        Varian / Porsi
-                                      </label>
-                                      <select
-                                        aria-label={`Varian ${menu.name}`}
-                                        value={currentVariant.id}
-                                        onChange={(e) =>
-                                          updateBoxLine(menu.id, { variantId: e.target.value })
-                                        }
-                                        className="w-full rounded-lg border border-[#EAA221]/40 bg-[#26201D] px-2.5 py-1.5 text-[11px] font-bold text-[#F7BE38] focus:border-[#EAA221] focus:outline-none"
-                                      >
-                                        {menu.variants.map((v) => (
-                                          <option key={v.id} value={v.id}>
-                                            {v.label} ({formatK(v.price)})
-                                          </option>
-                                        ))}
-                                      </select>
-                                    </div>
-                                  )}
+                                  <Plus className="h-3 w-3" />
+                                  {addButtonLabel}
+                                </button>
+                              </div>
 
-                                  {/* 2. ISIAN DROPDOWN (dedicated for Takoyaki & Bungeoppang) */}
-                                  {fillingOptions && (
-                                    <div>
-                                      <label className="mb-1 block font-mono-receipt text-[9px] font-bold tracking-wider text-white/55 uppercase">
-                                        Pilihan Isian
-                                      </label>
-                                      <select
-                                        aria-label={`Isian ${menu.name}`}
-                                        value={activeLine?.filling ?? fillingOptions[0]}
-                                        onChange={(e) =>
-                                          updateBoxLine(menu.id, { filling: e.target.value })
-                                        }
-                                        className="w-full rounded-lg border border-white/20 bg-[#26201D] px-2.5 py-1.5 text-[11px] font-semibold text-[#FFFDF9] focus:border-[#EAA221] focus:outline-none"
-                                      >
-                                        {fillingOptions.map((opt) => (
-                                          <option key={opt} value={opt}>
-                                            {opt}
-                                          </option>
-                                        ))}
-                                      </select>
-                                    </div>
-                                  )}
+                              {/* Multi-Line Order Rows (ONLY when menu has 1 or more lines) */}
+                              {isSelected && (
+                                <div className="mt-2.5 space-y-2 border-t border-white/10 pt-2.5">
+                                  {menuLines.map((line, lineIdx) => {
+                                    const currentVariant =
+                                      menu.variants.find((v) => v.id === line.variantId) ??
+                                      menu.variants[0];
+                                    const currentVariantLabel = getEventVariantLabel(
+                                      menu,
+                                      currentVariant.label
+                                    );
+                                    const lineTotal = line.qty * currentVariant.price;
 
-                                  {/* 3. SAUS DROPDOWN (SEPARATE!) or Tanpa Saus note for Bungeoppang */}
-                                  {sauceOptions ? (
-                                    <div>
-                                      <label className="mb-1 block font-mono-receipt text-[9px] font-bold tracking-wider text-white/55 uppercase">
-                                        Pilihan Saus
-                                      </label>
-                                      <select
-                                        aria-label={`Saus ${menu.name}`}
-                                        value={activeLine?.sauce ?? sauceOptions[0]}
-                                        onChange={(e) =>
-                                          updateBoxLine(menu.id, { sauce: e.target.value })
-                                        }
-                                        className="w-full rounded-lg border border-white/20 bg-[#26201D] px-2.5 py-1.5 text-[11px] font-semibold text-[#E9DEC9] focus:border-[#EAA221] focus:outline-none"
+                                    return (
+                                      <div
+                                        key={line.lineId}
+                                        className="rounded-lg border border-white/12 bg-[#14110F]/80 p-2.5"
                                       >
-                                        {sauceOptions.map((opt) => (
-                                          <option key={opt} value={opt}>
-                                            {opt}
-                                          </option>
-                                        ))}
-                                      </select>
-                                    </div>
-                                  ) : (
-                                    <div className="flex flex-col justify-end">
-                                      <span className="mb-1 block font-mono-receipt text-[9px] font-bold tracking-wider text-white/55 uppercase">
-                                        Saus
-                                      </span>
-                                      <span className="rounded-lg border border-white/10 bg-white/[0.04] px-2.5 py-1.5 text-[11px] font-semibold text-[#E9DEC9]/70">
-                                        Tanpa Saus (Dipanggang Hangat)
-                                      </span>
-                                    </div>
-                                  )}
+                                        {/* Row Top Bar: Index + Subtotal | Qty Stepper + Delete */}
+                                        <div className="flex flex-wrap items-center justify-between gap-2">
+                                          <div className="flex min-w-0 items-center gap-1.5">
+                                            <span className="inline-flex shrink-0 items-center rounded bg-[#EAA221]/20 px-1.5 py-0.5 font-mono-receipt text-[9px] font-extrabold text-[#F7BE38] uppercase">
+                                              #{lineIdx + 1}
+                                            </span>
+                                            <span className="truncate font-mono-receipt text-[10.5px] font-bold text-[#E9DEC9]">
+                                              {currentVariantLabel} ×{line.qty}
+                                            </span>
+                                            <span className="font-mono-receipt text-[10.5px] font-extrabold text-[#F7BE38]">
+                                              = {formatRupiah(lineTotal)}
+                                            </span>
+                                          </div>
+
+                                          <div className="flex shrink-0 items-center gap-1.5">
+                                            <div className="inline-flex items-center rounded-lg border border-[#EAA221]/50 bg-[#26201D]">
+                                              <button
+                                                type="button"
+                                                onClick={() => {
+                                                  clearQtyDraft(line.lineId);
+                                                  setLineQty(line.lineId, line.qty - 1);
+                                                }}
+                                                aria-label={`Kurangi ${menu.name} baris ${lineIdx + 1}`}
+                                                className="flex h-7 w-7 cursor-pointer items-center justify-center text-[#E9DEC9] transition hover:bg-white/10 hover:text-white"
+                                              >
+                                                <Minus className="h-3 w-3" />
+                                              </button>
+                                              <input
+                                                type="text"
+                                                inputMode="numeric"
+                                                aria-label={`Jumlah ${menu.name} baris ${lineIdx + 1}`}
+                                                value={qtyDrafts[line.lineId] ?? String(line.qty)}
+                                                onFocus={(e) => e.currentTarget.select()}
+                                                onChange={(e) =>
+                                                  handleQtyInputChange(line.lineId, e.target.value)
+                                                }
+                                                onBlur={() => handleQtyInputBlur(line.lineId)}
+                                                onKeyDown={(e) => {
+                                                  if (e.key === 'Enter') e.currentTarget.blur();
+                                                }}
+                                                className="w-10 bg-transparent text-center font-mono-receipt text-[11.5px] font-black text-[#FFFDF9] focus:outline-none"
+                                              />
+                                              <button
+                                                type="button"
+                                                onClick={() => {
+                                                  clearQtyDraft(line.lineId);
+                                                  setLineQty(line.lineId, line.qty + 1);
+                                                }}
+                                                aria-label={`Tambah ${menu.name} baris ${lineIdx + 1}`}
+                                                className="flex h-7 w-7 cursor-pointer items-center justify-center text-[#F7BE38] transition hover:bg-[#EAA221]/25"
+                                              >
+                                                <Plus className="h-3 w-3" />
+                                              </button>
+                                            </div>
+
+                                            <button
+                                              type="button"
+                                              onClick={() => removeBoxLine(line.lineId)}
+                                              aria-label={`Hapus ${menu.name} baris ${lineIdx + 1}`}
+                                              title="Hapus baris"
+                                              className="flex h-7 w-7 cursor-pointer items-center justify-center rounded-lg border border-white/15 bg-white/[0.04] text-white/60 transition hover:border-rose-400/60 hover:bg-rose-500/15 hover:text-rose-300"
+                                            >
+                                              <Trash2 className="h-3.5 w-3.5" />
+                                            </button>
+                                          </div>
+                                        </div>
+
+                                        {/* Row Option Dropdowns: Varian/Box -> Isian -> Saus */}
+                                        <div
+                                          className={`mt-2 grid gap-2 ${colCount >= 3
+                                            ? 'grid-cols-1 sm:grid-cols-3'
+                                            : colCount === 2
+                                              ? 'grid-cols-1 sm:grid-cols-2'
+                                              : 'grid-cols-1 sm:grid-cols-2'
+                                            }`}
+                                        >
+                                          {/* 1. VARIAN / BOX DROPDOWN */}
+                                          {hasVariantSelect && (
+                                            <div>
+                                              <label className="mb-1 block font-mono-receipt text-[8.5px] font-bold tracking-wider text-white/55 uppercase">
+                                                {menu.id === 'takoyaki' ? 'Ukuran Box' : 'Varian / Porsi'}
+                                              </label>
+                                              <select
+                                                aria-label={`Varian ${menu.name} baris ${lineIdx + 1}`}
+                                                value={currentVariant.id}
+                                                onChange={(e) =>
+                                                  updateBoxLine(line.lineId, {
+                                                    variantId: e.target.value,
+                                                  })
+                                                }
+                                                className="w-full rounded-lg border border-[#EAA221]/40 bg-[#26201D] px-2.5 py-1.5 text-[11px] font-bold text-[#F7BE38] focus:border-[#EAA221] focus:outline-none"
+                                              >
+                                                {menu.variants.map((v) => (
+                                                  <option key={v.id} value={v.id}>
+                                                    {getEventVariantLabel(menu, v.label)} ({formatK(v.price)})
+                                                  </option>
+                                                ))}
+                                              </select>
+                                            </div>
+                                          )}
+
+                                          {/* 2. ISIAN / RASA DROPDOWN */}
+                                          {fillingOptions && (
+                                            <div>
+                                              <label className="mb-1 block font-mono-receipt text-[8.5px] font-bold tracking-wider text-white/55 uppercase">
+                                                Pilihan Isian
+                                              </label>
+                                              <select
+                                                aria-label={`Isian ${menu.name} baris ${lineIdx + 1}`}
+                                                value={line.filling ?? fillingOptions[0]}
+                                                onChange={(e) =>
+                                                  updateBoxLine(line.lineId, {
+                                                    filling: e.target.value,
+                                                  })
+                                                }
+                                                className="w-full rounded-lg border border-white/20 bg-[#26201D] px-2.5 py-1.5 text-[11px] font-semibold text-[#FFFDF9] focus:border-[#EAA221] focus:outline-none"
+                                              >
+                                                {fillingOptions.map((opt) => (
+                                                  <option key={opt} value={opt}>
+                                                    {opt}
+                                                  </option>
+                                                ))}
+                                              </select>
+                                            </div>
+                                          )}
+
+                                          {/* 3. SAUS DROPDOWN or Tanpa Saus note */}
+                                          {sauceOptions ? (
+                                            <div>
+                                              <label className="mb-1 block font-mono-receipt text-[8.5px] font-bold tracking-wider text-white/55 uppercase">
+                                                Pilihan Saus
+                                              </label>
+                                              <select
+                                                aria-label={`Saus ${menu.name} baris ${lineIdx + 1}`}
+                                                value={line.sauce ?? sauceOptions[0]}
+                                                onChange={(e) =>
+                                                  updateBoxLine(line.lineId, {
+                                                    sauce: e.target.value,
+                                                  })
+                                                }
+                                                className="w-full rounded-lg border border-white/20 bg-[#26201D] px-2.5 py-1.5 text-[11px] font-semibold text-[#E9DEC9] focus:border-[#EAA221] focus:outline-none"
+                                              >
+                                                {sauceOptions.map((opt) => (
+                                                  <option key={opt} value={opt}>
+                                                    {opt}
+                                                  </option>
+                                                ))}
+                                              </select>
+                                            </div>
+                                          ) : (
+                                            <div className="flex flex-col justify-end">
+                                              <span className="mb-1 block font-mono-receipt text-[8.5px] font-bold tracking-wider text-white/55 uppercase">
+                                                Saus
+                                              </span>
+                                              <span className="rounded-lg border border-white/10 bg-white/[0.04] px-2.5 py-1.5 text-[11px] font-semibold text-[#E9DEC9]/70">
+                                                Tanpa Saus (Dipanggang Hangat)
+                                              </span>
+                                            </div>
+                                          )}
+                                        </div>
+                                      </div>
+                                    );
+                                  })}
                                 </div>
                               )}
                             </div>

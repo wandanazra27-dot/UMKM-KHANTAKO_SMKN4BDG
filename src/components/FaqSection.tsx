@@ -41,11 +41,16 @@ export default function FaqSection({
     <section
       id={id}
       aria-labelledby={`${id}-heading`}
-      className="relative overflow-hidden border-t border-espresso-leather bg-gradient-to-b from-[#17120E] via-[#211811] to-[#14100C] px-4 py-8 text-soft-cream sm:px-6 sm:py-12 xl:py-18"
+      className="relative overflow-hidden bg-gradient-to-b from-[#16110D] via-[#211811] to-[#14100C] px-4 py-8 text-soft-cream sm:px-6 sm:py-12 xl:py-18"
     >
+      {/* Feathered gold horizon shimmer instead of hard border-t */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 top-0 h-64 bg-[radial-gradient(ellipse_60%_50%_at_50%_0%,rgb(234_162_33/0.10),transparent_70%)]"
+        className="pointer-events-none absolute inset-x-0 top-0 z-0 h-px bg-gradient-to-r from-transparent via-[#EAA221]/30 to-transparent"
+      />
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-0 top-0 z-0 h-64 bg-[radial-gradient(ellipse_60%_50%_at_50%_0%,rgb(234_162_33/0.11),transparent_72%)]"
       />
       <div className="relative z-10 mx-auto w-full max-w-[1140px]">
         <motion.header

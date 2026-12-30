@@ -19,6 +19,7 @@ import Footer from './components/Footer';
 import { CheckoutModal } from './components/CheckoutModal';
 import { SmartPickModal } from './components/SmartPickModal';
 import { FaqChatbotWidget } from './components/FaqChatbotWidget';
+import { SectionTransition } from './components/SectionTransition';
 import { formatRupiah } from './data/menuData';
 
 const ToastAndMobileBar: React.FC = () => {
@@ -95,14 +96,34 @@ export function App() {
         <main>
           <WelcomeHeroHeader onQuickSelectDish={(idx) => setQuickDishIdx(idx)} />
           <SignatureStageSection externalDishIndex={quickDishIdx} />
+          <SectionTransition
+            variant="wave-seigaiha"
+            fromColor="#1B0C0B"
+            toColor="#F6EFE2"
+          />
           <CravingSection />
           <TableBuilderSection />
           <ComboSection />
+          <SectionTransition
+            variant="noren-arch"
+            fromColor="#FFFDF9"
+            toColor="#161412"
+          />
           <OrderFlowSection />
+          <SectionTransition
+            variant="ticket-crest"
+            fromColor="#161412"
+            toColor="#F6EFE2"
+          />
           <EventCalculatorSection />
           <GallerySection />
           <ReviewsSection />
           <LocationsSection id="lokasi" />
+          <SectionTransition
+            variant="lantern-horizon"
+            fromColor="#120E0B"
+            toColor="#16110D"
+          />
           <FaqSection id="faq" />
         </main>
         <Footer id="footer" />

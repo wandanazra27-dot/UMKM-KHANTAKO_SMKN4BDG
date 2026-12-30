@@ -768,6 +768,11 @@ export default function LocationsSection({
           </motion.div>
         </div>
       </div>
+      {/* Seamless bottom color bridge matching #120E0B start of Bridge 4 */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-0 bottom-0 z-0 h-24 bg-gradient-to-b from-transparent to-[#120E0B]"
+      />
     </section>
   );
 }

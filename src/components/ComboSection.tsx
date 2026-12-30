@@ -91,7 +91,7 @@ export const ComboSection: React.FC = () => {
   };
 
   return (
-    <section ref={sectionRef} id="paket" className="relative bg-[#FFFDF9] pb-4 sm:pb-12">
+    <section ref={sectionRef} id="paket" className="relative bg-[#FFFDF9] pb-10 sm:pb-16 lg:pb-20">
       {/* DARK EDITORIAL BUNDLING BANNER WITH SCROLL PARALLAX + FLOATING DISHES */}
       <motion.div
         ref={bannerRef}
@@ -398,6 +398,12 @@ export const ComboSection: React.FC = () => {
           ))}
         </div>
       </div>
+
+      {/* Soft cream-to-warm bottom bridge into OrderFlowSection */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-0 bottom-0 z-0 h-20 bg-gradient-to-b from-transparent via-[#FFFDF9]/75 to-[#FFFDF9]"
+      />
     </section>
   );
 };

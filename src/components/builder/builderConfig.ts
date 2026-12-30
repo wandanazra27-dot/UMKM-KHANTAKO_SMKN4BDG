@@ -543,9 +543,9 @@ export function getMenuBoxConfig(menuId: string): MenuBoxConfig {
   };
 }
 
-export const ALL_MENU_BOX_CONFIGS: MenuBoxConfig[] = MENU_ITEMS.map((m) =>
-  getMenuBoxConfig(m.id)
-);
+export const ALL_MENU_BOX_CONFIGS: MenuBoxConfig[] = MENU_ITEMS.filter(
+  (m) => m.id !== 'sosis-bakar'
+).map((m) => getMenuBoxConfig(m.id));
 
 export function summarizeSlots(slots: string[]): string {
   const filled = slots.filter(Boolean);

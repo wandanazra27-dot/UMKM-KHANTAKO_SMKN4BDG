@@ -33,7 +33,33 @@ export interface OrderHistoryEntry {
   items: CartItem[];
 }
 
+export interface BuilderLaunchRequest {
+  menuId: string;
+  nonce: number;
+}
+
 export type OrderMode = 'pickup' | 'delivery';
+
+const BUILDER_MENU_ALIASES: Record<string, string> = {
+  takoyaki: 'takoyaki',
+  okonomiyaki: 'okonomiyaki',
+  topokki: 'topokki',
+  toppoki: 'topokki',
+  corndog: 'corndog',
+  'mac-n-cheese': 'mac-n-cheese',
+  macncheese: 'mac-n-cheese',
+  bungeoppang: 'bungeoppang',
+  dimsum: 'dimsum',
+};
+
+function resolveBuilderMenuId(menuId?: string | null): string {
+  if (!menuId) return 'takoyaki';
+  const normalized = menuId.trim().toLowerCase();
+  const aliased = BUILDER_MENU_ALIASES[normalized];
+  if (aliased) return aliased;
+  if (MENU_ITEMS.some((m) => m.id === normalized)) return normalized;
+  return 'takoyaki';
+}
 
 export const KHANTAKO_BRANCHES = [
   {
@@ -140,6 +166,8 @@ interface CartContextValue {
   showToast: (msg: string) => void;
   activeCategoryFilter: string;
   setActiveCategoryFilter: (cat: string) => void;
+  builderRequest: BuilderLaunchRequest | null;
+  openBuilderForMenu: (menuId?: string, options?: { scroll?: boolean }) => void;
 }
 
 const CartContext = createContext<CartContextValue | null>(null);
@@ -182,6 +210,20 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const [isFaqChatOpen, setIsFaqChatOpen] = useState(false);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
   const [activeCategoryFilter, setActiveCategoryFilter] = useState<string>('semua');
+  const [builderRequest, setBuilderRequest] = useState<BuilderLaunchRequest | null>(null);
+
+  const openBuilderForMenu = (menuId?: string, options?: { scroll?: boolean }) => {
+    const resolvedId = resolveBuilderMenuId(menuId);
+    setBuilderRequest((prev) => ({
+      menuId: resolvedId,
+      nonce: (prev?.nonce ?? 0) + 1,
+    }));
+
+    if (options?.scroll !== false) {
+      const el = document.getElementById('rakit-jajan');
+      if (el) el.scrollIntoView({ behavior: 'smooth' });
+    }
+  };
 
   useEffect(() => {
     try {
@@ -396,6 +438,8 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
         showToast,
         activeCategoryFilter,
         setActiveCategoryFilter,
+        builderRequest,
+        openBuilderForMenu,
       }}
     >
       {children}
